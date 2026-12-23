@@ -103,4 +103,71 @@ export const OPENINGS: Readonly<Record<string, OpeningLook>> = {
       ],
     },
   },
+  'king bath': {
+    poses: [
+      { at: 0 },
+      { at: 0.25, angle: -0.08 },
+      { at: 0.55, angle: -0.1, stretch: 1.02 },
+      { at: 0.75, angle: 0.08, stretch: 0.97 },
+      { at: 0.95, angle: 0.08, right: 5 },
+      { at: 1.15, angle: 0.03, right: 5 },
+      { at: 1.45 },
+    ],
+    tickle: {
+      from: 0.15,
+      until: 1.1,
+      spots: [
+        { x: 0.02, y: 0.44, angle: -2.6 },
+        { x: -0.05, y: 0.55, angle: Math.PI },
+        { x: 0.92, y: 0.44, angle: -0.5 },
+        { x: 0.98, y: 0.55, angle: 0 },
+      ],
+    },
+  },
+  'ghost teddy': {
+    poses: [
+      { at: 0 },
+      { at: 0.25, angle: -0.09 },
+      { at: 0.55, angle: 0.09 },
+      { at: 0.85, angle: -0.09 },
+      { at: 1.15, angle: 0.06 },
+      { at: 1.45 },
+    ],
+    tickle: null,
+  },
+  'dragon marshmallow': {
+    poses: [
+      { at: 0 },
+      { at: 0.2, stretch: 0.95 },
+      { at: 0.35, stretch: 1.03 },
+      { at: 0.5, stretch: 0.95 },
+      { at: 0.65, stretch: 1.03 },
+      { at: 0.95, angle: -0.08, stretch: 1.03 },
+      { at: 1.15, angle: -0.08, stretch: 1.03 },
+      { at: 1.45 },
+    ],
+    tickle: {
+      from: 0.1,
+      until: 0.75,
+      spots: [
+        { x: 0.12, y: 0.62, angle: Math.PI },
+        { x: 0.1, y: 0.72, angle: Math.PI },
+        { x: 0.12, y: 0.82, angle: Math.PI },
+      ],
+    },
+  },
+  'clean-knight sandwich': {
+    poses: [
+      { at: 0 },
+      { at: 0.18, stretch: 0.92 },
+      { at: 0.34, up: 9, stretch: 1.04 },
+      { at: 0.5, stretch: 0.92 },
+      { at: 0.66, up: 9, stretch: 1.04 },
+      { at: 0.82, stretch: 0.94 },
+      { at: 1.0, angle: -0.08 },
+      { at: 1.2, angle: -0.08 },
+      { at: 1.4 },
+    ],
+    tickle: null,
+  },
 };
