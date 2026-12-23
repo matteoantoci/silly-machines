@@ -14,10 +14,11 @@ export const readRecord = (storage: Texts, key: string): unknown => {
   }
 };
 
-export const writeRecord = (storage: Texts, key: string, record: { readonly version: number }): void => {
+export const writeRecord = (storage: Texts, key: string, record: { readonly version: number }): boolean => {
   try {
     storage.setItem(key, JSON.stringify(record));
+    return true;
   } catch {
-    return;
+    return false;
   }
 };

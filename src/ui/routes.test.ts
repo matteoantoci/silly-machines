@@ -18,6 +18,7 @@ const openGame = (state?: SessionState) => {
     now: () => progress,
     change: (next: Progress) => {
       progress = next;
+      return true;
     },
     save: () => undefined,
   };

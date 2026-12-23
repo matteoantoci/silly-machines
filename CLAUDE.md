@@ -36,5 +36,5 @@ Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/ag
 
 - The repository can become public, and each push is permanent. Tracked files, history and commit messages hold no name of the child and no key.
 - The HeyGen catalog sounds `tada.m4a` and `music.m4a` in `.scratch/` never enter git, also not under another name, because their licence for a game is not checked.
-- A remote and each push need the parent's yes.
+- The parent gave a standing yes on 2026-12-23 for each push of this repository. Before each push, search the new commits for the name of the child, keys and the two HeyGen sounds.
 - `.scratch/` is git-ignored. Its one true copy is `/Users/mantoci/Personal/kid-games/silly-machines/.scratch/`. A checkout holds only a copy of it, so write ticket comments there.

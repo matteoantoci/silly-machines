@@ -14,7 +14,9 @@ export const openSessionStore = (storage: Texts): SessionStore => {
   let settings = restoreSettings(readRecord(storage, SESSION_KEYS.settings));
   return {
     read: (now, day) => restoreSession(readRecord(storage, SESSION_KEYS.session), now, day),
-    write: (state) => writeRecord(storage, SESSION_KEYS.session, storedSession(state)),
+    write: (state) => {
+      writeRecord(storage, SESSION_KEYS.session, storedSession(state));
+    },
     settings: () => settings,
     changeSettings: (next) => {
       settings = next;

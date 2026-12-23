@@ -26,7 +26,7 @@ const open = (storage: Texts) => openProgress(storage, [sampleLevel]);
 test('each change is stored, and the next start reads it', () => {
   const { texts, storage } = memory(null);
   const store = open(storage);
-  store.change(placeParts(store.now(), 'castle-1', ['cheese']));
+  expect(store.change(placeParts(store.now(), 'castle-1', ['cheese']))).toBe(true);
   store.change(finishLevel(store.now(), 'castle-1'));
 
   expect([...texts.keys()]).toEqual([KEY]);
@@ -43,8 +43,9 @@ test.each([null, '', '{"version":1', '[]', '{"version":1}'])('the record %j give
 
 test('a blocked storage does not stop the game', () => {
   const store = open({ getItem: refuse, setItem: refuse });
-  store.change(finishLevel(store.now(), 'castle-1'));
+  const isStored = store.change(finishLevel(store.now(), 'castle-1'));
 
+  expect(isStored).toBe(false);
   expect(store.now().finished).toEqual(['castle-1']);
 });
 

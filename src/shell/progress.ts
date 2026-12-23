@@ -6,19 +6,21 @@ const KEY = 'silly-machines:progress';
 
 export interface ProgressStore {
   readonly now: () => Progress;
-  readonly change: (next: Progress) => void;
+  readonly change: (next: Progress) => boolean;
   readonly save: () => void;
 }
 
 export const openProgress = (storage: Texts, levels: readonly Level[]): ProgressStore => {
   let progress = readProgress(readRecord(storage, KEY), levels) ?? FRESH_PROGRESS;
-  const save = (): void => writeRecord(storage, KEY, storedProgress(progress));
+  const write = (): boolean => writeRecord(storage, KEY, storedProgress(progress));
   return {
     now: () => progress,
     change: (next) => {
       progress = next;
-      save();
+      return write();
     },
-    save,
+    save: () => {
+      write();
+    },
   };
 };
