@@ -1,29 +1,23 @@
 import { setTimeout as wait } from 'node:timers/promises';
-import { check, shoot, shows, tap, tapOn } from './smoke-page.ts';
+import { PROGRESS_KEY } from '../src/shell/progress.ts';
+import { check, count, shoot, shows, tap, tapOn, UPRIGHT } from './smoke-page.ts';
 import { closeParentArea, openParentArea } from './smoke-parent.ts';
+import { BACK, CASTLE_DOOR, IN_THE_SIDE_ZONE, numberAt } from './smoke-points.ts';
 import type { Page } from 'puppeteer-core';
 
-const CASTLE_DOOR = { x: 318, y: 230 } as const;
-const LEVEL_1 = { x: 107, y: 166 } as const;
-const BACK = { x: 70, y: 25 } as const;
 const MIDDLE = { x: 420, y: 200 } as const;
-const IN_THE_SIDE_ZONE = { x: 30, y: 200 } as const;
 const OPENING = '.level[data-phase="opening"]';
 const LONGEST_SCENE = 4000;
 const SLOW_START = 700;
-const UPRIGHT = { width: 390, height: 844, isMobile: true, hasTouch: true, deviceScaleFactor: 3 } as const;
-
-const count = async (page: Page, selector: string): Promise<number> =>
-  page.$$eval(selector, (elements) => elements.length);
 
 const seenParts = async (page: Page): Promise<string> =>
-  page.evaluate(() => /"seenParts":\[(.*?)\]/u.exec(localStorage.getItem('silly-machines:progress') ?? '')?.[1] ?? '');
+  page.evaluate((key) => /"seenParts":\[(.*?)\]/u.exec(localStorage.getItem(key) ?? '')?.[1] ?? '', PROGRESS_KEY);
 
 const openLevel1 = async (page: Page): Promise<void> => {
   await shows(page, '.workshop');
   await tap(page, [CASTLE_DOOR]);
   await shows(page, '.place');
-  await tap(page, [LEVEL_1]);
+  await tap(page, [numberAt(1)]);
 };
 
 const endsByItself = async (page: Page): Promise<void> => {

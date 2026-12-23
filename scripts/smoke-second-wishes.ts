@@ -1,90 +1,37 @@
 import { setTimeout as wait } from 'node:timers/promises';
-import { check, reaches, read, shoot, shows, tap, tapOn, type Point } from './smoke-page.ts';
+import { nameOf } from '../src/model/level.ts';
+import { GO } from '../src/model/stage.ts';
+import { check, LONGEST_POP, reaches, read, shoot, shows, tap, tapOn } from './smoke-page.ts';
+import { ARROW, castleLevel, EMPTY_WALL, gapAt, solutionOf, tapsFor } from './smoke-points.ts';
+import { finishLevels, openCastle } from './smoke-progress.ts';
+import type { Point } from '../src/model/level.ts';
 import type { Page } from 'puppeteer-core';
 
-const CASTLE_DOOR: Point = { x: 318, y: 230 };
-const ARROW: Point = { x: 738, y: 58 };
-const GO: Point = { x: 98, y: 308 };
-const EMPTY_WALL: Point = { x: 620, y: 40 };
 const MENU_POP = 400;
-const LONGEST_POP = 1200;
 
-interface Choice {
-  readonly gap: Point;
-  readonly plate: Point;
-}
+const SECOND_WISHES = [
+  { number: 9, name: 'the king gets his bath' },
+  { number: 10, name: 'the ghost gets its teddy bear' },
+  { number: 11, name: 'the dragon gets its marshmallow' },
+  { number: 12, name: 'the knight gets his sandwich' },
+] as const;
 
-interface SecondWish {
-  readonly number: number;
-  readonly name: string;
-  readonly placement: string;
-  readonly choices: readonly [Choice, Choice, Choice];
-}
+type SecondWish = (typeof SECOND_WISHES)[number];
 
-const SECOND_WISHES: readonly SecondWish[] = [
-  {
-    number: 9,
-    name: 'the king gets his bath',
-    placement: 'cheese boot fan',
-    choices: [
-      { gap: { x: 205, y: 178 }, plate: { x: 311, y: 269 } },
-      { gap: { x: 400, y: 273 }, plate: { x: 562, y: 175 } },
-      { gap: { x: 318, y: 107 }, plate: { x: 264, y: 198 } },
-    ],
-  },
-  {
-    number: 10,
-    name: 'the ghost gets its teddy bear',
-    placement: 'cushion cheese boot',
-    choices: [
-      { gap: { x: 208, y: 205 }, plate: { x: 311, y: 296 } },
-      { gap: { x: 354, y: 191 }, plate: { x: 300, y: 282 } },
-      { gap: { x: 546, y: 292 }, plate: { x: 384, y: 194 } },
-    ],
-  },
-  {
-    number: 11,
-    name: 'the dragon gets its marshmallow',
-    placement: 'boot cushion cheese',
-    choices: [
-      { gap: { x: 204, y: 150 }, plate: { x: 203, y: 241 } },
-      { gap: { x: 399, y: 228 }, plate: { x: 561, y: 130 } },
-      { gap: { x: 528, y: 304 }, plate: { x: 366, y: 206 } },
-    ],
-  },
-  {
-    number: 12,
-    name: 'the knight gets his sandwich',
-    placement: 'fan boot fan',
-    choices: [
-      { gap: { x: 196, y: 128 }, plate: { x: 419, y: 219 } },
-      { gap: { x: 402, y: 256 }, plate: { x: 456, y: 158 } },
-      { gap: { x: 545, y: 96 }, plate: { x: 707, y: 187 } },
-    ],
-  },
-];
-
-const finishFirstWishes = async (page: Page): Promise<void> => {
-  await page.evaluateOnNewDocument(() => {
-    const finished = Array.from({ length: 8 }, (_, i) => `castle-${i + 1}`);
-    const seenParts = ['cushion', 'cheese', 'fan', 'boot'];
-    const progress = { version: 1, finished, placements: {}, seenParts };
-    localStorage.setItem('silly-machines:progress', JSON.stringify(progress));
-  });
-};
-
-const shootMenus = async (page: Page, number: number, [choice, ...others]: readonly Choice[]): Promise<void> => {
-  if (!choice) {
+const shootMenus = async (page: Page, number: number, [gap, ...others]: readonly Point[]): Promise<void> => {
+  if (!gap) {
     return;
   }
-  await tap(page, [choice.gap]);
+  await tap(page, [gap]);
   await wait(MENU_POP);
   await shoot(page, `castle-${number}-menu-${others.length}`);
   await tap(page, [EMPTY_WALL]);
   await shootMenus(page, number, others);
 };
 
-const winLevel = async (page: Page, { number, name, placement, choices }: SecondWish): Promise<void> => {
+const winLevel = async (page: Page, { number, name }: SecondWish): Promise<void> => {
+  const level = castleLevel(number);
+  const parts = solutionOf(level);
   await tapOn(page, `.number.open[data-number="${number}"]`);
   await shows(page, '.level[data-phase]');
   await wait(LONGEST_POP);
@@ -92,12 +39,13 @@ const winLevel = async (page: Page, { number, name, placement, choices }: Second
   await tap(page, [EMPTY_WALL]);
   await reaches(page, 'build');
   await shoot(page, `castle-${number}-level`);
-  await shootMenus(page, number, choices);
-  await tap(
+  await shootMenus(
     page,
-    choices.flatMap(({ gap, plate }) => [gap, plate])
+    number,
+    level.gaps.map((_, index) => gapAt(level, index))
   );
-  check(`Castle ${number}: taps on the four plates place the parts`, (await read(page, 'placement')) === placement);
+  await tap(page, tapsFor(level, parts));
+  check(`Castle ${number}: taps on the four plates place the parts`, (await read(page, 'placement')) === nameOf(parts));
   await tap(page, [GO]);
   check(`Castle ${number}: ${name}`, await reaches(page, 'ended'));
   await shows(page, '.arrow.onward');
@@ -114,11 +62,9 @@ const winAll = async (page: Page, [level, ...others]: readonly SecondWish[]): Pr
 };
 
 export const secondWishChecks = async (page: Page, url: string): Promise<void> => {
-  await finishFirstWishes(page);
+  await finishLevels(page, 8);
   await page.goto(url, { waitUntil: 'networkidle2' });
-  await shows(page, '.workshop');
-  await tap(page, [CASTLE_DOOR]);
-  await shows(page, '.place');
+  await openCastle(page);
   await winAll(page, SECOND_WISHES);
   await wait(LONGEST_POP);
   await shoot(page, 'second-faces');

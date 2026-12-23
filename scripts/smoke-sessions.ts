@@ -1,22 +1,15 @@
 import { setTimeout as wait } from 'node:timers/promises';
 import { isNight } from './smoke-last-level.ts';
 import { publish, showsVersion, withSite } from './smoke-offline.ts';
-import { check, press, shoot, shows, tap, tapOn } from './smoke-page.ts';
-import { openParentArea } from './smoke-parent.ts';
-import { finishFirstLevels } from './smoke-progress.ts';
+import { check, count, shoot, shows, tap, tapOn } from './smoke-page.ts';
+import { HOLD_FOR_THE_RESET, holdReset, openParentArea } from './smoke-parent.ts';
+import { BACK, CASTLE_DOOR, numberAt, PROFESSOR_IN_BED } from './smoke-points.ts';
+import { finishLevels } from './smoke-progress.ts';
 import { ASLEEP_FOR_AN_HOUR, READY_TO_WAKE, recordOf, sessionKind, startWith, USED_UP } from './smoke-session-store.ts';
 import type { Page } from 'puppeteer-core';
 
-const CASTLE_DOOR = { x: 318, y: 230 } as const;
-const LEVEL_3 = { x: 359, y: 166 } as const;
-const BACK = { x: 70, y: 25 } as const;
-const PROFESSOR = { x: 90, y: 260 } as const;
 const SUN_SINKS = 3200;
-const HOLD_FOR_THE_RESET = 8400;
 const FADE = 2100;
-
-const count = async (page: Page, selector: string): Promise<number> =>
-  page.$$eval(selector, (elements) => elements.length);
 
 const statusOf = async (page: Page): Promise<string> =>
   page.$eval('.play-sessions [role="status"]', ({ textContent }) => textContent);
@@ -34,7 +27,7 @@ const changeALimit = async (page: Page): Promise<void> => {
   await tap(page, [CASTLE_DOOR]);
   check('sessions: a session starts with the sun of the day', await shows(page, '.place [data-sun="day"]'));
   await shoot(page, 'sun-day');
-  await tap(page, [LEVEL_3]);
+  await tap(page, [numberAt(3)]);
   check('sessions: the first level of a session has no sunset', await shows(page, '.level[data-last="false"]'));
   await tap(page, [BACK]);
   check('sessions: the changed limit moves the sun', await shows(page, '.place .sun.sinks'));
@@ -62,7 +55,7 @@ const wakeTheProfessor = async (page: Page, url: string): Promise<void> => {
   await startWith(page, url, READY_TO_WAKE);
   check('sessions: the dawn shows after the rest time', await shows(page, '.night-title.ready'));
   await shoot(page, 'ready-to-wake');
-  await tap(page, [PROFESSOR]);
+  await tap(page, [PROFESSOR_IN_BED]);
   check('sessions: her tap wakes the professor', await shows(page, '.workshop-wake-up'));
   await wait(500);
   await shoot(page, 'wake-up');
@@ -88,12 +81,7 @@ const parentAtNight = async (page: Page, url: string): Promise<void> => {
   check('sessions: any level opens at night with no sunset', await shows(page, '.level[data-last="false"]'));
   await tap(page, [BACK]);
   await shows(page, '.parent-area');
-  await tapOn(page, '.parent-reset');
-  const reset = await page.$eval('.parent-reset', (button) => {
-    const box = button.getBoundingClientRect();
-    return { x: box.left + box.width / 2, y: box.top + box.height / 2 };
-  });
-  await press(page, reset, HOLD_FOR_THE_RESET);
+  await holdReset(page, HOLD_FOR_THE_RESET);
   await tapOn(page, '.parent-done');
   check('sessions: Done at night goes to the night', await isNight(page));
   check('sessions: any level and the reset change no session', (await recordOf(page, 'session')) === before);
@@ -127,14 +115,14 @@ const updateAtNight = async (page: Page, url: string, release: () => Promise<voi
 };
 
 export const sessionChecks = async (page: Page, url: string): Promise<void> => {
-  await finishFirstLevels(page);
+  await finishLevels(page, 2);
   await page.goto(url, { waitUntil: 'networkidle2' });
   await changeALimit(page);
   await keepTheLimits(page);
 };
 
 export const nightChecks = async (page: Page, url: string): Promise<void> => {
-  await finishFirstLevels(page);
+  await finishLevels(page, 2);
   await wakeTheProfessor(page, url);
   await parentAtNight(page, url);
   await openASessionNow(page);

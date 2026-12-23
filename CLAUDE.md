@@ -25,6 +25,7 @@ Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/ag
 - `pnpm smoke`: builds the game and plays it with taps in Chrome. `SMOKE_SHOTS=<folder>` keeps its pictures. Each page of the smoke run starts at 10:00 (`scripts/page-clock.ts`), so the stop time never stops a step.
   - The steps run in groups at the same time, each in its own browser. `pnpm smoke <group>` runs one group, and `SMOKE_AT_ONCE=1` runs one after the other.
   - To add a step, put it in the checks function of its group. A new group is one line in `GROUPS` in `scripts/smoke.ts`, longest first, and needs no other group before it.
+  - The screen points of the steps are in `scripts/smoke-points.ts`. They come from the level data, so a new level needs only its number. `scripts/src-imports.ts` lets Node load the files of `src`.
 - `pnpm icon`: makes the app icon and the launch pictures again from the dragon. An installed app keeps its old icon until the parent adds it again.
 - `pnpm pictures castle-3`: pictures of the solutions and of each run with one other part, in `.scratch/pictures/`. `pnpm pictures` alone lists the options.
 - A push to `master` runs `pnpm check` and `pnpm smoke`, then deploys the tested build to GitHub Pages (`.github/workflows/deploy.yml`).

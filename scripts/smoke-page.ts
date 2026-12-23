@@ -2,13 +2,11 @@ import { AsyncLocalStorage } from 'node:async_hooks';
 import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { setTimeout as wait } from 'node:timers/promises';
+import type { Point } from '../src/model/level.ts';
 import type { Page } from 'puppeteer-core';
 
-export interface Point {
-  readonly x: number;
-  readonly y: number;
-}
-
+export const UPRIGHT = { width: 390, height: 844, isMobile: true, hasTouch: true, deviceScaleFactor: 3 } as const;
+export const LONGEST_POP = 1200;
 const SHOTS = process.env['SMOKE_SHOTS'];
 const LONGEST_RUN = 25_000;
 const LONGEST_CHANGE = 15_000;
@@ -78,23 +76,25 @@ export const press = async (page: Page, { x, y }: Point, time: number): Promise<
 export const read = async (page: Page, name: string): Promise<string> =>
   page.$eval('.level', (canvas, key) => canvas.getAttribute(`data-${key}`) ?? 'missing', name);
 
-export const reaches = async (page: Page, phase: string): Promise<boolean> => {
+export const count = async (page: Page, selector: string): Promise<number> =>
+  page.$$eval(selector, (elements) => elements.length);
+
+export const comes = async (page: Page, selector: string, timeout = LONGEST_CHANGE): Promise<boolean> => {
   try {
-    await page.waitForSelector(`.level[data-phase="${phase}"]`, { timeout: LONGEST_RUN });
+    await page.waitForSelector(selector, { timeout });
     return true;
   } catch {
     return false;
   }
 };
 
+export const reaches = async (page: Page, phase: string): Promise<boolean> =>
+  comes(page, `.level[data-phase="${phase}"]`, LONGEST_RUN);
+
 export const shows = async (page: Page, selector: string): Promise<boolean> => {
-  try {
-    await page.waitForSelector(selector, { timeout: LONGEST_CHANGE });
-    await wait(SECOND_TAP);
-    return true;
-  } catch {
-    return false;
-  }
+  const isShown = await comes(page, selector);
+  await wait(isShown ? SECOND_TAP : 0);
+  return isShown;
 };
 
 export const shoot = async (page: Page, name: string): Promise<void> => {

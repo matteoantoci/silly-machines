@@ -1,14 +1,11 @@
+import { GO } from '../src/model/stage.ts';
 import { winCastle3 } from './smoke-level.ts';
-import { check, reaches, read, shoot, shows, tap, toScreen } from './smoke-page.ts';
-import { finishFirstLevels } from './smoke-progress.ts';
+import { check, reaches, read, shoot, shows, tap, toScreen, UPRIGHT } from './smoke-page.ts';
+import { CASTLE_DOOR, IN_THE_SIDE_ZONE, numberAt } from './smoke-points.ts';
+import { finishLevels } from './smoke-progress.ts';
 import type { Page } from 'puppeteer-core';
 
-const UPRIGHT = { width: 390, height: 844, isMobile: true, hasTouch: true, deviceScaleFactor: 3 } as const;
 const UPRIGHT_INSETS = { top: 47, bottom: 34, left: 0, right: 0 } as const;
-const CASTLE_DOOR = { x: 318, y: 230 } as const;
-const LEVEL_3 = { x: 359, y: 166 } as const;
-const GO = { x: 98, y: 308 } as const;
-const UNDER_THE_NOTCH = { x: 43, y: 308 } as const;
 
 const drawnAt = async (page: Page, { x, y }: typeof GO): Promise<string> =>
   page.$eval(
@@ -30,7 +27,7 @@ const openLevelUpright = async (page: Page): Promise<void> => {
   await tap(page, [CASTLE_DOOR]);
   check('upright: the door opens the Castle', await shows(page, '.place'));
   await shoot(page, 'upright-place');
-  await tap(page, [LEVEL_3]);
+  await tap(page, [numberAt(3)]);
   await shows(page, '.level[data-phase]');
   await reaches(page, 'build');
   await shoot(page, 'upright');
@@ -51,11 +48,11 @@ export const uprightChecks = async (page: Page, url: string): Promise<void> => {
   await page.setViewport(UPRIGHT);
   const session = await page.createCDPSession();
   await session.send('Emulation.setSafeAreaInsetsOverride', { insets: UPRIGHT_INSETS });
-  await finishFirstLevels(page);
+  await finishLevels(page, 2);
   await page.goto(url, { waitUntil: 'networkidle2' });
   await openLevelUpright(page);
   await checkPicture(page);
-  await tap(page, [UNDER_THE_NOTCH]);
+  await tap(page, [IN_THE_SIDE_ZONE]);
   check('upright: a touch under the notch does nothing', (await read(page, 'phase')) === 'build');
   check('upright: Castle 3 wins', await winCastle3(page));
   await shoot(page, 'upright-ended');

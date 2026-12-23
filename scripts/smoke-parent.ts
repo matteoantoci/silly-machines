@@ -1,24 +1,17 @@
 import { setTimeout as wait } from 'node:timers/promises';
 import { winCastle3 } from './smoke-level.ts';
-import { check, press, reaches, shoot, shows, tap, tapOn, toScreen } from './smoke-page.ts';
-import { finishFirstLevels, openCastle3 } from './smoke-progress.ts';
+import { check, count, press, reaches, shoot, shows, tap, tapOn, toScreen, UPRIGHT } from './smoke-page.ts';
+import { ARROW, BACK, CASTLE_DOOR, SIGN } from './smoke-points.ts';
+import { finishLevels, openCastle3 } from './smoke-progress.ts';
 import type { Page, TouchHandle } from 'puppeteer-core';
 
-const SIGN = { x: 500, y: 80 } as const;
-const CASTLE_DOOR = { x: 318, y: 230 } as const;
-const BACK = { x: 70, y: 25 } as const;
-const ARROW = { x: 738, y: 58 } as const;
 const SHORT_OF_THE_CHECK = 2500;
 const HOLD_FOR_THE_CHECK = 3300;
 const SHORT_OF_THE_RESET = 7000;
 export const HOLD_FOR_THE_RESET = 8400;
 const TWO_REPORTS = 2500;
 const A_SETTING = 'silly-machines:smoke-setting';
-const UPRIGHT = { width: 390, height: 844, isMobile: true, hasTouch: true, deviceScaleFactor: 3 } as const;
 const SPEED = /^\d+ fps · \d+ slow of [1-9]\d* · longest \d+ ms\nrun [1-9]\d* ms · longest [1-9]\d* ms$/u;
-
-const count = async (page: Page, selector: string): Promise<number> =>
-  page.$$eval(selector, (elements) => elements.length);
 
 export const textOf = async (page: Page, selector: string): Promise<string> =>
   page.evaluate((path) => document.querySelector(path)?.textContent ?? '', selector);
@@ -170,7 +163,7 @@ const resetProgress = async (page: Page): Promise<void> => {
 };
 
 export const parentChecks = async (page: Page, url: string): Promise<void> => {
-  await finishFirstLevels(page);
+  await finishLevels(page, 2);
   await page.goto(url, { waitUntil: 'networkidle2' });
   await passTheCheck(page);
   await shootArea(page, 0);
@@ -181,7 +174,7 @@ export const parentChecks = async (page: Page, url: string): Promise<void> => {
 };
 
 export const resetChecks = async (page: Page, url: string): Promise<void> => {
-  await finishFirstLevels(page);
+  await finishLevels(page, 2);
   await page.goto(url, { waitUntil: 'networkidle2' });
   await resetProgress(page);
 };

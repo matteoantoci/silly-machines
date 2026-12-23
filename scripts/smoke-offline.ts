@@ -2,8 +2,9 @@ import { setTimeout as wait } from 'node:timers/promises';
 import { withPage } from './chrome.ts';
 import { recordAudio } from './smoke-audio.ts';
 import { winCastle3 } from './smoke-level.ts';
-import { check, reaches, read, shoot, shows, tap } from './smoke-page.ts';
-import { finishFirstLevels, openCastle3 } from './smoke-progress.ts';
+import { check, comes, reaches, read, shoot, shows, tap } from './smoke-page.ts';
+import { BACK, CASTLE_3, EMPTY_WALL, gapAt } from './smoke-points.ts';
+import { finishLevels, openCastle3 } from './smoke-progress.ts';
 import { openSite, type Site } from './smoke-site.ts';
 import type { CDPSession, Page } from 'puppeteer-core';
 
@@ -12,12 +13,9 @@ const LONGEST_WAIT = 30_000;
 const RETURN_EVERY = 500;
 const LONG_ENOUGH_TO_RELOAD = 1500;
 const RELEASE = 'send-the-request';
-const BACK = { x: 70, y: 25 } as const;
-const FIRST_GAP = { x: 208, y: 206 } as const;
-const BESIDE_THE_MENU = { x: 700, y: 30 } as const;
 
 const openUntilStored = async (page: Page, url: string): Promise<void> => {
-  await finishFirstLevels(page);
+  await finishLevels(page, 2);
   await page.goto(url);
   await page.waitForFunction(
     async () => (await navigator.serviceWorker.getRegistration())?.active?.state === 'activated',
@@ -27,14 +25,8 @@ const openUntilStored = async (page: Page, url: string): Promise<void> => {
   );
 };
 
-export const showsVersion = async (page: Page, version: number, screen = '.workshop'): Promise<boolean> => {
-  try {
-    await page.waitForSelector(`html[data-version="${version}"] ${screen}`, { timeout: LONGEST_WAIT });
-    return true;
-  } catch {
-    return false;
-  }
-};
+export const showsVersion = async (page: Page, version: number, screen = '.workshop'): Promise<boolean> =>
+  comes(page, `html[data-version="${version}"] ${screen}`, LONGEST_WAIT);
 
 const playOffline = async (page: Page, site: Site): Promise<void> => {
   const session = await page.createCDPSession();
@@ -77,7 +69,7 @@ const finishOldWorker = async (session: CDPSession): Promise<void> => {
 const openMenu = async (page: Page): Promise<void> => {
   await openCastle3(page);
   await reaches(page, 'build');
-  await tap(page, [FIRST_GAP]);
+  await tap(page, [gapAt(CASTLE_3, 0)]);
 };
 
 const publishAndStore = async (page: Page, site: Site, version: number): Promise<void> => {
@@ -121,7 +113,7 @@ const updateDuringALevel = async (page: Page, site: Site, session: CDPSession): 
 const updateOnTheWayBack = async (page: Page, site: Site, session: CDPSession): Promise<void> => {
   await openMenu(page);
   await publishAndStore(page, site, 3);
-  await tap(page, [BESIDE_THE_MENU, BACK]);
+  await tap(page, [EMPTY_WALL, BACK]);
   await shows(page, '.place');
   await tap(page, [BACK]);
   await shows(page, '.workshop');
