@@ -1,3 +1,4 @@
+import { AsyncLocalStorage } from 'node:async_hooks';
 import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { setTimeout as wait } from 'node:timers/promises';
@@ -13,17 +14,34 @@ const LONGEST_RUN = 25_000;
 const LONGEST_CHANGE = 15_000;
 const SECOND_TAP = 450;
 const failures: string[] = [];
+const group = new AsyncLocalStorage<string>();
 
 export const check = (name: string, isRight: boolean, detail = ''): void => {
-  console.log(`${isRight ? 'PASS' : 'FAIL'}  ${name}${detail === '' ? '' : `  (${detail})`}`);
+  const step = `[${group.getStore() ?? 'smoke'}] ${name}`;
+  console.log(`${isRight ? 'PASS' : 'FAIL'}  ${step}${detail === '' ? '' : `  (${detail})`}`);
   if (!isRight) {
-    failures.push(name);
+    failures.push(step);
   }
+};
+
+export const inGroup = async (name: string, play: () => Promise<void>): Promise<void> =>
+  group.run(name, async () => {
+    try {
+      await play();
+    } catch (error) {
+      check('the steps go on to the end', false, error instanceof Error ? error.stack : String(error));
+    }
+  });
+
+export const watchErrors = (page: Page): (() => void) => {
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(String(error)));
+  return () => check('the page has no error', errors.length === 0, errors.join('; '));
 };
 
 export const report = (): void => {
   if (failures.length > 0) {
-    throw new Error(`${failures.length} smoke checks failed: ${failures.join(', ')}`);
+    throw new Error(`${failures.length} smoke checks failed:\n${failures.join('\n')}`);
   }
 };
 
