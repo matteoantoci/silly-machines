@@ -4,7 +4,9 @@ import { castle3Checks } from './smoke-castle-3.ts';
 import { runGroups, type Group } from './smoke-groups.ts';
 import { harderLevelChecks } from './smoke-harder.ts';
 import { lastLevelChecks, noEndChecks } from './smoke-last-level.ts';
+import { musicChecks, switchChecks } from './smoke-music.ts';
 import { newPartChecks, newPartUprightChecks } from './smoke-new-parts.ts';
+import { nightMusicChecks } from './smoke-night-music.ts';
 import { completeOfflineChecks, completeUpdateChecks, offlineStateChecks } from './smoke-offline-state.ts';
 import { offlineChecks, updateChecks } from './smoke-offline.ts';
 import { watchErrors } from './smoke-page.ts';
@@ -33,6 +35,7 @@ const onPage =
 
 const GROUPS: Readonly<Record<string, Group>> = {
   'castle-3': onPage(castle3Checks),
+  'sound-switches': onPage(switchChecks),
   'second-wishes': onPage(secondWishChecks),
   'harder-levels': onPage(harderLevelChecks),
   'first-levels': onPage(firstLevelChecks),
@@ -46,6 +49,8 @@ const GROUPS: Readonly<Record<string, Group>> = {
   sessions: onPage(sessionChecks),
   'new-part': onPage(newPartChecks),
   upright: onPage(uprightChecks),
+  'night-music': onPage(nightMusicChecks),
+  music: onPage(musicChecks),
   'parent-upright': onPage(parentUprightChecks),
   offline: offlineChecks,
   update: updateChecks,

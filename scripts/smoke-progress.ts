@@ -36,6 +36,7 @@ const playLevel = async (page: Page, number: Point, parts: readonly Point[]): Pr
 const winCastle1 = async (page: Page): Promise<void> => {
   await playLevel(page, LEVEL_1, [FIRST_GAP, SECOND_OF_TWO_PLATES]);
   check('Castle 1 is won with its cushion', await reaches(page, 'ended'));
+  await shows(page, '.arrow.onward');
   await shoot(page, 'castle-1');
   await tap(page, [ARROW]);
   check('the first ending gives the first face', await shows(page, '.number.new.finished[data-number="1"] .face'));
@@ -45,6 +46,7 @@ const winCastle1 = async (page: Page): Promise<void> => {
 const winCastle2 = async (page: Page): Promise<void> => {
   await playLevel(page, LEVEL_2, [FIRST_GAP, FIRST_OF_TWO_PLATES, GHOST_GAP, BOOT_AT_THE_GHOST_GAP]);
   check('Castle 2 is won with its cushion and its boot', await reaches(page, 'ended'));
+  await shows(page, '.arrow.onward');
   await shoot(page, 'castle-2');
   await tap(page, [ARROW]);
   check('Castle 3 opens after Castle 2', await shows(page, '.number.open.next[data-number="3"]'));

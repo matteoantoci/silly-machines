@@ -100,6 +100,7 @@ const winLevel = async (page: Page, { number, name, placement, choices }: Second
   check(`Castle ${number}: taps on the four plates place the parts`, (await read(page, 'placement')) === placement);
   await tap(page, [GO]);
   check(`Castle ${number}: ${name}`, await reaches(page, 'ended'));
+  await shows(page, '.arrow.onward');
   await shoot(page, `castle-${number}-ended`);
   await tap(page, [ARROW]);
   check(`Castle ${number}: its face shows`, await shows(page, `.number.finished[data-number="${number}"] .face`));

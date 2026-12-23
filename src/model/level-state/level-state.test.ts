@@ -41,6 +41,15 @@ describe('building', () => {
     expect(tapAll(withCheese, [GAPS[0], { x: 316, y: 300 }]).placement).toEqual(['cushion', null, null]);
   });
 
+  test('a part pops in the menu and bonks into its gap a moment later', () => {
+    const open = tapAll(openLevel(castle3, [null, null, null]), [GAPS[0]]);
+    const { cues } = tapLevel(open, { x: 100, y: 300 }, 0);
+
+    expect(cues.map(({ sound }) => sound)).toEqual(['tap', 'place']);
+    expect(cues[0]!.delay).toBeUndefined();
+    expect(cues[1]!.delay).toBeGreaterThan(0);
+  });
+
   test('a part that changes gives the run of the new placement before go', () => {
     const almost = openLevel(castle3, ['cushion', 'cheese', null]);
 

@@ -88,7 +88,7 @@ export const PARTS: Readonly<Record<Part, PartPlan>> = {
     ],
     movesOn: ['power'],
     reactions: {
-      touch: { ...SPARK, cues: [{ at: 0, sound: 'squeak', rate: 1.4 }], kick: KICK },
+      touch: { ...SPARK, cues: [{ at: 0, sound: 'kick' }], kick: KICK },
       power: { ...SPARK, hop: { speed: 200, spin: -0.2 }, kick: KICK },
     },
   },
