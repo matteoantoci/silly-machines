@@ -14,13 +14,14 @@ interface NewPartsProps {
 }
 
 export const NewParts = (props: NewPartsProps): JSX.Element => {
+  const { parts } = props;
   const [seen, setSeen] = createSignal(0);
   const finish = (part: Part): void => {
     props.onSeen(part);
     setSeen((count) => count + 1);
   };
   return (
-    <Show when={props.parts[seen()]} keyed fallback={props.children}>
+    <Show when={parts[seen()]} keyed fallback={props.children}>
       {(part) => <NewPartScreen part={part} stage={props.stage} onCue={props.onCue} onDone={() => finish(part)} />}
     </Show>
   );
