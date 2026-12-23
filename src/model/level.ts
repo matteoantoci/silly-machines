@@ -1,0 +1,101 @@
+import type { Ending } from './ending';
+import type { Part, Start } from './parts';
+
+type Place = 'castle' | 'farm' | 'kitchen' | 'sea' | 'space';
+
+export interface Point {
+  readonly x: number;
+  readonly y: number;
+}
+
+export interface Disc extends Point {
+  readonly radius: number;
+}
+
+export type ChainEvent =
+  | { readonly mover: string; readonly touches: string }
+  | { readonly mover: string; readonly below: number };
+
+export interface Gap {
+  readonly x: number;
+  readonly base: number;
+  readonly starts: Start;
+  readonly passed: ChainEvent;
+  readonly alive: readonly string[];
+}
+
+export type Piece =
+  | { readonly kind: 'ramp'; readonly from: Point; readonly to: Point }
+  | { readonly kind: 'shelf'; readonly left: number; readonly right: number; readonly y: number }
+  | { readonly kind: 'button'; readonly id: string; readonly x: number; readonly base: number }
+  | ({ readonly kind: 'ball'; readonly id: string; readonly isHeld: boolean } & Disc)
+  | {
+      readonly kind: 'dominoes';
+      readonly id: string;
+      readonly first: number;
+      readonly step: number;
+      readonly count: number;
+      readonly base: number;
+    }
+  | { readonly kind: 'cart'; readonly id: string; readonly x: number; readonly base: number }
+  | {
+      readonly kind: 'tower';
+      readonly id: string;
+      readonly x: number;
+      readonly base: number;
+      readonly top: number;
+      readonly left: number;
+      readonly right: number;
+      readonly tilt: number;
+    }
+  | { readonly kind: 'box'; readonly id: string; readonly x: number; readonly base: number }
+  | {
+      readonly kind: 'part';
+      readonly id: string;
+      readonly part: Part;
+      readonly x: number;
+      readonly base: number;
+      readonly starts: Start;
+    }
+  | { readonly kind: 'character'; readonly discs: readonly Disc[] }
+  | {
+      readonly kind: 'target';
+      readonly id: string;
+      readonly x: number;
+      readonly y: number;
+      readonly width: number;
+      readonly height: number;
+    };
+
+export interface Link {
+  readonly button: string;
+  readonly to: string;
+}
+
+export type Placement = readonly (Part | null)[];
+
+export interface Level {
+  readonly id: `${Place}-${number}`;
+  readonly character: string;
+  readonly wish: string;
+  readonly ending: Ending;
+  readonly menu: readonly Part[];
+  readonly gaps: readonly Gap[];
+  readonly pieces: readonly Piece[];
+  readonly links: readonly Link[];
+  readonly watch: readonly string[];
+  readonly goal: { readonly mover: string; readonly target: string };
+  readonly solutions: readonly Placement[];
+}
+
+export const gapId = (index: number): string => `gap-${index}`;
+
+export const onRamp = (ramp: { from: Point; to: Point }, along: number, radius: number): Point => {
+  const width = ramp.to.x - ramp.from.x;
+  const drop = ramp.to.y - ramp.from.y;
+  const length = Math.sqrt(width * width + drop * drop);
+  return {
+    x: ramp.from.x + (along * width + radius * drop) / length,
+    y: ramp.from.y + (along * drop - radius * width) / length,
+  };
+};

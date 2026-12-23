@@ -1,0 +1,43 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "extends": [
+    "./node_modules/oxc-config-ai-guardrails/configs/base.json",
+    "./node_modules/oxc-config-ai-guardrails/configs/typescript.json"
+  ],
+  "ignorePatterns": ["dist/**", "dev-dist/**", ".scratch/**"],
+  "options": {
+    "reportUnusedDisableDirectives": "error"
+  },
+  "overrides": [
+    {
+      "files": ["src/model/**"],
+      "rules": {
+        "no-restricted-globals": [
+          "error",
+          { "name": "Date", "message": "The model has no clock." },
+          { "name": "performance", "message": "The model has no clock." },
+          { "name": "setTimeout", "message": "The model has no clock." },
+          { "name": "setInterval", "message": "The model has no clock." },
+          { "name": "requestAnimationFrame", "message": "The model has no clock." },
+          { "name": "window", "message": "The model is pure TypeScript: no browser." },
+          { "name": "document", "message": "The model is pure TypeScript: no browser." }
+        ],
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["**/shell", "**/shell/**", "**/sound", "**/sound/**", "**/ui", "**/ui/**"],
+                "message": "The model imports no other layer."
+              },
+              {
+                "group": ["solid-js", "solid-js/**", "@solidjs/*", "@solidjs/**"],
+                "message": "The model is pure TypeScript: no view package."
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

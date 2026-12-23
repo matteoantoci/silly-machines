@@ -1,0 +1,23 @@
+import type { Cue } from './cue';
+import type { Point } from './level';
+
+export interface Ride {
+  readonly path: readonly Point[];
+  readonly lean: { readonly angle: number; readonly at: number };
+  readonly toss: { readonly frame: number; readonly speed: number; readonly landing: number };
+  readonly catchSeconds: number;
+}
+
+export interface Ending {
+  readonly clip: string;
+  readonly delay: number;
+  readonly seconds: number;
+  readonly frames: readonly number[];
+  readonly cues: readonly Cue[];
+  readonly ride: Ride | null;
+}
+
+export const frameAt = ({ frames }: Ending, seconds: number): number => {
+  const next = frames.findIndex((start) => start > seconds);
+  return next === -1 ? frames.length - 1 : Math.max(0, next - 1);
+};
