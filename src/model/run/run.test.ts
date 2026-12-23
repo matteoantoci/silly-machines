@@ -115,7 +115,7 @@ describe('a part with power', () => {
         { kind: 'cart', id: 'cart', x: 570, base: 338 },
         { kind: 'target', id: 'bell', x: 640, y: 300, width: 20, height: 38 },
       ],
-      links: [{ button: 'button', to: 'fan' }],
+      links: [{ button: 'button', to: 'fan', wire: 'M424 140 L500 338' }],
       goal: { mover: 'cart', target: 'bell' },
     };
     const { windAt, pressedAt, wonAt } = run(level, [null]);

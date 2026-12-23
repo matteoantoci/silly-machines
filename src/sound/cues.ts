@@ -1,0 +1,100 @@
+import { outputOf } from './output';
+import type { Cue, Sound } from '../model/cue';
+import type { Engine } from './engine';
+
+type RecordedSound = Exclude<Sound, 'pop'>;
+
+const LOUDNESS: Readonly<Record<RecordedSound, number>> = {
+  roll: 0.35,
+  thud: 0.7,
+  boing: 0.6,
+  click: 0.7,
+  fan: 0.22,
+  cart: 0.4,
+  clack: 0.8,
+  squeak: 0.4,
+  cheer: 0.8,
+};
+
+const POP = { loudness: 0.4, from: 420, to: 900, rise: 0.08, seconds: 0.12 } as const;
+const FADE_SECONDS = 0.12;
+const LATEST_START = 0.25;
+const SILENCE = 0.01;
+
+const fileOf = (sound: string): string => `sounds/${sound}.m4a`;
+
+export const SOUND_FILES: readonly string[] = Object.keys(LOUDNESS).map(fileOf);
+
+const volumeOf = (context: AudioContext, gain: number): GainNode => {
+  const volume = context.createGain();
+  volume.gain.value = gain;
+  volume.connect(outputOf(context));
+  return volume;
+};
+
+const playPop = (context: AudioContext, { rate = 1, gain = 1 }: Cue): void => {
+  const now = context.currentTime;
+  const tone = context.createOscillator();
+  const volume = volumeOf(context, POP.loudness * gain);
+  tone.frequency.setValueAtTime(POP.from * rate, now);
+  tone.frequency.exponentialRampToValueAtTime(POP.to * rate, now + POP.rise);
+  volume.gain.setValueAtTime(POP.loudness * gain, now);
+  volume.gain.exponentialRampToValueAtTime(SILENCE, now + POP.seconds);
+  tone.connect(volume);
+  tone.start(now);
+  tone.stop(now + POP.seconds);
+};
+
+const playRecording = (context: AudioContext, buffer: AudioBuffer, { cue, loudness }: Recording): void => {
+  const { rate = 1, gain = 1, seconds } = cue;
+  const now = context.currentTime;
+  const source = context.createBufferSource();
+  source.buffer = buffer;
+  source.playbackRate.value = rate;
+  const volume = volumeOf(context, loudness * gain);
+  source.connect(volume);
+  source.start(now);
+  if (seconds !== undefined) {
+    volume.gain.setTargetAtTime(0, now + seconds - FADE_SECONDS, FADE_SECONDS / 3);
+    source.stop(now + seconds + FADE_SECONDS);
+  }
+};
+
+interface Recording {
+  readonly cue: Cue;
+  readonly loudness: number;
+}
+
+const whenRunning = (context: AudioContext, now: () => number, play: () => void): void => {
+  if (context.state === 'running') {
+    play();
+    return;
+  }
+  const askedAt = now();
+  const onChange = (): void => {
+    context.removeEventListener('statechange', onChange);
+    if (context.state === 'running' && now() - askedAt < LATEST_START) {
+      play();
+    }
+  };
+  context.addEventListener('statechange', onChange);
+};
+
+export const createCuePlayer = (engine: Engine, now: () => number): ((cue: Cue) => void) => {
+  const playIn = (context: AudioContext, cue: Cue): void => {
+    if (cue.sound === 'pop') {
+      playPop(context, cue);
+      return;
+    }
+    const buffer = engine.ready(fileOf(cue.sound));
+    if (buffer) {
+      playRecording(context, buffer, { cue, loudness: LOUDNESS[cue.sound] });
+    }
+  };
+  return (cue) => {
+    const context = engine.context();
+    if (context) {
+      whenRunning(context, now, () => playIn(context, cue));
+    }
+  };
+};

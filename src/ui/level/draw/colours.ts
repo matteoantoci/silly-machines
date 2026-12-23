@@ -1,0 +1,13 @@
+export const DARK_WOOD = '#a87848';
+export const WOOD = '#c99a63';
+export const LIGHT_WOOD = '#e2b680';
+export const WOOD_SHADOW = 'rgba(96,66,36,.12)';
+export const METAL = '#7d8b96';
+export const WIRE_GREY = '#6f7f8c';
+export const POWER = '#ffc83a';
+export const BUTTON_RED = '#d9402f';
+export const HINT = '#ee7a2f';
+export const GAP_EDGE = '#c58a4c';
+export const DOMINOES = ['#f0a43a', '#3fae5c', '#e0485a', '#4aa3d8', '#8d63c9', '#f06a3c'] as const;
+export const PINK = ['#ffb3da', '#f2609f', '#c93d7c'] as const;
+export const BLUE = ['#b4e2ff', '#4a9be0', '#2c6cae'] as const;

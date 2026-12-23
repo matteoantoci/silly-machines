@@ -1,7 +1,7 @@
 import type { Ending } from './ending';
 import type { Part, Start } from './parts';
 
-type Place = 'castle' | 'farm' | 'kitchen' | 'sea' | 'space';
+export type Place = 'castle' | 'farm' | 'kitchen' | 'sea' | 'space';
 
 export interface Point {
   readonly x: number;
@@ -57,7 +57,12 @@ export type Piece =
       readonly base: number;
       readonly starts: Start;
     }
-  | { readonly kind: 'character'; readonly discs: readonly Disc[] }
+  | {
+      readonly kind: 'character';
+      readonly x: number;
+      readonly base: number;
+      readonly discs: readonly Disc[];
+    }
   | {
       readonly kind: 'target';
       readonly id: string;
@@ -70,6 +75,7 @@ export type Piece =
 export interface Link {
   readonly button: string;
   readonly to: string;
+  readonly wire: string;
 }
 
 export type Placement = readonly (Part | null)[];
@@ -87,6 +93,8 @@ export interface Level {
   readonly goal: { readonly mover: string; readonly target: string };
   readonly solutions: readonly Placement[];
 }
+
+export const placeOf = ({ id }: Level): string => id.split('-')[0] ?? id;
 
 export const gapId = (index: number): string => `gap-${index}`;
 

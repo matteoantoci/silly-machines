@@ -1,10 +1,9 @@
-import { PARTS, SPARK, WIND_SECONDS, type Reaction, type Start } from '../parts';
+import { PARTS, SPARK, WIND_SECONDS, WIRE_SECONDS, type Reaction, type Start } from '../parts';
 import { UNIT, type Contact, type Machine, type Thing } from './machine';
 import { blow } from './wind';
 import type { Cue } from '../cue';
 import type { Level, Link } from '../level';
 
-const WIRE_SECONDS = 0.5;
 const POWER_SECONDS = 1.6;
 const SOFT_TOUCH = 60;
 const FULL_SQUASH = 480;

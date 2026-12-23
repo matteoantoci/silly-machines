@@ -19,6 +19,12 @@ The default labels: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-
 
 Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/agents/domain.md`.
 
+## Commands
+
+- `pnpm check`: every check of the pre-commit hook.
+- `pnpm smoke`: builds the game and plays it with taps in Chrome. `SMOKE_SHOTS=<folder>` keeps its pictures.
+- `pnpm pictures castle-3`: pictures of the solutions and of each run with one other part, in `.scratch/pictures/`. `pnpm pictures` alone lists the options.
+
 ## Repository rules
 
 - The repository can become public, and each push is permanent. Tracked files, history and commit messages hold no name of the child and no key.

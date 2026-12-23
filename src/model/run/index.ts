@@ -2,8 +2,9 @@ import { init } from '@dimforge/rapier2d-deterministic-compat';
 import { deepestOverlap, type Overlap } from './overlap';
 import { simulate, type Run } from './simulate';
 import type { Level, Placement } from '../level';
+import type { Positions } from './recording';
 
-export type { Run };
+export type { Positions, Run };
 
 export const startPhysics = (): Promise<void> => init();
 

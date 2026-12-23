@@ -37,6 +37,8 @@ export const castle3: Level = {
     { kind: 'box', id: 'tissues', x: 673, base: 128 },
     {
       kind: 'character',
+      x: 762,
+      base: 338,
       discs: [
         { x: 756, y: 292, radius: 46 },
         { x: 752, y: 246, radius: 26 },
@@ -44,7 +46,7 @@ export const castle3: Level = {
     },
     { kind: 'target', id: 'hat', x: 758, y: 214, width: 52, height: 16 },
   ],
-  links: [{ button: 'button', to: 'gap-2' }],
+  links: [{ button: 'button', to: 'gap-2', wire: 'M549 250 C562 264 538 274 532 292 S530 334 548 337' }],
   watch: ['tissues', 'cart', 'marble', 'domino-5', 'ball'],
   goal: { mover: 'tissues', target: 'hat' },
   solutions: [['cushion', 'cheese', 'fan']],

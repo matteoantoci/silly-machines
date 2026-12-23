@@ -1,0 +1,91 @@
+{
+  "licences": {
+    "CC0-1.0": {
+      "name": "CC0 1.0 (public domain)",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+    }
+  },
+  "entries": [
+    {
+      "kind": "sound",
+      "title": "Glass Marbles Rolling on Wood.wav",
+      "author": "Solar01",
+      "licence": "CC0-1.0",
+      "url": "https://freesound.org/people/Solar01/sounds/661650/",
+      "files": ["sounds/roll.m4a"],
+      "change": "Cut and converted to AAC."
+    },
+    {
+      "kind": "sound",
+      "title": "knock.wav",
+      "author": "UberBosser",
+      "licence": "CC0-1.0",
+      "url": "https://freesound.org/people/UberBosser/sounds/421585/",
+      "files": ["sounds/thud.m4a"],
+      "change": "Cut and converted to AAC."
+    },
+    {
+      "kind": "sound",
+      "title": "Boing 2",
+      "author": "magnuswaker",
+      "licence": "CC0-1.0",
+      "url": "https://freesound.org/people/magnuswaker/sounds/540790/",
+      "files": ["sounds/boing.m4a"],
+      "change": "Cut and converted to AAC."
+    },
+    {
+      "kind": "sound",
+      "title": "Menu or UI Click",
+      "author": "avaol",
+      "licence": "CC0-1.0",
+      "url": "https://freesound.org/people/avaol/sounds/862451/",
+      "files": ["sounds/click.m4a"],
+      "change": "Cut and converted to AAC."
+    },
+    {
+      "kind": "sound",
+      "title": "Floor Fan (loop)",
+      "author": "NickTayloe",
+      "licence": "CC0-1.0",
+      "url": "https://freesound.org/people/NickTayloe/sounds/831775/",
+      "files": ["sounds/fan.m4a"],
+      "change": "Cut and converted to AAC."
+    },
+    {
+      "kind": "sound",
+      "title": "Toy car passing by.wav",
+      "author": "domestophonics",
+      "licence": "CC0-1.0",
+      "url": "https://freesound.org/people/domestophonics/sounds/420403/",
+      "files": ["sounds/cart.m4a"],
+      "change": "Cut and converted to AAC."
+    },
+    {
+      "kind": "sound",
+      "title": "SingleKnock_Wood",
+      "author": "NoisyRedFox",
+      "licence": "CC0-1.0",
+      "url": "https://freesound.org/people/NoisyRedFox/sounds/742356/",
+      "files": ["sounds/clack.m4a"],
+      "change": "Cut and converted to AAC."
+    },
+    {
+      "kind": "sound",
+      "title": "Squeaky Toy",
+      "author": "Qvantor",
+      "licence": "CC0-1.0",
+      "url": "https://freesound.org/people/Qvantor/sounds/882291/",
+      "files": ["sounds/squeak.m4a"],
+      "change": "Cut and converted to AAC."
+    },
+    {
+      "kind": "sound",
+      "title": "Tada Fanfare A",
+      "author": "plasterbrain",
+      "licence": "CC0-1.0",
+      "url": "https://freesound.org/people/plasterbrain/sounds/397355/",
+      "files": ["sounds/cheer.m4a"],
+      "change": "Converted to AAC."
+    }
+  ]
+}

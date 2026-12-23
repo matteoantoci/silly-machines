@@ -1,6 +1,7 @@
 import { GAP_BOX, GO, NO_TOUCH, STAGE } from '../stage';
+import { gapCentre } from '../touch';
 import { findingIf, type Finding } from './fault';
-import type { Gap, Level, Point } from '../level';
+import type { Gap, Level } from '../level';
 
 const TOUCH_DISTANCE = 120;
 const LEVELS_PER_PLACE = 12;
@@ -32,10 +33,11 @@ const checkDifficulty = (level: Level): readonly Finding[] => {
   return findingIf(!isRight, 'difficulty', `${id} has ${gaps.length} gaps and ${menu.length} parts`);
 };
 
-const centreOf = ({ x, base }: Gap): Point => ({ x, y: base - GAP_BOX.foot - GAP_BOX.height / 2 });
-
 const checkDistances = ({ gaps }: Level): readonly Finding[] => {
-  const targets = [{ name: 'go', ...GO }, ...gaps.map((gap, i) => Object.assign(centreOf(gap), { name: `gap ${i}` }))];
+  const targets = [
+    { name: 'go', x: GO.x, y: GO.y },
+    ...gaps.map((gap, i) => Object.assign(gapCentre(gap), { name: `gap ${i}` })),
+  ];
   return targets.flatMap((one, i) =>
     targets
       .slice(i + 1)

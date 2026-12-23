@@ -1,0 +1,77 @@
+import { CART } from '../../look';
+import { lookOf } from '../../look/look';
+import { WISHES } from '../../look/wishes';
+import { drawBall } from './ball';
+import { fillBox, shade, stand, style, within, type Brush } from './brush';
+import { BLUE, BUTTON_RED, DARK_WOOD, DOMINOES, METAL, PINK, WOOD } from './colours';
+import { drawPlacedPart } from './part';
+import { drawPlank } from './plank';
+import type { Piece } from '../../../model/level';
+import type { Scene } from './scene';
+
+type Kind = 'button' | 'tower' | 'cart' | 'part' | 'dominoes' | 'ball' | 'box';
+export type MovingPiece = Extract<Piece, { kind: Kind }>;
+type DrawOf<Name extends Kind> = (brush: Brush, piece: Extract<MovingPiece, { kind: Name }>, scene: Scene) => void;
+
+const REST = { x: 0, y: 0, angle: 0 } as const;
+
+const drawTower: DrawOf<'tower'> = (brush, { id, x, base, top, left, right }, { positions }) => {
+  const { c } = brush;
+  const height = base - top;
+  within(brush, { x, y: base, angle: (positions[id] ?? REST).angle }, () => {
+    fillBox(brush, { x: -5, y: 5 - height, width: 10, height: height - 5, round: 4 }, DARK_WOOD);
+    style(c, { fillStyle: WOOD });
+    c.fillRect(-3.5, 8 - height, 4, height - 12);
+    drawPlank(brush, { left, right, y: -height });
+  });
+  style(c, { fillStyle: METAL });
+  c.beginPath();
+  c.arc(x, base, 9, Math.PI, 0);
+  c.fill();
+};
+
+const drawDominoes: DrawOf<'dominoes'> = (brush, { id, count }, { positions }) => {
+  for (let i = 0; i < count; i += 1) {
+    within(brush, positions[`${id}-${i}`] ?? REST, () => {
+      const colour = DOMINOES[i % DOMINOES.length] ?? DOMINOES[0];
+      fillBox(brush, { x: -4, y: -34, width: 8, height: 34, round: 2.5 }, colour);
+      style(brush.c, { fillStyle: 'rgba(255,255,255,.35)' });
+      brush.c.fillRect(-2.5, -31, 2, 28);
+    });
+  }
+};
+
+const DRAW: { readonly [Name in Kind]: DrawOf<Name> } = {
+  button: (brush, { id, x, base }, { moment }) => {
+    const isPressed = moment !== null && moment.t >= (moment.run.pressedAt.get(id) ?? Infinity);
+    fillBox(brush, { x: x - (isPressed ? 3 : 7), y: base - 21, width: 9, height: 16, round: 4 }, BUTTON_RED);
+  },
+  tower: drawTower,
+  cart: (brush, { id, base }, { positions }) => {
+    const pose = positions[id] ?? REST;
+    shade(brush, { x: pose.x, y: base, width: 56 });
+    within(brush, pose, () => stand(brush, CART));
+  },
+  part: drawPlacedPart,
+  dominoes: drawDominoes,
+  ball: (brush, { id, radius, isHeld }, { positions }) =>
+    drawBall(brush, { ...(positions[id] ?? REST), radius }, isHeld ? PINK : BLUE),
+  box: (brush, { id }, { positions }) =>
+    within(brush, positions[id] ?? REST, () => stand(brush, lookOf(WISHES, id), { x: 0, y: 1 })),
+};
+
+export const BEHIND_THE_CHARACTER = ['button', 'tower'] as const;
+export const UNDER_THE_PARTS = ['cart', 'part'] as const;
+export const IN_FRONT = ['dominoes', 'ball', 'box'] as const;
+
+export const layerOf = (pieces: readonly Piece[], kinds: readonly Kind[]): readonly MovingPiece[] =>
+  kinds.flatMap((kind) => pieces.filter((piece): piece is MovingPiece => piece.kind === kind));
+
+const drawPiece = <Name extends Kind>(brush: Brush, piece: Extract<MovingPiece, { kind: Name }>, scene: Scene): void =>
+  DRAW[piece.kind](brush, piece, scene);
+
+export const drawLayer = (brush: Brush, layer: readonly MovingPiece[], scene: Scene): void => {
+  for (const piece of layer) {
+    drawPiece(brush, piece, scene);
+  }
+};

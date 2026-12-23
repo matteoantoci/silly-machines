@@ -1,7 +1,7 @@
+import { placeOf, type Level, type Placement } from '../level';
 import { checkLayout } from './layout';
 import { play } from './motion';
 import { checkSolutions } from './solutions';
-import type { Level, Placement } from '../level';
 import type { Fault } from './fault';
 
 const LEVELS_PER_PLACE = 12;
@@ -19,8 +19,6 @@ export const checkLevel = (level: Level): readonly Fault[] => {
   const findings = [...checkLayout(level), ...checkSolutions(plays, level), ...plays.flatMap((each) => each.findings)];
   return findings.map(({ rule, detail }) => ({ level: level.id, rule, detail }));
 };
-
-const placeOf = ({ id }: Level): string => id.split('-')[0] ?? id;
 
 export const checkPlaces = (levels: readonly Level[]): readonly Fault[] =>
   [...new Set(levels.map(placeOf))]

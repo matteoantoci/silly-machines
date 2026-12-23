@@ -1,0 +1,131 @@
+import { beforeAll, describe, expect, test } from 'vitest';
+import { castle3 } from '../levels/castle-3';
+import { startPhysics } from '../run';
+import { openLevel, positionsNow, tapLevel, tickLevel, type LevelState } from './index';
+import type { Placement, Point } from '../level';
+
+const GO = { x: 98, y: 308 };
+const GAPS = [
+  { x: 208, y: 206 },
+  { x: 424, y: 202 },
+  { x: 560, y: 304 },
+] as const;
+const CORNER = { x: 700, y: 30 };
+const WIN: Placement = ['cushion', 'cheese', 'fan'];
+
+beforeAll(startPhysics);
+
+const tapAll = (state: LevelState, points: readonly Point[], now = 0): LevelState =>
+  points.reduce((current, point) => tapLevel(current, point, now).state, state);
+
+const pass = (state: LevelState, from: number, seconds: number) => {
+  const sounds: string[] = [];
+  let current = state;
+  for (let now = from; now <= from + seconds; now += 1 / 60) {
+    const step = tickLevel(current, now);
+    sounds.push(...step.cues.map(({ sound }) => sound));
+    current = step.state;
+  }
+  return { state: current, sounds };
+};
+
+const started = (placement: Placement): LevelState => tapAll(openLevel(castle3, placement), [GO]);
+
+describe('building', () => {
+  test('two taps put a part in a gap, and two more change it', () => {
+    const empty = openLevel(castle3, [null, null, null]);
+    const withCheese = tapAll(empty, [GAPS[0], { x: 100, y: 300 }]);
+
+    expect(withCheese.placement).toEqual(['cheese', null, null]);
+    expect(withCheese.menu).toBeNull();
+    expect(tapAll(withCheese, [GAPS[0], { x: 316, y: 300 }]).placement).toEqual(['cushion', null, null]);
+  });
+
+  test('a part that changes gives the run of the new placement before go', () => {
+    const almost = openLevel(castle3, ['cushion', 'cheese', null]);
+
+    expect(almost.run.stoppedAt).toBe(2);
+    expect(tapAll(almost, [GAPS[2], { x: 560, y: 200 }]).run.stoppedAt).toBeNull();
+  });
+
+  test.each([
+    ['an empty place', CORNER],
+    ['its own gap', GAPS[2]],
+    ['another gap', GAPS[0]],
+    ['the hidden green button', GO],
+  ])('a tap on %s only closes the menu', (_, point) => {
+    const open = tapAll(openLevel(castle3, [null, null, null]), [GAPS[2]]);
+    const { state } = tapLevel(open, point, 1);
+
+    expect(open.menu?.gap).toBe(2);
+    expect(state).toEqual({ ...open, menu: null });
+  });
+
+  test('a tap in a no-touch zone does nothing', () => {
+    const state = openLevel(castle3, [null, null, null]);
+
+    expect(tapLevel(state, { x: 45, y: 308 }, 0).state).toBe(state);
+    expect(tapLevel(state, { x: 98, y: 358 }, 0).state).toBe(state);
+    expect(tapLevel(state, { x: 560, y: 357 }, 0).state).toBe(state);
+  });
+});
+
+describe('a failed run', () => {
+  test('goes back to the start by itself, keeps the parts and shows the stop', () => {
+    const running = started(['cushion', 'fan', null]);
+    const { state } = pass(running, 0, running.run.seconds + 1.1);
+
+    expect(state.phase.kind).toBe('build');
+    expect(state.stop).toBe(1);
+    expect(state.placement).toEqual(['cushion', 'fan', null]);
+    expect(positionsNow(state, 0)).toEqual(state.run.positionsAt(0));
+  });
+
+  test('ignores every tap while the machine moves', () => {
+    const running = started([null, null, null]);
+
+    expect(tapLevel(running, GAPS[0], 0.5).state).toBe(running);
+    expect(tapLevel(running, GO, 0.5).state).toBe(running);
+  });
+
+  test('keeps the stop until its own part changes', () => {
+    const running = started(['cushion', 'fan', null]);
+    const { state } = pass(running, 0, running.run.seconds + 1.1);
+    const otherGap = tapAll(state, [GAPS[2], { x: 560, y: 200 }]);
+
+    expect(tapAll(state, [GAPS[1], CORNER]).stop).toBe(1);
+    expect(otherGap.stop).toBe(1);
+    expect(tapAll(otherGap, [GAPS[1], { x: 316, y: 300 }]).stop).toBeNull();
+  });
+});
+
+describe('the correct run', () => {
+  test('gives each sound once and rests after the ending', () => {
+    const running = started(WIN);
+    const { state, sounds } = pass(running, 0, running.run.seconds + 3);
+
+    expect(state.phase.kind).toBe('ended');
+    expect(state.stop).toBeNull();
+    expect(sounds).toEqual(running.run.cues.map(({ sound }) => sound));
+  });
+
+  test('plays again after go, from the start of the machine', () => {
+    const running = started(WIN);
+    const end = running.run.seconds + 0.1;
+    const { state } = pass(running, 0, end);
+    const again = pass(tapAll(state, [GO], end), end, 0.6).state;
+
+    expect(again.phase.kind).toBe('run');
+    expect(positionsNow(again, end + 0.55)['ball']!.x).toBeLessThan(90);
+  });
+
+  test('lets her change a part after the ending', () => {
+    const running = started(WIN);
+    const end = running.run.seconds + 0.1;
+    const { state } = pass(running, 0, end);
+    const open = tapAll(state, [GAPS[0]], end);
+
+    expect(open.menu?.gap).toBe(0);
+    expect(pass(open, end, 0.6).state.phase.kind).toBe('build');
+  });
+});

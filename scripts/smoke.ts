@@ -1,0 +1,23 @@
+import { withPage } from './chrome.ts';
+import { withServer } from './server.ts';
+import { recordAudio } from './smoke-audio.ts';
+import { levelChecks } from './smoke-level.ts';
+import { check, report } from './smoke-page.ts';
+import type { Page } from 'puppeteer-core';
+
+const SHARPNESS = 3;
+const INSETS = { top: 0, bottom: 21, left: 47, right: 47 } as const;
+
+const smoke = async (page: Page, url: string): Promise<void> => {
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(String(error)));
+  const session = await page.createCDPSession();
+  await session.send('Emulation.setSafeAreaInsetsOverride', { insets: INSETS });
+  const audio = await recordAudio(session);
+  await page.goto(url, { waitUntil: 'networkidle2' });
+  await levelChecks(page, audio);
+  check('the page has no error', errors.length === 0, errors.join('; '));
+};
+
+await withServer('smoke', async (url) => withPage(SHARPNESS, async (page) => smoke(page, url)));
+report();

@@ -17,6 +17,7 @@ interface PartPlan {
 }
 
 export const WIND_SECONDS = 2.6;
+export const WIRE_SECONDS = 0.5;
 
 const POP: Cue = { at: 0, sound: 'pop' };
 const BLOW: Reaction = { cues: [{ at: 0, sound: 'fan', seconds: WIND_SECONDS }], isBlowing: true, hop: null };
