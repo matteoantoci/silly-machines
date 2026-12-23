@@ -35,6 +35,7 @@ const AREAS: { readonly [Kind in Piece['kind']]: (piece: Extract<Piece, { kind: 
     },
   ],
   shelf: ({ left, right, y }) => [{ left, right, top: y, bottom: y + 9 }],
+  wall: ({ left, right, top, base }) => [{ left, right, top, bottom: base }],
   button: ({ x, base }) => [standing(x, base, { width: 20, height: 28 })],
   ball: ({ x, y, radius }) => [standing(x, y + radius, { width: 2 * radius, height: 2 * radius })],
   dominoes: ({ first, step, count, base }) =>

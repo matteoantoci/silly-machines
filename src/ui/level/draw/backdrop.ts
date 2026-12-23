@@ -3,6 +3,7 @@ import { fillBox, fillDisc, line, shade, style, type Brush } from './brush';
 import { DARK_WOOD, LIGHT_WOOD, MAT_RED, METAL, POWER, WOOD_SHADOW } from './colours';
 import { drawPlank } from './plank';
 import { drawWater } from './tub';
+import { drawWall } from './wall';
 import { drawWire, type Wire } from './wire';
 import type { Level, Piece } from '../../../model/level';
 import type { View } from '../../stage/fit';
@@ -70,6 +71,8 @@ const drawStill = (brush: Brush, piece: Piece): void => {
     drawPlank(brush, piece);
   } else if (piece.kind === 'ramp') {
     drawRamp(brush, piece);
+  } else if (piece.kind === 'wall') {
+    drawWall(brush, piece);
   } else if (piece.kind === 'tub') {
     drawWater(brush, piece);
   } else if (piece.kind === 'mat') {

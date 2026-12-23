@@ -9,6 +9,7 @@ import { watchErrors } from './smoke-page.ts';
 import { parentChecks, parentUprightChecks, resetChecks } from './smoke-parent.ts';
 import { firstLevelChecks } from './smoke-progress.ts';
 import { saveCodeChecks } from './smoke-save-code.ts';
+import { secondWishChecks } from './smoke-second-wishes.ts';
 import { nightChecks, nightUpdateChecks, sessionChecks } from './smoke-sessions.ts';
 import { uprightChecks } from './smoke-upright.ts';
 import type { Page } from 'puppeteer-core';
@@ -29,6 +30,7 @@ const onPage =
 
 const GROUPS: Readonly<Record<string, Group>> = {
   'castle-3': onPage(castle3Checks),
+  'second-wishes': onPage(secondWishChecks),
   'first-levels': onPage(firstLevelChecks),
   parent: onPage(parentChecks),
   'no-end': onPage(noEndChecks),
