@@ -1,0 +1,153 @@
+# Silly Machines
+
+Silly Machines is a chain-reaction puzzle game for one child of 4 to 5 years. A character wants one thing, and the child completes a machine that brings it.
+
+## People
+
+**Child**:
+The one player of the game, 4 to 5 years old, who reads numbers but no words.
+_Avoid_: User, player, kid
+
+**Parent**:
+The adult who sets the time limits and uses the parent area.
+_Avoid_: Admin, grown-up, guardian
+
+**Maker**:
+The one who makes the levels, the pictures and the sounds.
+_Avoid_: Designer, author
+
+**Professor Fluff**:
+The inventor who lives in the workshop, shows new parts, and goes to bed when the play time is over.
+
+## Places and levels
+
+**Place**:
+One of the 5 worlds: Castle, Farm, Kitchen, Sea and Space. Each place has 12 levels.
+_Avoid_: Theme, world, chapter
+
+**Level**:
+One machine with one wish.
+_Avoid_: Puzzle, stage, invention
+
+**Character**:
+The one that wants something in a level.
+_Avoid_: Customer, friend, pal
+
+**Wish**:
+The one thing that the character wants.
+_Avoid_: Goal, task, mission
+
+## The machine
+
+**Machine**:
+Everything that moves or stands in a level, from the first ball to the wish.
+
+**Piece**:
+One fixed or moving thing that a level puts in its machine, for example a shelf or a cart. The child cannot change it.
+_Avoid_: Object, element
+
+**Mover**:
+A thing that a run records: a moving piece, or the part in a gap.
+_Avoid_: Body (only the physics code uses it)
+
+**Gap**:
+An empty place in the machine that the child fills.
+_Avoid_: Slot, hole, empty place in code
+
+**Part**:
+A thing that the child can put in a gap. It has the same body, picture and job in every level.
+_Avoid_: Tool, item, piece
+
+**Menu**:
+The 2 to 4 parts that open at a gap. They are the same at every gap of a level.
+
+**Placement**:
+The part in each gap, or nothing.
+_Avoid_: Answer, setup
+
+**Solution**:
+A placement that wins.
+
+**Link**:
+The wire from a button to a gap or a piece. A touch of the button gives power to the other end.
+
+## The run
+
+**Run**:
+One time through the machine after a press on go, from the first movement to its end.
+_Avoid_: Play, attempt, try
+
+**Goal**:
+The touch that wins a level: the mover that must arrive, and the target that it must touch. Only the level data uses this word.
+_Avoid_: Goal for the wish of the character
+
+**Stop**:
+The gap where a failed run ended: the first gap that the chain did not pass.
+_Avoid_: Fail, error, mistake
+
+**Cue**:
+A sound of a run with its time.
+
+**Ending**:
+The short clip of the character that gets its wish.
+_Avoid_: Reward, cutscene
+
+## Screens and music
+
+**Workshop**:
+The home screen, where Professor Fluff lives.
+_Avoid_: Title screen, menu
+
+**Door**:
+The picture in the workshop that opens a place.
+
+**Loop**:
+The background music of the workshop or of one place.
+_Avoid_: Song, track, soundtrack
+
+**Parent check**:
+The multiplication question that a parent answers after a 3 s hold on the sign in the workshop.
+_Avoid_: Parental gate, lock, PIN
+
+**Parent area**:
+The adult screen with the time limits, the sound switches, the save code, the reset and the credits.
+_Avoid_: Settings, options, admin panel
+
+**Save code**:
+A text that holds all progress, so that the parent can copy it and restore it.
+_Avoid_: Backup, export, password
+
+## Sessions
+
+**Session**:
+The levels between a wake-up and the goodbye. It has a time limit in minutes.
+_Avoid_: Round, game
+
+**Sun stage**:
+The stage of the sun in a session: day, late afternoon, or sunset.
+_Avoid_: Level, phase
+
+**Goodbye scene**:
+The scene after the last level, from the yawn of the professor to his sleep.
+
+**Night title**:
+The dark workshop while the professor sleeps.
+
+**Rest time**:
+The time from the goodbye to the next session start. It ends at the next day start when the day budget of the play day is used.
+_Avoid_: Rest, break, cooldown
+
+**Play day**:
+The time from one day start to the next. The day start is 5:00 local time.
+_Avoid_: Day (alone), date
+
+**Day budget**:
+The minutes that the child can play in a play day. The parent sets it.
+_Avoid_: Quota, allowance
+
+**Stop time**:
+The local time of the evening after which no new session starts. It is not the stop of a run.
+_Avoid_: Bedtime, curfew
+
+**Wake-up scene**:
+The scene where a tap wakes the professor and the lamps go on.
