@@ -65,7 +65,7 @@ export const levelChecks = async (page: Page, audio: AudioRecord): Promise<void>
   check('the level opens', await reaches(page, 'build'));
   await shoot(page, 'level');
   await useMenu(page);
-  check('the first tap starts the sound', audio.contextStates().endsWith('running'), audio.contextStates());
+  check('the first tap starts the sound', audio.contexts().endsWith('running'), audio.contexts());
   await playWrongPart(page, audio);
   await win(page);
 };
