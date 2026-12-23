@@ -1,7 +1,7 @@
 import { createMemo } from 'solid-js';
+import { playScene } from '../scene';
 import { Sign } from '../workshop/Sign';
 import { DarkWorkshop } from './DarkWorkshop';
-import { playScene } from './scene';
 import { Sky } from './Sky';
 import { WAKE_UP_CUES, WAKE_UP_SECONDS, wakeUpAt } from './wake-up-motion';
 import type { Cue } from '../../model/cue';

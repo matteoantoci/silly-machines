@@ -1,8 +1,8 @@
 import { openSessionStore, type SessionStore } from '../../shell/session';
 import { SESSION_KEYS } from '../../shell/session-keys';
+import { memoryTexts } from '../../shell/test/memory-texts';
 import { createSession, type SessionController } from './controller';
 import type { PlayDay, SessionState } from '../../model/session';
-import type { Texts } from '../../shell/texts';
 import type { Clock, Timers } from './ports';
 
 export const MIN = 60_000;
@@ -69,13 +69,6 @@ const fakePage = (start: number): FakePage => {
   };
 };
 
-const memoryStorage = (texts: Map<string, string>): Texts => ({
-  getItem: (key) => texts.get(key) ?? null,
-  setItem: (key, text) => {
-    texts.set(key, text);
-  },
-});
-
 export type Run = {
   readonly session: SessionController;
   readonly page: FakePage;
@@ -85,7 +78,7 @@ export type Run = {
 
 export const launch = (start: number, state?: SessionState, isVisible = true): Run => {
   const texts = new Map<string, string>();
-  const storage = openSessionStore(memoryStorage(texts));
+  const storage = openSessionStore(memoryTexts(texts));
   if (state) {
     storage.write(state);
   }

@@ -5,22 +5,21 @@ import { NECK, PROFESSOR } from '../look/professor';
 import { eyesFromTheFoot, lookFrom } from '../look/pupils';
 import { PROFESSOR_FOOT } from '../look/workshop';
 import { angleOf, elbow, pocket, RAISED, widthOf } from './arm';
-import { Face } from './Face';
+import { LidsAndMouth } from './LidsAndMouth';
 import type { Point } from '../../model/level';
-import type { Pose } from './pose';
+import type { LayerLook } from '../look/workshop';
+import type { ProfessorPose } from './pose';
 import type { JSX } from '@solidjs/web';
 
 const { width, height, pupil } = PROFESSOR;
 
 const EYES = eyesFromTheFoot(PROFESSOR);
 
-type Piece = (typeof PROFESSOR)['arm'];
-
 const share = (part: number): string => `${part * 100}%`;
 
 const AT_THE_NECK = `${share(NECK.x)} ${share(NECK.y)}`;
 
-const Picture = (props: { readonly name: string; readonly look: Piece; readonly style?: JSX.CSSProperties }) => (
+const Picture = (props: { readonly name: string; readonly look: LayerLook; readonly style?: JSX.CSSProperties }) => (
   <img
     class={props.name}
     src={lookOf(PICTURE_FILES, props.look.picture)}
@@ -41,7 +40,7 @@ const ELBOW_IN_THE_ARM = `${elbow.x + width / 2 - PROFESSOR.arm.left * width}px 
   elbow.y + height - PROFESSOR.arm.top * height
 }px`;
 
-const Arm = (props: { readonly pose: Pose['arm'] }): JSX.Element => (
+const Arm = (props: { readonly pose: ProfessorPose['arm'] }): JSX.Element => (
   <div class="arm-window" style={{ 'clip-path': props.pose.isInPocket ? `inset(-99% -99% ${-pocket.y}px)` : 'none' }}>
     <Picture
       name="arm"
@@ -73,7 +72,7 @@ const Pupils = (props: { readonly focus: Point | null }): JSX.Element => (
   </For>
 );
 
-const Head = (props: { readonly pose: Pose }): JSX.Element => (
+const Head = (props: { readonly pose: ProfessorPose }): JSX.Element => (
   <div
     class="professor-head"
     style={{
@@ -83,7 +82,7 @@ const Head = (props: { readonly pose: Pose }): JSX.Element => (
   >
     <Picture name="head" look={PROFESSOR.head} />
     <Pupils focus={props.pose.focus} />
-    <Face lids={props.pose.lids} yawn={props.pose.yawn} />
+    <LidsAndMouth lids={props.pose.lids} yawn={props.pose.yawn} />
     <Show when={props.pose.cap}>
       {(cap) => (
         <Picture
@@ -98,7 +97,7 @@ const Head = (props: { readonly pose: Pose }): JSX.Element => (
   </div>
 );
 
-export const Professor = (props: { readonly pose: Pose }): JSX.Element => {
+export const Professor = (props: { readonly pose: ProfessorPose }): JSX.Element => {
   const squash = (): number => (props.pose.tuck > 0 ? 0 : props.pose.squash);
   return (
     <div

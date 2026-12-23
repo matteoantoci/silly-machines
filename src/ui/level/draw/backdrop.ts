@@ -1,3 +1,4 @@
+import { BUTTON } from '../../../model/piece-sizes';
 import { backgroundOf } from '../../look';
 import { fillBox, fillDisc, line, shade, style, type Brush } from './brush';
 import { DARK_WOOD, LIGHT_WOOD, MAT_RED, METAL, POWER, WOOD_SHADOW } from './colours';
@@ -66,21 +67,32 @@ const drawMat = (brush: Brush, { x, base, width }: Mat): void => {
   fillBox(brush, { x: x - width / 2 + 8, y: base - 1.5, width: width - 16, height: 3, round: 1.5 }, POWER);
 };
 
-const drawStill = (brush: Brush, piece: Piece): void => {
-  if (piece.kind === 'shelf') {
-    drawPlank(brush, piece);
-  } else if (piece.kind === 'ramp') {
-    drawRamp(brush, piece);
-  } else if (piece.kind === 'wall') {
-    drawWall(brush, piece);
-  } else if (piece.kind === 'tub') {
-    drawWater(brush, piece);
-  } else if (piece.kind === 'mat') {
-    drawMat(brush, piece);
-  } else if (piece.kind === 'button') {
-    fillBox(brush, { x: piece.x, y: piece.base - 28, width: 10, height: 28, round: 3 }, METAL);
-  }
+const drawButtonPost = (brush: Brush, { x, base }: Extract<Piece, { kind: 'button' }>): void =>
+  fillBox(brush, { x, y: base - BUTTON.height, width: BUTTON.post, height: BUTTON.height, round: 3 }, METAL);
+
+const drawNothing = (): void => undefined;
+
+type DrawStill<Kind extends Piece['kind']> = (brush: Brush, piece: Extract<Piece, { kind: Kind }>) => void;
+
+const DRAW_STILL: { readonly [Kind in Piece['kind']]: DrawStill<Kind> } = {
+  shelf: drawPlank,
+  ramp: drawRamp,
+  wall: drawWall,
+  tub: drawWater,
+  mat: drawMat,
+  button: drawButtonPost,
+  ball: drawNothing,
+  dominoes: drawNothing,
+  cart: drawNothing,
+  tower: drawNothing,
+  wish: drawNothing,
+  part: drawNothing,
+  character: drawNothing,
+  target: drawNothing,
 };
+
+const drawStill = <Kind extends Piece['kind']>(brush: Brush, piece: Extract<Piece, { kind: Kind }>): void =>
+  DRAW_STILL[piece.kind](brush, piece);
 
 export const drawBackdrop = (
   brush: Brush,

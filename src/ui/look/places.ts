@@ -1,4 +1,5 @@
 import type { Place } from '../../model/level';
+import type { MadePlace } from '../../model/levels';
 
 export interface PlaceLook {
   readonly background: string;
@@ -6,7 +7,9 @@ export interface PlaceLook {
   readonly outside: { readonly sky: string; readonly wall: string };
 }
 
-export const PLACES: Readonly<Partial<Record<Place, PlaceLook>>> = {
+type PlaceLooks = Readonly<Record<MadePlace, PlaceLook> & Partial<Record<Place, PlaceLook>>>;
+
+export const PLACE_LOOKS: PlaceLooks = {
   castle: {
     background: 'castle',
     door: 'door-castle',

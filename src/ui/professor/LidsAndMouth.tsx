@@ -1,5 +1,5 @@
 import { For, Show } from 'solid-js';
-import { ease } from '../ease';
+import { ease } from '../../model/ease';
 import type { JSX } from '@solidjs/web';
 
 const LENSES = [
@@ -56,7 +56,7 @@ const Mouth = (props: { readonly yawn: number }): JSX.Element => {
   );
 };
 
-export const Face = (props: { readonly lids: number; readonly yawn: number }): JSX.Element => (
+export const LidsAndMouth = (props: { readonly lids: number; readonly yawn: number }): JSX.Element => (
   <svg class="lids-and-mouth" viewBox="0 0 607 829">
     <linearGradient id="lid" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#c98f6e" />

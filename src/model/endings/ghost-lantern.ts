@@ -1,9 +1,10 @@
-import type { Ending } from '../ending';
+import type { Ending, Period } from '../ending';
 
 const HOP = 0.26;
 const UNDER_THE_SHEET = 0.64;
 const DANCE = [1.26, 1.5, 1.74, 1.98, 2.22, 2.46] as const;
 const LAMP_BACK = 2.9;
+export const LANTERN_GLOW: Period = { from: 0.58, until: 2.66 };
 
 export const ghostLantern: Ending = {
   clip: 'ghost-lamp',

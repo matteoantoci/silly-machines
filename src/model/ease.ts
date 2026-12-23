@@ -1,7 +1,9 @@
-export const ease = (t: number, from: number, until: number): number => {
-  const u = Math.min(1, Math.max(0, (t - from) / (until - from)));
+export const smoothstep = (share: number): number => {
+  const u = Math.min(1, Math.max(0, share));
   return u * u * (3 - 2 * u);
 };
+
+export const ease = (t: number, from: number, until: number): number => smoothstep((t - from) / (until - from));
 
 type Key = readonly [at: number, value: number];
 

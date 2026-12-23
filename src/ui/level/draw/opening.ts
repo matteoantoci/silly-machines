@@ -1,26 +1,22 @@
+import { ease } from '../../../model/ease';
 import { OPENING_SECONDS, type LevelState } from '../../../model/level-state';
 import { clamp, line, within, type Brush } from './brush';
 import type { CharacterLook } from '../../look/characters';
-import type { Pose, Tickle } from '../../look/openings';
+import type { OpeningPose, Tickle } from '../../look/openings';
 
 const GROW = { from: 0.9, until: 1.3 } as const;
 const SHRINK_SECONDS = 0.4;
 const FADE_SECONDS = 0.15;
 const TICKLE_COLOUR = '#5b7f93';
 
-const smooth = (from: number, until: number, t: number): number => {
-  const u = clamp((t - from) / (until - from));
-  return u * u * (3 - 2 * u);
-};
-
 export const openingTime = ({ phase }: LevelState, now: number): number | null =>
   phase.kind === 'opening' ? now - phase.startedAt : null;
 
-export const poseAt = (poses: readonly Pose[], t: number): Required<Omit<Pose, 'at'>> => {
+export const poseAt = (poses: readonly OpeningPose[], t: number): Required<Omit<OpeningPose, 'at'>> => {
   const next = poses.findIndex(({ at }) => at > t);
   const to = poses.at(next);
   const from = next === -1 ? to : (poses[next - 1] ?? to);
-  const share = from && to && from !== to ? smooth(from.at, to.at, t) : 0;
+  const share = from && to && from !== to ? ease(t, from.at, to.at) : 0;
   const mix = (key: 'angle' | 'stretch' | 'right' | 'up', rest: number): number => {
     const start = from?.[key] ?? rest;
     return start + ((to?.[key] ?? rest) - start) * share;
@@ -29,9 +25,7 @@ export const poseAt = (poses: readonly Pose[], t: number): Required<Omit<Pose, '
 };
 
 export const wishGrowth = (t: number | null): number =>
-  t === null
-    ? 0
-    : smooth(GROW.from, GROW.until, t) * (1 - smooth(OPENING_SECONDS - SHRINK_SECONDS, OPENING_SECONDS, t));
+  t === null ? 0 : ease(t, GROW.from, GROW.until) * (1 - ease(t, OPENING_SECONDS - SHRINK_SECONDS, OPENING_SECONDS));
 
 export const drawTickle = (
   brush: Brush,

@@ -1,6 +1,6 @@
-import { along, ease } from '../ease';
+import { along, ease } from '../../model/ease';
 import { capOffAt } from '../professor/cap';
-import { ASLEEP, STANDING, type Pose } from '../professor/pose';
+import { ASLEEP, STANDING, type ProfessorPose } from '../professor/pose';
 import { bounce, hop, shareOf } from './hop';
 import type { Cue } from '../../model/cue';
 import type { NightScene } from './goodbye-motion';
@@ -38,7 +38,7 @@ const yawnAt = (t: number): number =>
     [JUMP_AT - 0.1, 0],
   ]);
 
-const poseAt = (t: number): Pose => ({
+const poseAt = (t: number): ProfessorPose => ({
   ...STANDING,
   focus: t < LANDED_AT ? null : THE_FIRST_DOOR,
   at: hop(OUT_OF_THE_BED, shareOf(t, JUMP_AT, LANDED_AT)),

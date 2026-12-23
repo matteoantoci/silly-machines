@@ -1,5 +1,6 @@
 import { gapId, type Level, type Piece, type Placement, type Point } from '../level';
 import { PARTS, type Part, type Start } from '../parts';
+import { BUTTON, CART_BODY, DOMINO, MAT, PLANK, POST, RAMP, TUB } from '../piece-sizes';
 import { STAGE } from '../stage';
 import { WISH_SHAPES } from '../wishes';
 import { MATERIALS, type Material } from './material';
@@ -24,11 +25,7 @@ export interface BodyPlan {
 
 type PlanOf<Kind extends Piece['kind']> = (piece: Extract<Piece, { kind: Kind }>) => readonly BodyPlan[];
 
-const DOMINO = { width: 8, height: 34 } as const;
 const FOOT_STOP = { width: 2, height: 3, distance: 1.2 } as const;
-const PLANK = 9;
-const MAT = 3;
-const TUB = { height: 42, side: 6, water: 28 } as const;
 
 const block = (x: number, y: number, size: { width: number; height: number; round?: number }): Shape => ({
   form: 'block',
@@ -76,7 +73,7 @@ const planDominoes: PlanOf<'dominoes'> = (row) =>
 const frameOf = (piece: Piece): readonly Shape[] => {
   if (piece.kind === 'ramp') {
     const { from, to } = piece;
-    return [{ form: 'outline', points: [from, to, { x: to.x, y: to.y + 8 }, { x: from.x, y: from.y + 8 }] }];
+    return [{ form: 'outline', points: [from, to, { x: to.x, y: to.y + RAMP }, { x: from.x, y: from.y + RAMP }] }];
   }
   if (piece.kind === 'shelf') {
     const { left, right, y } = piece;
@@ -120,7 +117,7 @@ const planTower: PlanOf<'tower'> = ({ id, x, base: y, top, left, right, tilt }) 
       x,
       y,
       shapes: [
-        block(0, -post / 2, { width: 10, height: post }),
+        block(0, -post / 2, { width: POST, height: post }),
         block((left + right) / 2, top - y + PLANK / 2, { width: right - left, height: PLANK }),
       ],
       hinge: tilt,
@@ -133,7 +130,16 @@ const PLANS: { readonly [Kind in Piece['kind']]: PlanOf<Kind> } = {
   shelf: () => [],
   wall: () => [],
   button: ({ id, x, base: y }) => [
-    fixture(id, [block(x + 2, y - 14, { width: 16, height: 28 })], { material: MATERIALS.button }),
+    fixture(
+      id,
+      [
+        block(x + BUTTON.left + BUTTON.width / 2, y - BUTTON.height / 2, {
+          width: BUTTON.width,
+          height: BUTTON.height,
+        }),
+      ],
+      { material: MATERIALS.button }
+    ),
   ],
   ball: ({ id, x, y, radius, isHeld }) => [
     {
@@ -156,7 +162,7 @@ const PLANS: { readonly [Kind in Piece['kind']]: PlanOf<Kind> } = {
       x,
       y,
       shapes: [
-        block(2, -14, { width: 56, height: 24 }),
+        block(CART_BODY.right, -14, { width: CART_BODY.width, height: CART_BODY.height }),
         { form: 'disc', x: -8, y: -9, radius: 9 },
         { form: 'disc', x: 22, y: -9, radius: 9 },
       ],

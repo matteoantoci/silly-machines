@@ -8,6 +8,8 @@ export type Place = (typeof PLACES)[number];
 
 export type LevelId = `${Place}-${number}`;
 
+export type Character = 'king' | 'ghost' | 'dragon' | 'knight' | 'clean-knight';
+
 export const LEVELS_PER_PLACE = 12;
 
 export interface Point {
@@ -103,9 +105,11 @@ export interface Link {
 
 export type Placement = readonly (Part | null)[];
 
+export const nameOf = (placement: Placement): string => placement.map((part) => part ?? '-').join(' ');
+
 export interface Level {
   readonly id: LevelId;
-  readonly character: string;
+  readonly character: Character;
   readonly wish: Wish;
   readonly ending: Ending;
   readonly menu: readonly Part[];
@@ -117,7 +121,21 @@ export interface Level {
   readonly solutions: readonly Placement[];
 }
 
-export const placeOf = ({ id }: Level): string => id.split('-')[0] ?? id;
+export const placeOf = ({ id }: Level): Place => {
+  const place = PLACES.find((each) => id.startsWith(`${each}-`));
+  if (!place) {
+    throw new Error(`The level "${id}" is in no place.`);
+  }
+  return place;
+};
+
+export const footOf = ({ id, pieces }: Level): Point => {
+  const character = pieces.find((piece) => piece.kind === 'character');
+  if (!character) {
+    throw new Error(`The level "${id}" has no character.`);
+  }
+  return { x: character.x, y: character.base };
+};
 
 export const gapId = (index: number): string => `gap-${index}`;
 

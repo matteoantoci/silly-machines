@@ -7,11 +7,11 @@ const FIELDS = 3;
 const TURN = 2 * Math.PI;
 const WATCHED_SPEED = 25;
 
-interface Pose extends Point {
+interface MoverPose extends Point {
   readonly angle: number;
 }
 
-export type Positions = Readonly<Record<string, Pose>>;
+export type Positions = Readonly<Record<string, MoverPose>>;
 
 export interface Recording {
   readonly add: () => void;
@@ -19,7 +19,7 @@ export interface Recording {
   readonly watchAt: (watch: readonly string[]) => (t: number) => Point;
 }
 
-const mix = (from: Pose, to: Pose, share: number): Pose => {
+const mix = (from: MoverPose, to: MoverPose, share: number): MoverPose => {
   const turn = to.angle - from.angle;
   return {
     x: from.x + (to.x - from.x) * share,
@@ -33,11 +33,11 @@ export const createRecording = (movers: readonly Thing[], seconds: number): Reco
   const frames = new Float32Array((seconds * FRAMES_PER_SECOND + 1) * width);
   let count = 0;
 
-  const read = (frame: number, mover: number): Pose => {
+  const read = (frame: number, mover: number): MoverPose => {
     const at = frame * width + mover * FIELDS;
     return { x: frames[at] ?? 0, y: frames[at + 1] ?? 0, angle: frames[at + 2] ?? 0 };
   };
-  const poseAt = (t: number, mover: number): Pose => {
+  const poseAt = (t: number, mover: number): MoverPose => {
     const exact = Math.min(count - 1, Math.max(0, t * FRAMES_PER_SECOND));
     const from = Math.floor(exact);
     return mix(read(from, mover), read(Math.min(count - 1, from + 1), mover), exact - from);

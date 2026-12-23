@@ -11,7 +11,7 @@ type Style = Partial<
   Pick<Context, 'fillStyle' | 'globalAlpha' | 'imageSmoothingQuality' | 'lineJoin' | 'lineWidth' | 'strokeStyle'>
 >;
 
-interface Pose {
+interface Transform {
   readonly x?: number;
   readonly y?: number;
   readonly angle?: number;
@@ -37,7 +37,7 @@ export const style = (c: Context, styles: Style): void => {
 
 export const within = (
   { c }: Brush,
-  { x = 0, y = 0, angle = 0, scale = [1, 1], alpha = 1 }: Pose,
+  { x = 0, y = 0, angle = 0, scale = [1, 1], alpha = 1 }: Transform,
   draw: () => void
 ): void => {
   c.save();

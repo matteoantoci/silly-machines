@@ -10,19 +10,25 @@ import { castle9 } from './castle-9';
 import { castle10 } from './castle-10';
 import { castle11 } from './castle-11';
 import { castle12 } from './castle-12';
-import type { Level } from '../level';
+import type { Level, Place } from '../level';
 
-export const LEVELS: readonly Level[] = [
-  castle1,
-  castle2,
-  castle3,
-  castle4,
-  castle5,
-  castle6,
-  castle7,
-  castle8,
-  castle9,
-  castle10,
-  castle11,
-  castle12,
-];
+const LEVELS_OF = {
+  castle: [
+    castle1,
+    castle2,
+    castle3,
+    castle4,
+    castle5,
+    castle6,
+    castle7,
+    castle8,
+    castle9,
+    castle10,
+    castle11,
+    castle12,
+  ],
+} satisfies Partial<Record<Place, readonly Level[]>>;
+
+export type MadePlace = keyof typeof LEVELS_OF;
+
+export const LEVELS: readonly Level[] = Object.values(LEVELS_OF).flat();

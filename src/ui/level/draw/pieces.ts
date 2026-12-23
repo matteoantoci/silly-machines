@@ -1,3 +1,4 @@
+import { CART_BODY, DOMINO, POST } from '../../../model/piece-sizes';
 import { CART } from '../../look';
 import { WISHES } from '../../look/wishes';
 import { drawBall } from './ball';
@@ -19,7 +20,7 @@ const drawTower: DrawOf<'tower'> = (brush, { id, x, base, top, left, right }, { 
   const { c } = brush;
   const height = base - top;
   within(brush, { x, y: base, angle: (positions[id] ?? REST).angle }, () => {
-    fillBox(brush, { x: -5, y: 5 - height, width: 10, height: height - 5, round: 4 }, DARK_WOOD);
+    fillBox(brush, { x: -POST / 2, y: 5 - height, width: POST, height: height - 5, round: 4 }, DARK_WOOD);
     style(c, { fillStyle: WOOD });
     c.fillRect(-3.5, 8 - height, 4, height - 12);
     drawPlank(brush, { left, right, y: -height });
@@ -34,7 +35,7 @@ const drawDominoes: DrawOf<'dominoes'> = (brush, { id, count }, { positions }) =
   for (let i = 0; i < count; i += 1) {
     within(brush, positions[`${id}-${i}`] ?? REST, () => {
       const colour = DOMINOES[i % DOMINOES.length] ?? DOMINOES[0];
-      fillBox(brush, { x: -4, y: -34, width: 8, height: 34, round: 2.5 }, colour);
+      fillBox(brush, { x: -DOMINO.width / 2, y: -DOMINO.height, ...DOMINO, round: 2.5 }, colour);
       style(brush.c, { fillStyle: 'rgba(255,255,255,.35)' });
       brush.c.fillRect(-2.5, -31, 2, 28);
     });
@@ -49,7 +50,7 @@ const DRAW: { readonly [Name in Kind]: DrawOf<Name> } = {
   tower: drawTower,
   cart: (brush, { id, base }, { positions }) => {
     const pose = positions[id] ?? REST;
-    shade(brush, { x: pose.x, y: base, width: 56 });
+    shade(brush, { x: pose.x, y: base, width: CART_BODY.width });
     within(brush, pose, () => stand(brush, CART));
   },
   part: drawPlacedPart,

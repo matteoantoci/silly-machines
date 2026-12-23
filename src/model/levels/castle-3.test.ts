@@ -73,7 +73,7 @@ const OUTCOMES: Readonly<Record<'win' | 'gap 0' | 'gap 1' | 'gap 2', readonly st
   'gap 2': ['cushion cheese -', 'cushion cheese cheese', 'cushion cheese cushion'],
 };
 
-const place = (text: string): Placement => text.split(' ').map((name) => (name === '-' ? null : (name as Part)));
+const placementOf = (text: string): Placement => text.split(' ').map((name) => (name === '-' ? null : (name as Part)));
 
 beforeAll(startPhysics);
 
@@ -83,7 +83,7 @@ describe('Castle 3 has the outcome of the castle test', () => {
   test.each(Object.entries(OUTCOMES).flatMap(([outcome, texts]) => texts.map((text) => [text, outcome])))(
     '%s: %s',
     (text, outcome) => {
-      expect(outcomeOf(run(castle3, place(text)))).toBe(outcome);
+      expect(outcomeOf(run(castle3, placementOf(text)))).toBe(outcome);
     }
   );
 });

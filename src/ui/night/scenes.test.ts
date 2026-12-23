@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { ASLEEP, STANDING, WORN, type Pose } from '../professor/pose';
+import { ASLEEP, STANDING, WORN, type ProfessorPose } from '../professor/pose';
 import { goodbyeAt, GOODBYE_CUES, GOODBYE_SECONDS } from './goodbye-motion';
 import { sunsetAt, SUNSET_SECONDS } from './sunset-motion';
 import { WAKE_UP_CUES, WAKE_UP_SECONDS, wakeUpAt } from './wake-up-motion';
@@ -17,11 +17,11 @@ const rounded = (scene: unknown): unknown =>
     JSON.stringify(scene, (_, value: unknown) => (typeof value === 'number' ? Number(value.toFixed(2)) : value))
   );
 
-const isFastAsleep = ({ lids, tuck }: Pose): boolean => lids === 1 && tuck === 1;
+const isFastAsleep = ({ lids, tuck }: ProfessorPose): boolean => lids === 1 && tuck === 1;
 
-const isWorn = ({ cap }: Pose): boolean => cap === WORN;
+const isWorn = ({ cap }: ProfessorPose): boolean => cap === WORN;
 
-const paceOf = (poses: readonly Pose[]): readonly number[] =>
+const paceOf = (poses: readonly ProfessorPose[]): readonly number[] =>
   poses.flatMap((pose, i) => {
     const before = poses[i - 1] ?? pose;
     const moved = Math.hypot(pose.at.x - before.at.x, pose.at.y - before.at.y);

@@ -1,4 +1,4 @@
-import type { Point } from '../../model/level';
+import type { Character, Point } from '../../model/level';
 
 export interface CharacterLook {
   readonly picture: string;
@@ -11,7 +11,7 @@ export interface CharacterLook {
   readonly noseBubble: (Point & { readonly radius: number }) | null;
 }
 
-export const CHARACTERS: Readonly<Record<string, CharacterLook>> = {
+export const CHARACTERS: Readonly<Record<Character, CharacterLook>> = {
   dragon: {
     picture: 'dragon',
     width: 120,

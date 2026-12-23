@@ -51,7 +51,7 @@ const drawNoseBubble = (brush: Brush, { noseBubble, width, height }: CharacterLo
 };
 
 const lookNow = ({ state, ending }: Scene): CharacterLook => {
-  const look = lookOf(CHARACTERS, state.level.character);
+  const look = CHARACTERS[state.level.character];
   return { ...look, picture: ending.stillAfter ?? look.picture };
 };
 
@@ -81,7 +81,7 @@ export const drawCharacter = (brush: Brush, scene: Scene, { foot, clip }: { foot
   const { look, frames } = clip;
   const seconds = ending.seconds ?? 0;
   const lift = liftAt(look, seconds);
-  const { shadow } = lookOf(CHARACTERS, state.level.character);
+  const { shadow } = CHARACTERS[state.level.character];
   if (!isAway(look, seconds)) {
     shade(brush, { x: foot.x, y: foot.y - 1, width: shadow * (1 - lift * SHRINK) }, 0.2);
   }

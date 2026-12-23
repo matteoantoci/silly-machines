@@ -1,3 +1,4 @@
+import { fieldsOf, type Fields } from '../fields';
 import { isGranted } from './grant';
 import { sessionAfter } from './session';
 import { todayIn } from './time';
@@ -21,18 +22,12 @@ import {
 const VERSION = 1;
 
 type Stored<Record> = Record & { readonly version: number };
-type Fields = ReadonlyMap<string, unknown>;
 
 const oneOf = <Value>(values: readonly Value[], value: unknown): Value | undefined =>
   values.find((each) => each === value);
 
 const isTime = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value);
 const isSpan = (value: unknown): value is number => isTime(value) && value >= 0;
-
-const fieldsOf = (value: unknown): Fields | null =>
-  typeof value === 'object' && value !== null && !Array.isArray(value)
-    ? new Map<string, unknown>(Object.entries(value))
-    : null;
 
 const recordOf = (stored: unknown): Fields | null => {
   const fields = fieldsOf(stored);

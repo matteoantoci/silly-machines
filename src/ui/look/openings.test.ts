@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { OPENING_SECONDS } from '../../model/level-state';
 import { LEVELS } from '../../model/levels';
+import { BUTTON, DOMINO, MAT, PLANK, RAMP, TUB } from '../../model/piece-sizes';
 import { GAP_BOX, STAGE } from '../../model/stage';
 import { bubbleAt, PUFFS } from './bubble';
 import { CART } from './index';
@@ -16,8 +17,6 @@ interface Area {
   readonly bottom: number;
 }
 
-const DOMINO = { width: 8, height: 34 } as const;
-
 const standing = (x: number, base: number, { width, height }: { width: number; height: number }): Area => ({
   left: x - width / 2,
   right: x + width / 2,
@@ -31,20 +30,22 @@ const AREAS: { readonly [Kind in Piece['kind']]: (piece: Extract<Piece, { kind: 
       left: Math.min(from.x, to.x),
       right: Math.max(from.x, to.x),
       top: Math.min(from.y, to.y),
-      bottom: Math.max(from.y, to.y) + 10,
+      bottom: Math.max(from.y, to.y) + RAMP,
     },
   ],
-  shelf: ({ left, right, y }) => [{ left, right, top: y, bottom: y + 9 }],
+  shelf: ({ left, right, y }) => [{ left, right, top: y, bottom: y + PLANK }],
   wall: ({ left, right, top, base }) => [{ left, right, top, bottom: base }],
-  button: ({ x, base }) => [standing(x, base, { width: 20, height: 28 })],
+  button: ({ x, base }) => [
+    { left: x + BUTTON.left, right: x + BUTTON.left + BUTTON.width, top: base - BUTTON.height, bottom: base },
+  ],
   ball: ({ x, y, radius }) => [standing(x, y + radius, { width: 2 * radius, height: 2 * radius })],
   dominoes: ({ first, step, count, base }) =>
-    Array.from({ length: count }, (_, i) => standing(first + i * step, base, DOMINO)),
+    Array.from({ length: count }, (_, i) => standing(first + i * step + DOMINO.width / 2, base, DOMINO)),
   cart: ({ x, base }) => [standing(x, base, CART)],
   tower: ({ x, base, top, left, right }) => [{ left: x + left, right: x + right, top, bottom: base }],
   wish: ({ id, x, base }) => [standing(x, base, WISHES[id])],
-  tub: ({ left, right, base }) => [{ left, right, top: base - 42, bottom: base }],
-  mat: ({ x, base, width }) => [standing(x, base, { width, height: 3 })],
+  tub: ({ left, right, base }) => [{ left, right, top: base - TUB.height, bottom: base }],
+  mat: ({ x, base, width }) => [standing(x, base, { width, height: MAT })],
   part: ({ part, x, base }) => [standing(x, base, PART_LOOKS[part])],
   character: () => [],
   target: () => [],

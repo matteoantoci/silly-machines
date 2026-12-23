@@ -50,6 +50,9 @@ _Avoid_: Object, element
 A thing that a run records: a moving piece, or the part in a gap.
 _Avoid_: Body (only the physics code uses it)
 
+**Thing**:
+A mover or a fixed piece with its body in the physics. Only the physics code uses this word.
+
 **Gap**:
 An empty place in the machine that the child fills.
 _Avoid_: Slot, hole, empty place in code

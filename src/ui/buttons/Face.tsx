@@ -1,16 +1,17 @@
 import { For } from 'solid-js';
 import { PICTURE_FILES } from '../art/files';
-import { CHARACTERS } from '../look/characters';
+import { CHARACTERS, type CharacterLook } from '../look/characters';
 import { lookOf } from '../look/look';
+import type { Character } from '../../model/level';
 import type { JSX } from '@solidjs/web';
 
 interface FaceProps {
-  readonly character: string;
+  readonly character: Character;
   readonly size: number;
 }
 
 export const Face = (props: FaceProps): JSX.Element => {
-  const look = (): ReturnType<typeof lookOf<(typeof CHARACTERS)[string]>> => lookOf(CHARACTERS, props.character);
+  const look = (): CharacterLook => CHARACTERS[props.character];
   const width = (): number => props.size / look().face.size;
   const height = (): number => (width() * look().height) / look().width;
   const pupil = (): number => (2 * look().pupil.radius * width()) / look().width;

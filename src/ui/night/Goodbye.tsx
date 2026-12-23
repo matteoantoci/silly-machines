@@ -1,8 +1,8 @@
 import { createMemo } from 'solid-js';
+import { playScene } from '../scene';
 import { Sign } from '../workshop/Sign';
 import { DarkWorkshop } from './DarkWorkshop';
 import { goodbyeAt, GOODBYE_CUES, GOODBYE_SECONDS } from './goodbye-motion';
-import { playScene } from './scene';
 import { Sky } from './Sky';
 import type { Cue } from '../../model/cue';
 import type { Place } from '../../model/level';

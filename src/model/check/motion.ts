@@ -1,7 +1,7 @@
+import { nameOf, type Level, type Placement } from '../level';
 import { inspectRun, run, type Run } from '../run';
 import { STAGE } from '../stage';
 import { findingIf, type Finding } from './fault';
-import type { Level, Placement } from '../level';
 
 const FRAMES_PER_SECOND = 60;
 const DEEPEST_OVERLAP = 4;
@@ -41,15 +41,13 @@ const checkTimes = ({ seconds, wonAt }: Run, name: string): readonly Finding[] =
   ...findingIf(wonAt === null && seconds > SLOWEST_STOP, 'slow stop', `${name}: ${seconds.toFixed(1)} s`),
 ];
 
-export interface Play {
+export interface PlacementRun {
   readonly placement: Placement;
   readonly run: Run;
   readonly findings: readonly Finding[];
 }
 
-export const nameOf = (placement: Placement): string => placement.map((part) => part ?? '-').join(' ');
-
-export const play = (level: Level, placement: Placement): Play => {
+export const runPlacement = (level: Level, placement: Placement): PlacementRun => {
   const name = nameOf(placement);
   const first = run(level, placement);
   const { run: second, overlap } = inspectRun(level, placement);

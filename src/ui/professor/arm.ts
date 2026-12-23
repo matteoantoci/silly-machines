@@ -1,4 +1,4 @@
-import { ease } from '../ease';
+import { ease } from '../../model/ease';
 import { ELBOW, fromTheFoot, PALM, POCKET } from '../look/professor';
 import type { Point } from '../../model/level';
 

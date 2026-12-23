@@ -26,8 +26,8 @@ const choose = (state: LevelState, gap: number, part: Part): LevelState => {
 };
 
 export const tapMenu = (state: LevelState, gap: number, point: Point): Step => {
-  const place = state.level.gaps[gap];
-  const part = place ? partUnder(menuAt(state.level, place), point) : null;
+  const opened = state.level.gaps[gap];
+  const part = opened ? partUnder(menuAt(state.level, opened), point) : null;
   const closed = { ...state, menu: null };
   return part ? { state: choose(closed, gap, part), cues: PLACED } : { state: closed, cues: [] };
 };

@@ -1,7 +1,8 @@
 import { JointData, RigidBodyType, type ImpulseJoint } from '@dimforge/rapier2d-deterministic-compat';
+import { smoothstep } from '../ease';
 import { frameAt, type Ending, type Ride } from '../ending';
+import { footOf, type Level, type Point } from '../level';
 import { GRAVITY, UNIT, type Machine, type Thing } from './machine';
-import type { Level, Point } from '../level';
 
 const EASE = 0.22;
 const LIE_SHARE = 0.4;
@@ -9,7 +10,7 @@ const AWAY = { x: 220 / UNIT, y: 380 / UNIT } as const;
 const AROUND_THE_WISH = 34;
 
 interface Landing {
-  readonly place: Point;
+  readonly spot: Point;
   readonly others: readonly Thing[];
 }
 
@@ -77,7 +78,7 @@ const sendAway = (movers: readonly Thing[], left: number): void => {
   }
 };
 
-const createRest = ({ delay }: Ending, { body }: Thing, { place, others }: Landing): Celebrate => {
+const createRest = ({ delay }: Ending, { body }: Thing, { spot, others }: Landing): Celebrate => {
   const grabAt = delay * LIE_SHARE;
   let from: (Point & { readonly angle: number }) | null = null;
   const grab = (): Point & { readonly angle: number } => {
@@ -93,20 +94,14 @@ const createRest = ({ delay }: Ending, { body }: Thing, { place, others }: Landi
       return;
     }
     from ??= grab();
-    sendAway(others, (place.x - AROUND_THE_WISH) / UNIT);
-    const u = Math.min(1, seconds / (delay - grabAt));
-    const share = u * u * (3 - 2 * u);
+    sendAway(others, (spot.x - AROUND_THE_WISH) / UNIT);
+    const share = smoothstep(seconds / (delay - grabAt));
     body.setNextKinematicTranslation({
-      x: from.x + (place.x / UNIT - from.x) * share,
-      y: from.y + (place.y / UNIT - from.y) * share,
+      x: from.x + (spot.x / UNIT - from.x) * share,
+      y: from.y + (spot.y / UNIT - from.y) * share,
     });
     body.setNextKinematicRotation(from.angle * (1 - share));
   };
-};
-
-const footOf = ({ pieces }: Level): Point => {
-  const { x, base } = pieces.find((piece) => piece.kind === 'character') ?? { x: 0, base: 0 };
-  return { x, y: base };
 };
 
 export const createEnding = (level: Level, machine: Machine): Celebrate => {
@@ -116,7 +111,7 @@ export const createEnding = (level: Level, machine: Machine): Celebrate => {
   if (ending.rest && rider) {
     const foot = footOf(level);
     const others = machine.movers.filter((thing) => thing !== rider && thing.plan.part === null);
-    return createRest(ending, rider, { place: { x: foot.x + ending.rest.x, y: foot.y + ending.rest.y }, others });
+    return createRest(ending, rider, { spot: { x: foot.x + ending.rest.x, y: foot.y + ending.rest.y }, others });
   }
   if (!ending.ride || !carrier || !rider) {
     return () => undefined;

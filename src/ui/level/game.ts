@@ -1,3 +1,4 @@
+import { nameOf, type Level, type Placement, type Point } from '../../model/level';
 import {
   hasWon,
   hintNow,
@@ -14,7 +15,6 @@ import { startClock } from './clock';
 import { createPainter } from './draw/scene';
 import { createSurface } from './surface';
 import type { Cue } from '../../model/cue';
-import type { Level, Placement, Point } from '../../model/level';
 import type { Art } from '../art';
 import type { View } from '../stage/fit';
 
@@ -47,7 +47,7 @@ const describeState = (
     level: level.id,
     last: isLast,
     phase: phase.kind,
-    placement: placement.map((part) => part ?? '-').join(' '),
+    placement: nameOf(placement),
     stop: stop ?? '',
     menu: menu?.gap ?? '',
   });

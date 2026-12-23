@@ -1,10 +1,11 @@
-import type { Ending } from '../ending';
+import type { Ending, Period } from '../ending';
 
 const JUMP = 0.26;
 const SPLASH = 0.46;
 const EYES = 1.08;
 const HOP_OUT = 2.18;
 const LANDED = 2.42;
+export const OUT_OF_THE_STILL_PICTURE: Period = { from: 0.31, until: LANDED };
 
 export const kingBath: Ending = {
   clip: 'king-bath',

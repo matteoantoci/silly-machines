@@ -1,7 +1,7 @@
-import { along, ease } from '../ease';
+import { along, ease } from '../../model/ease';
 import { FOUND_AT, pullAt } from '../professor/arm';
 import { capOnAt, ON_THE_HEAD_AT, whereIs } from '../professor/cap';
-import { ASLEEP, STANDING, type Pose } from '../professor/pose';
+import { ASLEEP, STANDING, type ProfessorPose } from '../professor/pose';
 import { bounce, hop, shareOf } from './hop';
 import type { Cue } from '../../model/cue';
 
@@ -24,12 +24,12 @@ const BESIDE_THE_BED = { x: -62, y: 0 } as const;
 const INTO_THE_BED = { from: BESIDE_THE_BED, to: ASLEEP.at, height: 62 } as const;
 
 export interface NightScene {
-  readonly pose: Pose;
+  readonly pose: ProfessorPose;
   readonly isNight: boolean;
   readonly lamps: readonly [boolean, boolean];
 }
 
-const walkAt = (t: number): Pick<Pose, 'at' | 'turn'> => {
+const walkAt = (t: number): Pick<ProfessorPose, 'at' | 'turn'> => {
   const share = shareOf(t, WALK_AT, JUMP_AT);
   const step = Math.sin(share * STEPS * Math.PI);
   return {
@@ -38,7 +38,7 @@ const walkAt = (t: number): Pick<Pose, 'at' | 'turn'> => {
   };
 };
 
-const placeAt = (t: number): Pick<Pose, 'at' | 'turn'> =>
+const placeAt = (t: number): Pick<ProfessorPose, 'at' | 'turn'> =>
   t < JUMP_AT
     ? walkAt(t)
     : { at: hop(INTO_THE_BED, shareOf(t, JUMP_AT, LANDED_AT)), turn: ASLEEP.turn * ease(t, JUMP_AT, LANDED_AT) };
@@ -72,7 +72,7 @@ const squashAt = (t: number): number =>
 
 const isBefore = (t: number, end: number): boolean => t < end;
 
-const poseAt = (t: number): Pose => {
+const poseAt = (t: number): ProfessorPose => {
   const cap = capOnAt(t - PULL_AT);
   return {
     ...STANDING,

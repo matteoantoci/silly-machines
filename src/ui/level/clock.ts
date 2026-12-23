@@ -1,11 +1,11 @@
 const LONGEST_FRAME = 0.1;
 
-export interface Clock {
+export interface FrameClock {
   readonly now: () => number;
   readonly stop: () => void;
 }
 
-export const startClock = (onFrame: (now: number) => void): Clock => {
+export const startClock = (onFrame: (now: number) => void): FrameClock => {
   let last = performance.now();
   let now = 0;
   let request = 0;

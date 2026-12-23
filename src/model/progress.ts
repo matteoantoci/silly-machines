@@ -1,3 +1,4 @@
+import { fieldsOf } from './fields';
 import { PARTS, type Part } from './parts';
 import type { Level, LevelId, Placement } from './level';
 
@@ -28,11 +29,6 @@ export const seePart = (progress: Progress, part: Part): Progress =>
   progress.seenParts.includes(part) ? progress : { ...progress, seenParts: [...progress.seenParts, part] };
 
 export const storedProgress = (progress: Progress): StoredProgress => ({ version: VERSION, ...progress });
-
-const fieldsOf = (value: unknown): ReadonlyMap<string, unknown> | null =>
-  typeof value === 'object' && value !== null && !Array.isArray(value)
-    ? new Map<string, unknown>(Object.entries(value))
-    : null;
 
 const listOf = (value: unknown): readonly unknown[] | null => (Array.isArray(value) ? value : null);
 

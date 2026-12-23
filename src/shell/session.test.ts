@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { DEFAULT_SESSION_SETTINGS } from '../model/session';
 import { openSessionStore } from './session';
+import { memoryTexts } from './test/memory-texts';
 import type { PlayDay, SessionSettings, SessionState } from '../model/session';
 import type { Texts } from './texts';
 
@@ -10,15 +11,8 @@ const DAY: PlayDay = { start: NOW - 7 * H, stop: NOW + 8 * H, next: NOW + 17 * H
 const SETTINGS: SessionSettings = { minutes: 10, dayMinutes: 30, restMinutes: 90, stopMinutes: 1140 };
 const ASLEEP: SessionState = { kind: 'asleep', until: NOW + H, today: { start: DAY.start, usedMs: H / 4 } };
 
-const memory = (texts: Map<string, string>): Texts => ({
-  getItem: (key) => texts.get(key) ?? null,
-  setItem: (key, text) => {
-    texts.set(key, text);
-  },
-});
-
 const refusing = (texts: Map<string, string>): Texts => ({
-  getItem: (key) => texts.get(key) ?? null,
+  ...memoryTexts(texts),
   setItem: () => {
     throw new DOMException('The quota is full.', 'QuotaExceededError');
   },
@@ -36,11 +30,11 @@ const blocked: Texts = {
 describe('the session store', () => {
   test('gives the state and the settings back at the next launch', () => {
     const texts = new Map<string, string>();
-    const first = openSessionStore(memory(texts));
+    const first = openSessionStore(memoryTexts(texts));
     first.write(ASLEEP);
     first.changeSettings(SETTINGS);
 
-    const next = openSessionStore(memory(texts));
+    const next = openSessionStore(memoryTexts(texts));
 
     expect(next.read(NOW, DAY)).toEqual(ASLEEP);
     expect(next.settings()).toEqual(SETTINGS);
@@ -51,7 +45,7 @@ describe('the session store', () => {
       ['silly-machines:session', 'not json'],
       ['silly-machines:session-settings', '{"version":2,"minutes":'],
     ]);
-    const storage = openSessionStore(memory(texts));
+    const storage = openSessionStore(memoryTexts(texts));
 
     expect(storage.read(NOW, DAY)).toEqual({
       kind: 'awake',
@@ -76,9 +70,9 @@ describe('the session store', () => {
 
   test('reads each key one time in a run', () => {
     const texts = new Map<string, string>();
-    const first = openSessionStore(memory(texts));
+    const first = openSessionStore(memoryTexts(texts));
     first.changeSettings(SETTINGS);
-    const storage = openSessionStore(memory(texts));
+    const storage = openSessionStore(memoryTexts(texts));
 
     expect(storage.settings()).toEqual(SETTINGS);
     first.changeSettings(DEFAULT_SESSION_SETTINGS);

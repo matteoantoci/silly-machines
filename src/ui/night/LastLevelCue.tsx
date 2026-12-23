@@ -1,7 +1,7 @@
 import { createMemo } from 'solid-js';
 import { Professor } from '../professor/Professor';
+import { playScene } from '../scene';
 import { Points } from '../stage/Points';
-import { playScene } from './scene';
 import { SUNSET_SECONDS, sunsetAt } from './sunset-motion';
 import type { StageHandle } from '../stage/Stage';
 import type { JSX } from '@solidjs/web';
@@ -30,7 +30,7 @@ const Sun = (): JSX.Element => (
   </>
 );
 
-const Hills = (): JSX.Element => (
+const SunsetHills = (): JSX.Element => (
   <>
     <linearGradient id="near-hill" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#8fa05c" />
@@ -52,7 +52,7 @@ export const LastLevelCue = (props: LastLevelCueProps): JSX.Element => {
           <g transform={`translate(0 ${SINKS * sunset().sunk})`}>
             <Sun />
           </g>
-          <Hills />
+          <SunsetHills />
         </svg>
         <div class="on-the-hill">
           <Professor pose={sunset().pose} />

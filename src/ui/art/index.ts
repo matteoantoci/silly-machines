@@ -4,6 +4,7 @@ import { lookOf } from '../look/look';
 import { cutClip } from './clip';
 import { CLIP_FILES, PICTURE_FILES } from './files';
 import { createSprites, type Sprites } from './sprites';
+import type { ClipName } from '../../model/ending';
 import type { Level } from '../../model/level';
 
 export interface Clip {
@@ -24,8 +25,8 @@ const loadImage = async (url: string): Promise<HTMLImageElement> => {
   return image;
 };
 
-const loadClip = async (id: string): Promise<Clip> => {
-  const look = lookOf(CLIPS, id);
+const loadClip = async (id: ClipName): Promise<Clip> => {
+  const look = CLIPS[id];
   return { look, frames: cutClip(await loadImage(lookOf(CLIP_FILES, id)), look) };
 };
 

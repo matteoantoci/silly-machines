@@ -1,26 +1,19 @@
 import type { Point } from '../../model/level';
 import type { EyesLook } from './pupils';
+import type { LayerLook } from './workshop';
 
 const PICTURE = { width: 607, height: 829 } as const;
 const HEIGHT = 150;
 
-interface PieceLook {
-  readonly picture: string;
-  readonly left: number;
-  readonly top: number;
-  readonly width: number;
-  readonly height: number;
-}
-
 interface ProfessorLook extends EyesLook {
   readonly picture: string;
-  readonly head: PieceLook;
-  readonly body: PieceLook;
-  readonly arm: PieceLook;
-  readonly nightCap: PieceLook;
+  readonly head: LayerLook;
+  readonly body: LayerLook;
+  readonly arm: LayerLook;
+  readonly nightCap: LayerLook;
 }
 
-const piece = (picture: string, [left, top, width, height]: readonly [number, number, number, number]): PieceLook => ({
+const layer = (picture: string, [left, top, width, height]: readonly [number, number, number, number]): LayerLook => ({
   picture,
   left: left / PICTURE.width,
   top: top / PICTURE.height,
@@ -37,10 +30,10 @@ export const PROFESSOR: ProfessorLook = {
     { x: 0.62, y: 0.208 },
   ],
   pupil: { radius: 2.3, reach: 2.6 },
-  head: piece('professor-head', [54, 0, 500, 383]),
-  body: piece('professor-body', [0, 332, 511, 497]),
-  arm: piece('professor-arm', [433, 360, 174, 169]),
-  nightCap: piece('night-cap', [116, -46, 418, 227]),
+  head: layer('professor-head', [54, 0, 500, 383]),
+  body: layer('professor-body', [0, 332, 511, 497]),
+  arm: layer('professor-arm', [433, 360, 174, 169]),
+  nightCap: layer('night-cap', [116, -46, 418, 227]),
 };
 
 export const fromTheFoot = ({ x, y }: Point): Point => ({

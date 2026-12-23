@@ -7,7 +7,7 @@ interface CapPose {
   readonly scale: number;
 }
 
-export interface Pose {
+export interface ProfessorPose {
   readonly focus: Point | null;
   readonly at: Point;
   readonly turn: number;
@@ -22,7 +22,7 @@ export interface Pose {
 
 export const WORN: CapPose = { at: { x: 0, y: 0 }, turn: 0, scale: 1 };
 
-export const STANDING: Pose = {
+export const STANDING: ProfessorPose = {
   focus: null,
   at: { x: 0, y: 0 },
   turn: 0,
@@ -35,7 +35,7 @@ export const STANDING: Pose = {
   tuck: 0,
 };
 
-export const ASLEEP: Pose = {
+export const ASLEEP: ProfessorPose = {
   ...STANDING,
   at: { x: -116, y: -7 },
   turn: -52,
