@@ -1,7 +1,9 @@
 import { AnyLevel } from './AnyLevel';
 import { Credits } from './Credits';
+import { MakeCode } from './MakeCode';
 import { Offline } from './Offline';
 import { Reset } from './Reset';
+import { RestoreCode } from './RestoreCode';
 import { Sound } from './Sound';
 import { SpeedSwitch } from './SpeedSwitch';
 import type { ProgressStore } from '../../shell/progress';
@@ -22,6 +24,8 @@ export const PARENT_SECTIONS: readonly ((props: ParentTools) => JSX.Element)[] =
   AnyLevel,
   Offline,
   SpeedSwitch,
+  MakeCode,
+  RestoreCode,
   Reset,
   Credits,
 ];
