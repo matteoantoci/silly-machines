@@ -143,11 +143,22 @@ _Avoid_: Round, game
 The stage of the sun in a session: day, late afternoon, or sunset.
 _Avoid_: Level, phase
 
+**Last level**:
+The level that starts when the place screen shows the sunset, or when the time of the session is used. The goodbye follows it.
+_Avoid_: Final level
+
+**Last-level cue**:
+The full-screen sunset before the last level.
+
+**Level allowance**:
+The 5 minutes that one level can take. A last level that goes on longer ends after its next run, or after 60 s with no press.
+_Avoid_: Level limit, timeout
+
 **Goodbye scene**:
 The scene after the last level, from the yawn of the professor to his sleep.
 
 **Night title**:
-The dark workshop while the professor sleeps.
+The dark workshop while the professor sleeps. When the rest time is over, it shows the dawn, and a tap wakes him.
 
 **Rest time**:
 The time from the goodbye to the next session start. It ends at the next day start when the day budget of the play day is used.

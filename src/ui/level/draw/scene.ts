@@ -74,7 +74,8 @@ const drawPartAt = (brush: Brush, index: number, scene: Scene): void => {
 };
 
 const drawControls = (brush: Brush, { state, hint, now }: Scene): void => {
-  if (state.menu === null) {
+  const isOver = state.isLast && state.phase.kind === 'ended';
+  if (state.menu === null && !isOver) {
     const isBusy = state.phase.kind === 'run' || state.phase.kind === 'reset';
     drawGo(brush, { isBusy, pulse: hint?.kind === 'go' ? pulseOf(hint, now) : null });
   }
