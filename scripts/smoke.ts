@@ -10,6 +10,7 @@ import { check, report } from './smoke-page.ts';
 import { parentChecks, parentUprightChecks } from './smoke-parent.ts';
 import { firstLevelChecks, openCastle3, progressChecks, workshopChecks } from './smoke-progress.ts';
 import { saveCodeChecks } from './smoke-save-code.ts';
+import { secondWishChecks } from './smoke-second-wishes.ts';
 import { nightUpdateChecks, sessionChecks } from './smoke-sessions.ts';
 import { uprightChecks } from './smoke-upright.ts';
 import type { Page } from 'puppeteer-core';
@@ -34,6 +35,7 @@ const smoke = async (page: Page, url: string): Promise<void> => {
 
 await withServer('smoke', async (url) => {
   await withPage(SHARPNESS, async (page) => smoke(page, url));
+  await withPage(SHARPNESS, async (page) => secondWishChecks(page, url));
   await withPage(SHARPNESS, async (page) => uprightChecks(page, url));
   await withPage(SHARPNESS, async (page) => newPartChecks(page, url));
   await withPage(SHARPNESS, async (page) => newPartUprightChecks(page, url));

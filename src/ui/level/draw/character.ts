@@ -23,6 +23,9 @@ const liftAt = ({ lift }: ClipLook, seconds: number): number => {
   return height * Math.sin(Math.PI * clamp((seconds - from) / (until - from)));
 };
 
+const isAway = ({ away }: ClipLook, seconds: number): boolean =>
+  away !== null && seconds >= away.from && seconds < away.until;
+
 const glowAt = ({ glow }: ClipLook, seconds: number): number =>
   glow ? clamp((seconds - glow.from) / GLOW.fade) * clamp((glow.until - seconds) / GLOW.fade) : 0;
 
@@ -79,7 +82,9 @@ export const drawCharacter = (brush: Brush, scene: Scene, { foot, clip }: { foot
   const seconds = ending.seconds ?? 0;
   const lift = liftAt(look, seconds);
   const { shadow } = lookOf(CHARACTERS, state.level.character);
-  shade(brush, { x: foot.x, y: foot.y - 1, width: shadow * (1 - lift * SHRINK) }, 0.2);
+  if (!isAway(look, seconds)) {
+    shade(brush, { x: foot.x, y: foot.y - 1, width: shadow * (1 - lift * SHRINK) }, 0.2);
+  }
   const frame = seconds > 0 && !ending.isOver ? frames[frameAt(state.level.ending, seconds)] : undefined;
   if (!frame) {
     drawStillPose(brush, scene, foot);

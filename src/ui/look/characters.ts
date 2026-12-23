@@ -64,4 +64,17 @@ export const CHARACTERS: Readonly<Record<string, CharacterLook>> = {
     face: { x: 0.5, y: 0.31, size: 0.86 },
     noseBubble: null,
   },
+  'clean-knight': {
+    picture: 'knight-clean',
+    width: 73.4,
+    height: 130,
+    shadow: 70,
+    eyes: [
+      { x: 0.294, y: 0.352 },
+      { x: 0.55, y: 0.357 },
+    ],
+    pupil: { radius: 2.3, reach: 2.4 },
+    face: { x: 0.5, y: 0.31, size: 0.86 },
+    noseBubble: null,
+  },
 };
