@@ -2,8 +2,8 @@ import { beforeAll, describe, expect, test } from 'vitest';
 import { hintNow, openLevel, tapLevel, tickLevel, type LevelState } from '../../../model/level-state';
 import { LEVELS } from '../../../model/levels';
 import { run, startPhysics } from '../../../model/run';
-import { GO } from '../../../model/stage';
-import { gapCentre, menuAt } from '../../../model/touch';
+import { GO, PLATE, STAGE } from '../../../model/stage';
+import { gapCentre, isTouch, menuAt, partUnder } from '../../../model/touch';
 import { drawMenu } from './menu';
 import type { Level, Placement } from '../../../model/level';
 import type { Brush } from './brush';
@@ -91,6 +91,19 @@ describe.each(LEVELS)('the menu of $id', (level) => {
     const open = openMenu(openLevel(level, failing), 0, 0);
 
     expect(menuPictures({ ...open, run: run(level, level.solutions[0]!) })).toEqual(menuPictures(open));
+  });
+
+  test.each(level.gaps)('fits on the screen at a gap at $x, with every plate outside the no-touch zones', (gap) => {
+    const menu = menuAt(level, gap);
+    const { size } = PLATE;
+    for (const { part, left } of menu.plates) {
+      const corners = [left, left + size].flatMap((x) => [menu.top, menu.top + size].map((y) => ({ x, y })));
+
+      expect(menu.top).toBeGreaterThanOrEqual(0);
+      expect(left + size).toBeLessThanOrEqual(STAGE.width);
+      expect(corners.filter((corner) => !isTouch(corner))).toEqual([]);
+      expect(partUnder(menu, { x: left + size / 2, y: menu.top + size / 2 })).toBe(part);
+    }
   });
 
   test('has the parts in the order of the level at every gap', () => {

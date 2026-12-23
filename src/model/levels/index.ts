@@ -6,6 +6,23 @@ import { castle5 } from './castle-5';
 import { castle6 } from './castle-6';
 import { castle7 } from './castle-7';
 import { castle8 } from './castle-8';
+import { castle9 } from './castle-9';
+import { castle10 } from './castle-10';
+import { castle11 } from './castle-11';
+import { castle12 } from './castle-12';
 import type { Level } from '../level';
 
-export const LEVELS: readonly Level[] = [castle1, castle2, castle3, castle4, castle5, castle6, castle7, castle8];
+export const LEVELS: readonly Level[] = [
+  castle1,
+  castle2,
+  castle3,
+  castle4,
+  castle5,
+  castle6,
+  castle7,
+  castle8,
+  castle9,
+  castle10,
+  castle11,
+  castle12,
+];
