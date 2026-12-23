@@ -9,7 +9,10 @@ import type { Point } from '../level';
 import type { Part } from '../parts';
 import type { LevelState, Step } from './state';
 
-const PLACED: Cue = { at: 0, sound: 'thud' };
+const PLACED: readonly Cue[] = [
+  { at: 0, sound: 'tap' },
+  { at: 0, sound: 'place', delay: 0.1 },
+];
 const PRESSED: Cue = { at: 0, sound: 'click' };
 const OPENED: Cue = { at: 0, sound: 'pop' };
 
@@ -26,7 +29,7 @@ export const tapMenu = (state: LevelState, gap: number, point: Point): Step => {
   const place = state.level.gaps[gap];
   const part = place ? partUnder(menuAt(state.level, place), point) : null;
   const closed = { ...state, menu: null };
-  return part ? { state: choose(closed, gap, part), cues: [PLACED] } : { state: closed, cues: [] };
+  return part ? { state: choose(closed, gap, part), cues: PLACED } : { state: closed, cues: [] };
 };
 
 export const tapMachine = (state: LevelState, point: Point, now: number): Step => {

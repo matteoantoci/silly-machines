@@ -27,6 +27,11 @@ Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/ag
 - `pnpm pictures castle-3`: pictures of the solutions and of each run with one other part, in `.scratch/pictures/`. `pnpm pictures` alone lists the options.
 - A push to `master` runs `pnpm check` and `pnpm smoke`, then deploys the tested build to GitHub Pages (`.github/workflows/deploy.yml`).
 
+## Sounds and loops
+
+- A sound: its file in `public/sounds/`, its loudness in `src/sound/cues.ts`, its source in `src/credits.json`.
+- A loop: its file `public/music/<place>.m4a`, its loop points in `src/sound/loops.ts`, its source in `src/credits.json`. The file holds 0.5 s of the loop before its start and after its end, so that the join has no click.
+
 ## On the iPhone
 
 - A hold of 3 s on the sign in the workshop opens the parent check, and the answer opens the parent area. Its switch "Speed over the game" shows the speed readout until the app starts again. Low Power Mode limits the game to 30 frames per second.

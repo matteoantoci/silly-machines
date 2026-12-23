@@ -22,7 +22,7 @@ export const Credits = (): JSX.Element => (
       {({ licence, entries }) => (
         <>
           <h3>
-            Sounds: <Link to={licence.url}>{licence.name}</Link>
+            Music and sounds: <Link to={licence.url}>{licence.name}</Link>
           </h3>
           <ul>
             <For each={entries}>

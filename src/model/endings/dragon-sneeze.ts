@@ -5,6 +5,7 @@ const FAST_FRAMES = Array.from({ length: 19 }, (_, i) => 1.2 + i * 0.042);
 const LAST_FRAMES = Array.from({ length: 14 }, (_, i) => 2 + i * 0.055);
 const BLOW_FRAME = 18;
 const BLOW = 1.284;
+const BREATH = 0.1;
 
 export const dragonSneeze: Ending = {
   clip: 'dragon-sneeze',
@@ -12,8 +13,7 @@ export const dragonSneeze: Ending = {
   seconds: 5,
   frames: [...SLOW_FRAMES, ...FAST_FRAMES, ...LAST_FRAMES],
   cues: [
-    { at: 0.1, sound: 'squeak', rate: 0.55, gain: 0.6 },
-    { at: BLOW, sound: 'boing', rate: 0.6 },
+    { at: BLOW - BREATH, sound: 'sneeze' },
     { at: BLOW + 0.35, sound: 'cheer' },
     { at: BLOW + 0.6, sound: 'pop', rate: 1 },
     { at: BLOW + 0.85, sound: 'pop', rate: 1.15 },

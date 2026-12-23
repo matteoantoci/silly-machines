@@ -84,12 +84,57 @@
     },
     {
       "kind": "sound",
-      "title": "Tada Fanfare A",
-      "author": "plasterbrain",
+      "title": "Ta-Da Fanfare",
+      "author": "Qvantor",
       "licence": "CC0-1.0",
-      "url": "https://freesound.org/people/plasterbrain/sounds/397355/",
+      "url": "https://freesound.org/people/Qvantor/sounds/878609/",
       "files": ["sounds/cheer.m4a"],
-      "change": "Converted to AAC."
+      "change": "Cut and converted to AAC."
+    },
+    {
+      "kind": "sound",
+      "title": "CartoonPunch.wav",
+      "author": "nicholasdaryl",
+      "licence": "CC0-1.0",
+      "url": "https://freesound.org/people/nicholasdaryl/sounds/563356/",
+      "files": ["sounds/kick.m4a"],
+      "change": "Cut and converted to AAC."
+    },
+    {
+      "kind": "sound",
+      "title": "Sneeze AC 2.wav",
+      "author": "oldedgar",
+      "licence": "CC0-1.0",
+      "url": "https://freesound.org/people/oldedgar/sounds/130978/",
+      "files": ["sounds/sneeze.m4a"],
+      "change": "Cut, played slower and converted to AAC."
+    },
+    {
+      "kind": "sound",
+      "title": "Pop 4",
+      "author": "quatricise",
+      "licence": "CC0-1.0",
+      "url": "https://freesound.org/people/quatricise/sounds/789793/",
+      "files": ["sounds/tap.m4a"],
+      "change": "Cut and converted to AAC."
+    },
+    {
+      "kind": "sound",
+      "title": "Plop / Bonk Sound",
+      "author": "Squirrel_404",
+      "licence": "CC0-1.0",
+      "url": "https://freesound.org/people/Squirrel_404/sounds/664624/",
+      "files": ["sounds/place.m4a"],
+      "change": "Cut and converted to AAC."
+    },
+    {
+      "kind": "sound",
+      "title": "FX swanee whistle down.wav",
+      "author": "v0idation",
+      "licence": "CC0-1.0",
+      "url": "https://freesound.org/people/v0idation/sounds/497093/",
+      "files": ["sounds/whistle.m4a"],
+      "change": "Cut and converted to AAC."
     }
   ]
 }

@@ -9,6 +9,8 @@ import { Stage, type StageHandle } from './stage/Stage';
 import { Workshop } from './workshop/Workshop';
 import type { Cue } from '../model/cue';
 import type { ProgressStore } from '../shell/progress';
+import type { SoundSwitches } from '../shell/switches';
+import type { Music } from '../sound';
 import type { Routes, Screen } from './routes';
 import type { JSX } from '@solidjs/web';
 
@@ -27,6 +29,8 @@ const only = <Name extends Screen['name']>(screen: Screen, name: Name): Shown<Na
 interface AppProps {
   readonly routes: Routes;
   readonly progress: ProgressStore;
+  readonly switches: SoundSwitches;
+  readonly music: Music;
   readonly onCue: (cue: Cue) => void;
 }
 
@@ -61,6 +65,7 @@ const ChildLevel = (props: ScreenProps<'level'>): JSX.Element => {
       stage={props.stage}
       onCue={props.onCue}
       onPlacement={(placement) => routes.keepParts(level, placement)}
+      onRunning={props.music.setRunning}
       onWin={() => routes.finish(level)}
       onLeave={() => go(() => routes.openPlace(place))}
     />
@@ -74,6 +79,7 @@ const ParentLevel = (props: ScreenProps<'level'>): JSX.Element => (
     stage={props.stage}
     onCue={props.onCue}
     onPlacement={ignore}
+    onRunning={props.music.setRunning}
     onWin={ignore}
     onLeave={() => props.go(props.routes.closeAnyLevel)}
   />

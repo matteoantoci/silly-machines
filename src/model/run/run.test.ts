@@ -58,7 +58,7 @@ describe('the recording of the correct run of Castle 3', () => {
 
     expect(times).toEqual(times.toSorted((a, b) => a - b));
     expect(soundsOf(won).join(' ')).toMatch(
-      /^roll boing thud clack clack clack clack .*click.* fan cart .*squeak boing cheer pop pop pop .*pop pop$/u
+      /^roll boing thud clack clack clack clack .*click.* fan cart .*thud sneeze cheer pop pop pop .*pop pop$/u
     );
   });
 
@@ -134,6 +134,13 @@ describe('a part that something touches', () => {
 });
 
 describe('a failed run', () => {
+  test('ends with a whistle, and only a failed run has one', () => {
+    const { cues, seconds } = run(castle3, ['cushion', 'fan', null]);
+
+    expect(cues.at(-1)).toEqual({ at: seconds, sound: 'whistle' });
+    expect(soundsOf(run(castle3, ['cushion', 'cheese', 'fan']))).not.toContain('whistle');
+  });
+
   test('waits only for the movers that can still continue the chain', () => {
     expect(secondsWith(['ball', 'marble'])).toBeGreaterThan(secondsWith(['ball']) + 2);
   });
