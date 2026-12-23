@@ -1,3 +1,8 @@
+import { BLOW, TISSUE_AT } from '../../model/endings/dragon-sneeze';
+import { LANTERN_GLOW } from '../../model/endings/ghost-lantern';
+import { BALLOON_FLIGHT } from '../../model/endings/king-balloon';
+import { OUT_OF_THE_STILL_PICTURE } from '../../model/endings/king-bath';
+import type { ClipName, Period } from '../../model/ending';
 import type { Point } from '../../model/level';
 
 export type Shred = 'tissue' | 'soap';
@@ -10,11 +15,6 @@ export type Effect =
       readonly shreds: readonly { readonly shape: Shred; readonly from: Point }[];
     }
   | { readonly kind: 'landing'; readonly at: number; readonly on: Point };
-
-interface Period {
-  readonly from: number;
-  readonly until: number;
-}
 
 export interface ClipLook {
   readonly columns: number;
@@ -35,7 +35,7 @@ export interface ClipLook {
 const SNOUT = { x: -74, y: -78 } as const;
 const HEAD = { x: 0, y: -160 } as const;
 
-export const CLIPS: Readonly<Record<string, ClipLook>> = {
+export const CLIPS: Readonly<Record<ClipName, ClipLook>> = {
   'dragon-sneeze': {
     columns: 7,
     count: 49,
@@ -50,10 +50,10 @@ export const CLIPS: Readonly<Record<string, ClipLook>> = {
     wish: 'seen',
     after: null,
     effects: [
-      { kind: 'landing', at: 1.784, on: { x: -46, y: -92 } },
+      { kind: 'landing', at: TISSUE_AT, on: { x: -46, y: -92 } },
       {
         kind: 'burst',
-        at: 1.284,
+        at: BLOW,
         count: 46,
         shreds: [
           { shape: 'tissue', from: HEAD },
@@ -71,7 +71,7 @@ export const CLIPS: Readonly<Record<string, ClipLook>> = {
     top: -189.04,
     width: 182,
     height: 190.67,
-    lift: { from: 1.383, until: 2.873, height: 26 },
+    lift: { ...BALLOON_FLIGHT, height: 26 },
     glow: null,
     away: null,
     wish: 'hidden from then on',
@@ -87,7 +87,7 @@ export const CLIPS: Readonly<Record<string, ClipLook>> = {
     width: 184.17,
     height: 159.25,
     lift: null,
-    glow: { from: 0.58, until: 2.66 },
+    glow: LANTERN_GLOW,
     away: null,
     wish: 'hidden during',
     after: null,
@@ -118,7 +118,7 @@ export const CLIPS: Readonly<Record<string, ClipLook>> = {
     height: 210.57,
     lift: null,
     glow: null,
-    away: { from: 0.31, until: 2.42 },
+    away: OUT_OF_THE_STILL_PICTURE,
     wish: 'hidden during',
     after: null,
     effects: [],

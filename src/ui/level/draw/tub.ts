@@ -1,3 +1,4 @@
+import { TUB } from '../../../model/piece-sizes';
 import { clamp, fillBox, fillDisc, shade, style, within, type Brush } from './brush';
 import { DARK_WOOD, METAL, WATER, WOOD } from './colours';
 import type { Piece } from '../../../model/level';
@@ -5,7 +6,6 @@ import type { Moment } from '../../../model/level-state';
 
 type Tub = Extract<Piece, { kind: 'tub' }>;
 
-const HEIGHT = 42;
 const BOARDS = 8;
 const SPLASH_SECONDS = 0.8;
 const DROPS = Array.from({ length: 11 }, (_, i) => ({
@@ -20,11 +20,11 @@ export const drawWater = (brush: Brush, { left, right, base }: Tub): void => {
   shade(brush, { x: (left + right) / 2, y: base, width: right - left });
   style(c, { fillStyle: DARK_WOOD });
   c.beginPath();
-  c.ellipse((left + right) / 2, base - HEIGHT, (right - left) / 2, 7, 0, 0, 2 * Math.PI);
+  c.ellipse((left + right) / 2, base - TUB.height, (right - left) / 2, 7, 0, 0, 2 * Math.PI);
   c.fill();
   style(c, { fillStyle: WATER });
   c.beginPath();
-  c.ellipse((left + right) / 2, base - HEIGHT + 1.5, (right - left) / 2 - 5, 5, 0, 0, 2 * Math.PI);
+  c.ellipse((left + right) / 2, base - TUB.height + 1.5, (right - left) / 2 - 5, 5, 0, 0, 2 * Math.PI);
   c.fill();
 };
 
@@ -40,7 +40,7 @@ const drawSplash = (brush: Brush, spot: { x: number; y: number }, since: number)
 };
 
 const drawBoards = ({ c }: Brush, { left, right, base }: Tub): void => {
-  const top = base - HEIGHT;
+  const top = base - TUB.height;
   const middle = (left + right) / 2;
   const half = (right - left) / 2;
   style(c, { fillStyle: WOOD, strokeStyle: DARK_WOOD, lineWidth: 1.5 });
@@ -62,7 +62,7 @@ const drawBoards = ({ c }: Brush, { left, right, base }: Tub): void => {
 
 export const drawTub = (brush: Brush, tub: Tub, moment: Moment | null): void => {
   const { left, right, base } = tub;
-  const top = base - HEIGHT;
+  const top = base - TUB.height;
   for (const { at, x } of moment?.run.splashes.get(tub.id) ?? []) {
     drawSplash(brush, { x, y: top }, (moment?.t ?? 0) - at);
   }

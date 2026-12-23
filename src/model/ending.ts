@@ -1,6 +1,21 @@
 import type { Cue } from './cue';
 import type { Point } from './level';
 
+export type ClipName =
+  | 'king-trousers'
+  | 'king-bath'
+  | 'ghost-lamp'
+  | 'ghost-teddy'
+  | 'dragon-sneeze'
+  | 'dragon-marshmallow'
+  | 'knight-oil'
+  | 'knight-sandwich';
+
+export interface Period {
+  readonly from: number;
+  readonly until: number;
+}
+
 export interface Ride {
   readonly path: readonly Point[];
   readonly lean: { readonly angle: number; readonly at: number };
@@ -9,7 +24,7 @@ export interface Ride {
 }
 
 export interface Ending {
-  readonly clip: string;
+  readonly clip: ClipName;
   readonly delay: number;
   readonly seconds: number;
   readonly frames: readonly number[];

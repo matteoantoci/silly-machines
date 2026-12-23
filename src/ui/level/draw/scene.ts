@@ -1,4 +1,4 @@
-import { gapId, type Level, type Piece, type Point } from '../../../model/level';
+import { footOf, gapId, type Level, type Point } from '../../../model/level';
 import { hintNow, momentNow, positionsNow, type Hint, type Moment, type LevelState } from '../../../model/level-state';
 import { bubbleAt } from '../../look/bubble';
 import { endingNow, type EndingNow } from '../../look/ending-now';
@@ -81,17 +81,9 @@ const drawControls = (brush: Brush, { state, hint, now }: Scene): void => {
   }
 };
 
-const footOf = (pieces: readonly Piece[]): Point => {
-  const character = pieces.find((piece) => piece.kind === 'character');
-  if (!character) {
-    throw new Error('This level has no character.');
-  }
-  return { x: character.x, y: character.base };
-};
-
 export const createPainter = (level: Level, clip: Clip): Painter => {
   const wires = level.links.map(createWire);
-  const foot = footOf(level.pieces);
+  const foot = footOf(level);
   const behind = layerOf(level.pieces, BEHIND_THE_CHARACTER);
   const underParts = layerOf(level.pieces, UNDER_THE_PARTS);
   const inFront = layerOf(level.pieces, IN_FRONT);

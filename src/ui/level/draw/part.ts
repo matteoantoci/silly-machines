@@ -1,3 +1,4 @@
+import { ease } from '../../../model/ease';
 import { WIND_SECONDS, type Part } from '../../../model/parts';
 import { PART_LOOKS } from '../../look/parts';
 import { clamp, shade, stand, within, type Brush } from './brush';
@@ -58,8 +59,7 @@ const puff = (since: number): number => {
   if (since < 0) {
     return 0;
   }
-  const up = clamp(since / 0.8);
-  const swollen = 1.2 * up * up * (3 - 2 * up) * (1 - clamp((since - 0.85) / 0.3));
+  const swollen = 1.2 * ease(since, 0, 0.8) * (1 - clamp((since - 0.85) / 0.3));
   return swollen - 0.22 * Math.sin(clamp((since - 1.15) / 0.3) * Math.PI);
 };
 

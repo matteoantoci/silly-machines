@@ -43,11 +43,11 @@ interface AppProps {
 interface ScreenProps<Name extends Screen['name']> extends AppProps {
   readonly screen: Shown<Name>;
   readonly stage: StageHandle;
-  readonly go: (open: () => void) => void;
+  readonly openWithTap: (open: () => void) => void;
 }
 
 const PlaceRoute = (props: ScreenProps<'place'>): JSX.Element => {
-  const { routes, progress, screen, go } = props;
+  const { routes, progress, screen, openWithTap } = props;
   const { place, newFace, sun } = screen;
   return (
     <PlaceScreen
@@ -56,14 +56,14 @@ const PlaceRoute = (props: ScreenProps<'place'>): JSX.Element => {
       newFace={newFace}
       sun={sun}
       stage={props.stage}
-      onOpen={(level) => go(() => routes.openLevel(place, level))}
-      onBack={() => go(routes.openWorkshop)}
+      onOpen={(level) => openWithTap(() => routes.openLevel(place, level))}
+      onBack={() => openWithTap(routes.openWorkshop)}
     />
   );
 };
 
 const ChildLevel = (props: ScreenProps<'level'>): JSX.Element => {
-  const { routes, progress, screen, go } = props;
+  const { routes, progress, screen, openWithTap } = props;
   const { place, level, isLast } = screen;
   const [isCueShown, setIsCueShown] = createSignal(isLast);
   return (
@@ -80,7 +80,7 @@ const ChildLevel = (props: ScreenProps<'level'>): JSX.Element => {
           onPress={routes.press}
           onRunning={props.music.setRunning}
           onWin={() => routes.finish(level)}
-          onLeave={() => go(() => routes.leaveLevel(place))}
+          onLeave={() => openWithTap(() => routes.leaveLevel(place))}
         />
       </NewParts>
     </Show>
@@ -99,7 +99,7 @@ const ParentLevel = (props: ScreenProps<'level'>): JSX.Element => (
     onPress={ignore}
     onRunning={props.music.setRunning}
     onWin={ignore}
-    onLeave={() => props.go(props.routes.closeAnyLevel)}
+    onLeave={() => props.openWithTap(props.routes.closeAnyLevel)}
   />
 );
 
@@ -110,21 +110,21 @@ export const App = (props: AppProps): JSX.Element => {
   const { routes } = props;
   const [isSpeedShown, setIsSpeedShown] = createSignal(false);
   const shown = <Name extends Screen['name']>(name: Name): Shown<Name> | null => only(routes.screen(), name);
-  const go = (open: () => void): void => {
+  const openWithTap = (open: () => void): void => {
     props.onCue(TAP);
     open();
   };
-  const openPlace = (place: Place): void => go(() => routes.openPlace(place));
+  const openPlace = (place: Place): void => openWithTap(() => routes.openPlace(place));
   const screens = (stage: StageHandle): JSX.Element => (
     <Switch>
       <Match when={shown('workshop')}>
         <WorkshopRoute routes={routes} session={props.session} stage={stage} onOpen={openPlace} onCue={props.onCue} />
       </Match>
       <Match when={shown('place')} keyed>
-        {(screen) => <PlaceRoute {...props} screen={screen} stage={stage} go={go} />}
+        {(screen) => <PlaceRoute {...props} screen={screen} stage={stage} openWithTap={openWithTap} />}
       </Match>
       <Match when={shown('level')} keyed>
-        {(screen) => <OpenLevel {...props} screen={screen} stage={stage} go={go} />}
+        {(screen) => <OpenLevel {...props} screen={screen} stage={stage} openWithTap={openWithTap} />}
       </Match>
       <Match when={shown('parent')} keyed>
         {({ startsAtLevels }) => (

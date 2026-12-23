@@ -2,8 +2,9 @@ import { setTimeout as wait } from 'node:timers/promises';
 import { withPage } from './chrome.ts';
 import { recordAudio } from './smoke-audio.ts';
 import { winCastle3 } from './smoke-level.ts';
-import { check, reaches, read, shoot, shows, tap } from './smoke-page.ts';
-import { finishFirstLevels, openCastle3 } from './smoke-progress.ts';
+import { check, comes, reaches, read, shoot, shows, tap } from './smoke-page.ts';
+import { BACK, CASTLE_3, EMPTY_WALL, gapAt } from './smoke-points.ts';
+import { finishLevels, openCastle3 } from './smoke-progress.ts';
 import { openSite, type Site } from './smoke-site.ts';
 import type { CDPSession, Page } from 'puppeteer-core';
 
@@ -11,11 +12,10 @@ const SHARPNESS = 1;
 const LONGEST_WAIT = 30_000;
 const RETURN_EVERY = 500;
 const LONG_ENOUGH_TO_RELOAD = 1500;
-const BACK = { x: 70, y: 25 } as const;
-const FIRST_GAP = { x: 208, y: 206 } as const;
+const RELEASE = 'send-the-request';
 
 const openUntilStored = async (page: Page, url: string): Promise<void> => {
-  await finishFirstLevels(page);
+  await finishLevels(page, 2);
   await page.goto(url);
   await page.waitForFunction(
     async () => (await navigator.serviceWorker.getRegistration())?.active?.state === 'activated',
@@ -25,14 +25,8 @@ const openUntilStored = async (page: Page, url: string): Promise<void> => {
   );
 };
 
-export const showsVersion = async (page: Page, version: number, screen = '.workshop'): Promise<boolean> => {
-  try {
-    await page.waitForSelector(`html[data-version="${version}"] ${screen}`, { timeout: LONGEST_WAIT });
-    return true;
-  } catch {
-    return false;
-  }
-};
+export const showsVersion = async (page: Page, version: number, screen = '.workshop'): Promise<boolean> =>
+  comes(page, `html[data-version="${version}"] ${screen}`, LONGEST_WAIT);
 
 const playOffline = async (page: Page, site: Site): Promise<void> => {
   const session = await page.createCDPSession();
@@ -75,7 +69,7 @@ const finishOldWorker = async (session: CDPSession): Promise<void> => {
 const openMenu = async (page: Page): Promise<void> => {
   await openCastle3(page);
   await reaches(page, 'build');
-  await tap(page, [FIRST_GAP]);
+  await tap(page, [gapAt(CASTLE_3, 0)]);
 };
 
 const publishAndStore = async (page: Page, site: Site, version: number): Promise<void> => {
@@ -85,33 +79,60 @@ const publishAndStore = async (page: Page, site: Site, version: number): Promise
   });
 };
 
+const holdBackTheRequest = async (page: Page): Promise<() => Promise<void>> => {
+  const { identifier } = await page.evaluateOnNewDocument((release) => {
+    const { prototype } = ServiceWorker;
+    const original = Object.getOwnPropertyDescriptor(prototype, 'postMessage') ?? {};
+    prototype.postMessage = function hold(this: ServiceWorker, message: unknown) {
+      const send = (): void => {
+        Object.defineProperty(prototype, 'postMessage', original);
+        this.postMessage(message, {});
+      };
+      window.addEventListener(release, send, { once: true });
+    };
+  }, RELEASE);
+  return async () => {
+    await page.removeScriptToEvaluateOnNewDocument(identifier);
+    await page.evaluate((release) => window.dispatchEvent(new Event(release)), RELEASE);
+  };
+};
+
 const updateDuringALevel = async (page: Page, site: Site, session: CDPSession): Promise<void> => {
   await openMenu(page);
   await publishAndStore(page, site, 2);
   check('update: a level goes on while an update waits', await isUndisturbed(page));
+  const sendRequest = await holdBackTheRequest(page);
   await page.reload();
   await wait(LONG_ENOUGH_TO_RELOAD);
   await openMenu(page);
+  await sendRequest();
   await finishOldWorker(session);
-  check('update: a touch stops the reload of an update that has started', await isUndisturbed(page));
-  await tap(page, [BACK]);
+  check('update: an update that has started applies also after a touch', await showsVersion(page, 2));
+};
+
+const updateOnTheWayBack = async (page: Page, site: Site, session: CDPSession): Promise<void> => {
+  await openMenu(page);
+  await publishAndStore(page, site, 3);
+  await tap(page, [EMPTY_WALL, BACK]);
   await shows(page, '.place');
   await tap(page, [BACK]);
-  check('update: the way back to the workshop applies it', await showsVersion(page, 2));
+  await shows(page, '.workshop');
+  await finishOldWorker(session);
+  check('update: the way back to the workshop applies it', await showsVersion(page, 3));
 };
 
 const updateBeforeTheFirstTouch = async (page: Page, site: Site, session: CDPSession): Promise<void> => {
   await shows(page, '.workshop');
   await openMenu(page);
-  await publishAndStore(page, site, 3);
+  await publishAndStore(page, site, 4);
   await page.reload();
   await wait(LONG_ENOUGH_TO_RELOAD);
   await finishOldWorker(session);
-  check('update: the next open has the new version', await showsVersion(page, 3));
-  await publish(page, site, 4);
+  check('update: the next open has the new version', await showsVersion(page, 4));
+  await publish(page, site, 5);
   await wait(LONG_ENOUGH_TO_RELOAD);
   await finishOldWorker(session);
-  check('update: an untouched workshop applies it at once', await showsVersion(page, 4));
+  check('update: an untouched workshop applies it at once', await showsVersion(page, 5));
 };
 
 const updateTheGame = async (page: Page, site: Site): Promise<void> => {
@@ -120,6 +141,7 @@ const updateTheGame = async (page: Page, site: Site): Promise<void> => {
   await openUntilStored(page, site.url);
   await page.reload();
   await updateDuringALevel(page, site, session);
+  await updateOnTheWayBack(page, site, session);
   await updateBeforeTheFirstTouch(page, site, session);
 };
 

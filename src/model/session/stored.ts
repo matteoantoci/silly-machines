@@ -1,4 +1,5 @@
-import { startLastLevel } from './last-level';
+import { fieldsOf, type Fields } from '../fields';
+import { isGranted } from './grant';
 import { sessionAfter } from './session';
 import { todayIn } from './time';
 import {
@@ -21,18 +22,12 @@ import {
 const VERSION = 1;
 
 type Stored<Record> = Record & { readonly version: number };
-type Fields = ReadonlyMap<string, unknown>;
 
 const oneOf = <Value>(values: readonly Value[], value: unknown): Value | undefined =>
   values.find((each) => each === value);
 
 const isTime = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value);
 const isSpan = (value: unknown): value is number => isTime(value) && value >= 0;
-
-const fieldsOf = (value: unknown): Fields | null =>
-  typeof value === 'object' && value !== null && !Array.isArray(value)
-    ? new Map<string, unknown>(Object.entries(value))
-    : null;
 
 const recordOf = (stored: unknown): Fields | null => {
   const fields = fieldsOf(stored);
@@ -71,7 +66,7 @@ const lastLevelOf = (value: unknown): LastLevel | null | undefined => {
     return null;
   }
   const startedAt = fieldsOf(value)?.get('startedAt');
-  return isTime(startedAt) ? startLastLevel(startedAt) : undefined;
+  return isTime(startedAt) ? { startedAt } : undefined;
 };
 
 const progressOf = (fields: Fields): Pick<Open, 'limitMs' | 'usedMs' | 'byParent' | 'shownStage'> | null => {
@@ -90,7 +85,7 @@ const openOf = (fields: Fields, today: Today): Open | null => {
   const hiddenAt = fields.get('hiddenAt');
   const lastLevel = lastLevelOf(fields.get('lastLevel'));
   return settings && progress && (hiddenAt === null || isTime(hiddenAt)) && lastLevel !== undefined
-    ? { kind: 'open', settings, ...progress, countingSince: null, hiddenAt, lastLevel, today }
+    ? { kind: 'open', settings, ...progress, countingSince: null, hiddenAt, level: null, lastLevel, today }
     : null;
 };
 
@@ -133,7 +128,9 @@ export const restoreSession = (stored: unknown, now: number, day: PlayDay): Sess
     return restoreOpen(state, now, day);
   }
   const today = todayIn(state.today, day);
-  return state.kind === 'awake' ? { ...state, today } : { ...state, until: Math.min(state.until, now + DAY_MS), today };
+  return state.kind === 'awake'
+    ? { ...state, today, byParent: isGranted(state, day) }
+    : { ...state, until: Math.min(state.until, now + DAY_MS), today };
 };
 
 export const storedSettings = (settings: SessionSettings): Stored<SessionSettings> => ({

@@ -1,6 +1,6 @@
 import { createSignal, onSettled } from 'solid-js';
-import { startClock } from '../level/clock';
-import type { Cue } from '../../model/cue';
+import { startClock } from './level/clock';
+import type { Cue } from '../model/cue';
 import type { Accessor } from 'solid-js';
 
 interface TimedScene {
@@ -10,13 +10,13 @@ interface TimedScene {
   readonly onDone: () => void;
 }
 
-const startScene = (
+export const startScene = (
   { seconds, cues = [], onCue = () => undefined, onDone }: TimedScene,
-  showTime: (time: number) => void
+  onFrame: (time: number) => void
 ): (() => void) => {
-  let heardUntil = 0;
+  let heardUntil = -1;
   const clock = startClock((now) => {
-    showTime(Math.min(now, seconds));
+    onFrame(Math.min(now, seconds));
     cues.filter(({ at }) => at > heardUntil && at <= now).forEach(onCue);
     heardUntil = now;
     if (now >= seconds) {

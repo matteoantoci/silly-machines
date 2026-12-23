@@ -1,13 +1,8 @@
-const started = new WeakSet<Promise<void>>();
+type Report = (error: unknown) => void;
 
-const ignoreFailure = async (task: () => Promise<unknown>): Promise<void> => {
-  try {
-    await task();
-  } catch {
-    return;
-  }
-};
+export const toTheConsole: Report = (error) => reportError(error);
 
-export const inBackground = (task: () => Promise<unknown>): void => {
-  started.add(ignoreFailure(task));
+export const inBackground = (task: () => Promise<unknown>, report = toTheConsole): void => {
+  // oxlint-disable-next-line promise/prefer-await-to-then
+  task().catch(report);
 };

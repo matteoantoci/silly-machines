@@ -2,7 +2,7 @@ import { For, Show } from 'solid-js';
 import { BED, BLANKET, LAMP_LIGHTS, ROOM, WINDOW_VIEW } from '../look/workshop';
 import { Professor } from '../professor/Professor';
 import { Layer } from './Layer';
-import type { Pose } from '../professor/pose';
+import type { ProfessorPose } from '../professor/pose';
 import type { JSX } from '@solidjs/web';
 
 type Lamps = readonly [boolean, boolean];
@@ -10,7 +10,7 @@ type Lamps = readonly [boolean, boolean];
 const BOTH_ON: Lamps = [true, true];
 
 interface RoomProps {
-  readonly pose: Pose;
+  readonly pose: ProfessorPose;
   readonly sky?: JSX.Element;
   readonly lamps?: Lamps;
   readonly children?: JSX.Element;

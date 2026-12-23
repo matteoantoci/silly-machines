@@ -2,7 +2,7 @@ import type { Ending } from '../ending';
 import type { Gap, Level } from '../level';
 
 export const shortEnding: Ending = {
-  clip: 'sample',
+  clip: 'king-trousers',
   delay: 0,
   seconds: 0.5,
   frames: [0],

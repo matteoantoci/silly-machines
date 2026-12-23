@@ -14,10 +14,7 @@ const SPLASHES = {
 const SPLASH_SHARPNESS = 3;
 
 const drawDragon = async (): Promise<string> => {
-  const look = CHARACTERS['dragon'];
-  if (!look) {
-    throw new Error('The dragon has no look.');
-  }
+  const look = CHARACTERS.dragon;
   const picture = await readFile(`src/ui/art/pictures/${look.picture}.webp`, 'base64');
   const { left, top, width } = DRAGON;
   const height = (width * look.height) / look.width;

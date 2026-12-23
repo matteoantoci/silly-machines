@@ -2,19 +2,14 @@ import { expect, test } from 'vitest';
 import { sampleLevel } from '../model/check/sample-level';
 import { finishLevel, FRESH_PROGRESS, placeParts } from '../model/progress';
 import { openProgress } from './progress';
+import { memoryTexts } from './test/memory-texts';
 import type { Texts } from './texts';
 
 const KEY = 'silly-machines:progress';
 
 const memory = (text: string | null) => {
   const texts = new Map(text === null ? [] : [[KEY, text]]);
-  const storage: Texts = {
-    getItem: (key) => texts.get(key) ?? null,
-    setItem: (key, value) => {
-      texts.set(key, value);
-    },
-  };
-  return { texts, storage };
+  return { texts, storage: memoryTexts(texts) };
 };
 
 const refuse = (): never => {

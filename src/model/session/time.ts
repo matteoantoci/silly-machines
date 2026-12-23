@@ -1,3 +1,4 @@
+import { levelAfterStep } from './level-end';
 import {
   LEVEL_ALLOWANCE_MS,
   MINUTE_MS,
@@ -12,18 +13,19 @@ import {
 const LONGEST_STEP_MS = MINUTE_MS;
 
 export const counted = (open: Open, now: number): Open => {
-  const { countingSince, usedMs, today, lastLevel, byParent } = open;
+  const { countingSince, usedMs, today, level, byParent } = open;
   if (countingSince === null) {
     return open;
   }
   const step = now - countingSince;
   const added = step >= 0 && step <= LONGEST_STEP_MS ? step : 0;
+  const usedNowMs = usedMs + added;
   return {
     ...open,
-    usedMs: usedMs + added,
+    usedMs: usedNowMs,
     countingSince: now,
     today: byParent ? today : { ...today, usedMs: today.usedMs + added },
-    lastLevel: lastLevel && { ...lastLevel, playedMs: lastLevel.playedMs + added },
+    level: level && levelAfterStep(level, { usedMs: usedNowMs, addedMs: added, now }),
   };
 };
 

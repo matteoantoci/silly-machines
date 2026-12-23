@@ -53,6 +53,9 @@ const openNow = (now: number): SessionEvent => ({ type: 'open-now', now, day: da
 
 const T = at(0, 10);
 
+const reloaded = (state: SessionState, now: number): SessionState =>
+  restoreSession(JSON.parse(JSON.stringify(storedSession(state))), now, dayOf(now));
+
 const FIRST: SessionState = restoreSession(null, T, dayOf(T));
 
 const run = (state: SessionState, events: readonly SessionEvent[]): SessionAnswer =>
@@ -433,6 +436,16 @@ describe('a session after "Open a new session now"', () => {
     expect(sessionAfter(later.state, levelStart(at(0, 21, 1))).isLast).toBe(false);
   });
 
+  test('has its own rules only until the next play day', () => {
+    const awake = sessionAfter(used, openNow(at(0, 21))).state;
+
+    expect(sessionAfter(awake, titleShow(at(1, 5) - 1)).state).toBe(awake);
+    expect(opened(at(1, 8), DEF, awake)).toMatchObject({ kind: 'open', byParent: false });
+    expect(untilOf(sessionAfter(awake, titleShow(at(1, 21))).state)).toBe(at(2, 5));
+    expect(reloaded(awake, at(0, 23))).toEqual(awake);
+    expect(reloaded(awake, at(1, 8))).toEqual({ kind: 'awake', today: todayAt(at(1, 8)), byParent: false });
+  });
+
   test('changes nothing while a session is open', () => {
     const open = run(opened(T), ticks(T, T + MIN)).state;
 
@@ -567,9 +580,6 @@ describe('the hidden gap', () => {
     expect(idle).toMatchObject({ step: null, state: { kind: 'open', usedMs: MIN, shownStage: 'day' } });
   });
 });
-
-const reloaded = (state: SessionState, now: number): SessionState =>
-  restoreSession(JSON.parse(JSON.stringify(storedSession(state))), now, dayOf(now));
 
 describe('the restore of the stored state', () => {
   test('applies the gap rule with the stored time of the hide, after a kill', () => {

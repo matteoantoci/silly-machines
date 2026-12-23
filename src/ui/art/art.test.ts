@@ -4,13 +4,13 @@ import { LEVELS } from '../../model/levels';
 import { picturesOf } from '../look';
 import { CLIPS } from '../look/clips';
 import { lookOf } from '../look/look';
-import { PLACES } from '../look/places';
+import { PLACE_LOOKS } from '../look/places';
 import { PROFESSOR } from '../look/professor';
 import { BED, BLANKET, LAMP_LIGHTS, ROOM, WINDOW_VIEW } from '../look/workshop';
 import { CLIP_FILES, PICTURE_FILES } from './files';
 
 test.each(placesOf(LEVELS))('the art of the %s has a file for its door and its outside', (place) => {
-  const { door, outside } = lookOf(PLACES, place);
+  const { door, outside } = lookOf(PLACE_LOOKS, place);
 
   expect([door, outside.sky, outside.wall].filter((name) => PICTURE_FILES[name] === undefined)).toEqual([]);
 });
@@ -33,6 +33,6 @@ describe.each(LEVELS)('the art of $id', (level) => {
     const { clip, frames } = level.ending;
 
     expect(CLIP_FILES[clip]).toBeDefined();
-    expect(CLIPS[clip]?.count).toBe(frames.length);
+    expect(CLIPS[clip].count).toBe(frames.length);
   });
 });

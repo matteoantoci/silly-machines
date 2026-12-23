@@ -46,6 +46,7 @@ describe('the next change by time alone', () => {
 
   test('has no change for a session of the parent, nor before the last level of an open session', () => {
     expect(nextChangeAt({ ...awake, byParent: true }, timeAt(at(0, 10)))).toBeNull();
+    expect(nextChangeAt({ ...awake, byParent: true }, timeAt(at(1, 10)))).toBe(at(1, 19, 45) + 1);
     const open = sessionAfter(awake, { type: 'list-open', ...timeAt(at(0, 10)) }).state;
     expect(open.kind).toBe('open');
     expect(nextChangeAt(open, timeAt(at(0, 10)))).toBeNull();

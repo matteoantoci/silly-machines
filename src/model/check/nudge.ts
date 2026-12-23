@@ -1,7 +1,7 @@
+import { nameOf, type Level } from '../level';
 import { run } from '../run';
 import { findingIf, type Finding } from './fault';
-import { nameOf, type Play } from './motion';
-import type { Level } from '../level';
+import type { PlacementRun } from './motion';
 
 const NUDGE = 0.5;
 const SIDES = [-NUDGE, NUDGE] as const;
@@ -15,9 +15,10 @@ const nudged = (level: Level, { ball, parts }: (typeof NUDGES)[number]): Level =
   ),
 });
 
-const outcomeOf = ({ stoppedAt }: Play['run']): string => (stoppedAt === null ? 'wins' : `stops at gap ${stoppedAt}`);
+const outcomeOf = ({ stoppedAt }: PlacementRun['run']): string =>
+  stoppedAt === null ? 'wins' : `stops at gap ${stoppedAt}`;
 
-export const checkNudges = (level: Level, { placement, run: exact }: Play): readonly Finding[] =>
+export const checkNudges = (level: Level, { placement, run: exact }: PlacementRun): readonly Finding[] =>
   NUDGES.flatMap((nudge) => {
     const outcome = outcomeOf(run(nudged(level, nudge), placement));
     return findingIf(

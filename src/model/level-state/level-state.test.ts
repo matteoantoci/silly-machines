@@ -77,6 +77,14 @@ describe('building', () => {
     expect(tapLevel(state, { x: 98, y: 358 }, 0).state).toBe(state);
     expect(tapLevel(state, { x: 560, y: 357 }, 0).state).toBe(state);
   });
+
+  test('a tap in a no-touch zone leaves an open menu open', () => {
+    const open = tapAll(openLevel(castle3, [null, null, null]), [GAPS[2]]);
+
+    expect(tapLevel(open, { x: 45, y: 200 }, 1).state).toBe(open);
+    expect(tapLevel(open, { x: 799, y: 200 }, 1).state).toBe(open);
+    expect(tapLevel(open, { x: 560, y: 357 }, 1).state).toBe(open);
+  });
 });
 
 describe('a failed run', () => {

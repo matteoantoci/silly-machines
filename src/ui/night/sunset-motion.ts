@@ -1,10 +1,10 @@
-import { along, ease } from '../ease';
-import { STANDING, type Pose } from '../professor/pose';
+import { along, ease } from '../../model/ease';
+import { STANDING, type ProfessorPose } from '../professor/pose';
 
 export const SUNSET_SECONDS = 3.2;
 
 interface Sunset {
-  readonly pose: Pose;
+  readonly pose: ProfessorPose;
   readonly sunk: number;
 }
 

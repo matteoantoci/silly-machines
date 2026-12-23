@@ -5,7 +5,7 @@ import { Points } from '../stage/Points';
 import { ShutDoors } from '../workshop/Doors';
 import { Room } from '../workshop/Room';
 import type { Place } from '../../model/level';
-import type { Pose } from '../professor/pose';
+import type { ProfessorPose } from '../professor/pose';
 import type { StageHandle } from '../stage/Stage';
 import type { NightScene } from './goodbye-motion';
 import type { JSX } from '@solidjs/web';
@@ -13,7 +13,7 @@ import type { JSX } from '@solidjs/web';
 interface DarkWorkshopProps {
   readonly stage: StageHandle;
   readonly places: readonly Place[];
-  readonly pose: Pose;
+  readonly pose: ProfessorPose;
   readonly lamps: NightScene['lamps'];
   readonly isDawn: boolean;
   readonly sky: JSX.Element;

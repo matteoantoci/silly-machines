@@ -17,6 +17,7 @@ interface PartPlan {
   readonly reactions: Readonly<Partial<Record<Start, Reaction>>>;
 }
 
+export const FAN_HEAD = 49;
 export const WIND_SECONDS = 2.6;
 export const WIRE_SECONDS = 0.5;
 
@@ -57,7 +58,7 @@ export const PARTS: Readonly<Record<Part, PartPlan>> = {
     shapes: [
       { form: 'block', x: -8, y: -4, width: 34, height: 8, round: 0 },
       { form: 'block', x: -10, y: -20, width: 8, height: 24, round: 0 },
-      { form: 'disc', x: 3, y: -49, radius: 19 },
+      { form: 'disc', x: 3, y: -FAN_HEAD, radius: 19 },
     ],
     movesOn: ['touch', 'power'],
     reactions: { touch: BLOW, power: BLOW },

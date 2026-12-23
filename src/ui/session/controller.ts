@@ -1,5 +1,5 @@
 import {
-  isLastLevelOver,
+  isLevelOver,
   parentStatus,
   type SessionAnswer,
   type SessionEvent,
@@ -33,14 +33,14 @@ export interface SessionController {
   readonly changeSettings: (next: SessionSettings) => void;
   readonly count: (isCounted: boolean) => void;
   readonly showWorkshop: (isShown: boolean) => void;
-  readonly onLastLevelOver: (run: () => void) => void;
+  readonly onLevelOver: (run: () => void) => void;
   readonly hide: () => void;
   readonly show: () => void;
 }
 
 export const createSession = (ports: SessionPorts): SessionController => {
   const { clock, store } = ports;
-  let endLastLevel: (() => void) | undefined;
+  let endLevel: (() => void) | undefined;
   const states = createStateStore(ports, () => {
     apply({ type: 'tick', now: clock.now() });
     nightfall.check();
@@ -48,8 +48,8 @@ export const createSession = (ports: SessionPorts): SessionController => {
   const { state, isReadyToWake, current, time, watch } = states;
   const apply = (event: SessionEvent): SessionAnswer => {
     const answer = states.apply(event);
-    if (isLastLevelOver(answer.state)) {
-      endLastLevel?.();
+    if (isLevelOver(answer.state)) {
+      endLevel?.();
     }
     return answer;
   };
@@ -68,8 +68,8 @@ export const createSession = (ports: SessionPorts): SessionController => {
       counter.count(isCounted);
     },
     showWorkshop: nightfall.showWorkshop,
-    onLastLevelOver: (run) => {
-      endLastLevel = run;
+    onLevelOver: (run) => {
+      endLevel = run;
     },
     hide: () => {
       counter.hide();

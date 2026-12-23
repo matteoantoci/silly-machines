@@ -1,7 +1,7 @@
+import { FAN_HEAD } from '../parts';
 import { STEPS_PER_SECOND, UNIT, type Machine, type Thing } from './machine';
 
 const WIND = { reach: 170, push: 1250, halfWidth: 36, seconds: 2.4, growth: 4 } as const;
-const FAN_HEAD = 49;
 
 const pushFrom = (fan: Thing, thing: Thing, strength: number): void => {
   const { sail } = thing.plan.material;

@@ -1,6 +1,6 @@
 import { LEVELS_PER_PLACE, placeOf, type Level, type Placement } from '../level';
 import { checkLayout } from './layout';
-import { play } from './motion';
+import { runPlacement } from './motion';
 import { checkNudges } from './nudge';
 import { checkSolutions } from './solutions';
 import type { Fault } from './fault';
@@ -18,12 +18,12 @@ interface Exception {
 }
 
 export const checkLevel = (level: Level, { isSensitive }: Exception = { isSensitive: false }): readonly Fault[] => {
-  const plays = placementsOf(level).map((placement) => play(level, placement));
+  const runs = placementsOf(level).map((placement) => runPlacement(level, placement));
   const findings = [
     ...checkLayout(level),
-    ...checkSolutions(plays, level),
-    ...plays.flatMap((each) => each.findings),
-    ...(isSensitive ? [] : plays.flatMap((each) => checkNudges(level, each))),
+    ...checkSolutions(runs, level),
+    ...runs.flatMap((each) => each.findings),
+    ...(isSensitive ? [] : runs.flatMap((each) => checkNudges(level, each))),
   ];
   return findings.map(({ rule, detail }) => ({ level: level.id, rule, detail }));
 };

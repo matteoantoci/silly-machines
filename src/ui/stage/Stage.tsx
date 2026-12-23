@@ -19,7 +19,7 @@ const placeStage = ({ width, height, isTurned }: View): JSX.CSSProperties => ({
 });
 
 interface StageProps {
-  readonly takesTouch: (startedAt: number) => boolean;
+  readonly takesTouch: () => boolean;
   readonly children: (stage: StageHandle) => JSX.Element;
 }
 
@@ -30,7 +30,7 @@ export const Stage = (props: StageProps): JSX.Element => {
     pointOf: ({ clientX, clientY }) => toStage(view(), { x: clientX, y: clientY }),
   };
   const ignoreEarlyTouch = (touch: PointerEvent): void => {
-    if (!props.takesTouch(touch.timeStamp)) {
+    if (!props.takesTouch()) {
       touch.stopPropagation();
     }
   };

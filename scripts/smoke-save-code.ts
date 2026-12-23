@@ -1,11 +1,10 @@
 import { winCastle3 } from './smoke-level.ts';
 import { check, reaches, read, shoot, shows, tap, tapOn } from './smoke-page.ts';
 import { closeParentArea, holdReset, HOLD_FOR_THE_RESET, openParentArea, storageOf, textOf } from './smoke-parent.ts';
-import { finishFirstLevels, openCastle3 } from './smoke-progress.ts';
+import { BACK, WIN } from './smoke-points.ts';
+import { finishLevels, openCastle3 } from './smoke-progress.ts';
 import type { Page } from 'puppeteer-core';
 
-const BACK = { x: 70, y: 25 } as const;
-const WIN = 'cushion cheese fan';
 const MADE = '.make-code textarea';
 const PASTED = '.restore-code textarea';
 const CODE_OF_ANOTHER_GAME =
@@ -127,7 +126,7 @@ const findProgress = async (page: Page): Promise<void> => {
 };
 
 export const saveCodeChecks = async (page: Page, url: string): Promise<void> => {
-  await finishFirstLevels(page);
+  await finishLevels(page, 2);
   await page.goto(url, { waitUntil: 'networkidle2' });
   await openCastle3(page);
   await winCastle3(page);

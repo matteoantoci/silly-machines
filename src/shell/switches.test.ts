@@ -1,18 +1,12 @@
 import { expect, test } from 'vitest';
 import { openSwitch } from './switches';
-import type { Texts } from './texts';
+import { memoryTexts } from './test/memory-texts';
 
 const KEY = 'silly-machines:music';
 
 const memory = (text: string | null) => {
   const texts = new Map(text === null ? [] : [[KEY, text]]);
-  const storage: Texts = {
-    getItem: (key) => texts.get(key) ?? null,
-    setItem: (key, value) => {
-      texts.set(key, value);
-    },
-  };
-  return { texts, storage };
+  return { texts, storage: memoryTexts(texts) };
 };
 
 const refuse = (): never => {

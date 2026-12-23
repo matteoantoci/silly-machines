@@ -1,10 +1,10 @@
+import { storedSession } from '../src/model/session/index.ts';
 import { SESSION_KEYS } from '../src/shell/session-keys.ts';
 import { pageMorning } from './page-clock.ts';
 import type { SessionState } from '../src/model/session/index.ts';
 import type { Page } from 'puppeteer-core';
 
 const MINUTE = 60_000;
-const VERSION = 1;
 
 const usedToday = (minutes: number): SessionState['today'] => ({
   start: new Date(pageMorning()).setHours(5),
@@ -27,7 +27,7 @@ export const startWith = async (page: Page, url: string, state: SessionState): P
   const seed = await page.evaluateOnNewDocument(
     (key, record) => localStorage.setItem(key, record),
     SESSION_KEYS.session,
-    JSON.stringify({ version: VERSION, ...state })
+    JSON.stringify(storedSession(state))
   );
   await page.goto(url, { waitUntil: 'networkidle2' });
   await page.removeScriptToEvaluateOnNewDocument(seed.identifier);

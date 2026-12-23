@@ -1,42 +1,23 @@
 import { registerSW } from 'virtual:pwa-register';
 import { inBackground } from '../background';
+import { createUpdater } from './updater';
 
-type Progress = 'none' | 'waiting' | 'installed';
+const updater = createUpdater(() => window.location.reload());
 
-let progress: Progress = 'none';
-let isSafe = false;
 let registration: ServiceWorkerRegistration | undefined;
-let install: (() => Promise<void>) | undefined;
-
-const applyUpdate = (): void => {
-  if (!isSafe) {
-    return;
-  }
-  if (progress === 'installed') {
-    window.location.reload();
-  }
-  if (progress === 'waiting' && install) {
-    inBackground(install);
-  }
-};
-
-const reach = (next: Progress): void => {
-  progress = next;
-  applyUpdate();
-};
 
 const checkOnReturn = (): void => {
   const known = registration;
-  if (document.visibilityState === 'visible' && known) {
+  if (document.visibilityState === 'visible' && navigator.onLine && known) {
     inBackground(() => known.update());
   }
 };
 
 export const watchUpdates = (): void => {
-  install = registerSW({
+  const install = registerSW({
     immediate: true,
-    onNeedRefresh: () => reach('waiting'),
-    onNeedReload: () => reach('installed'),
+    onNeedRefresh: () => updater.offer(install),
+    onNeedReload: updater.takeControl,
     onRegisteredSW: (_url, registered) => {
       registration = registered;
     },
@@ -46,11 +27,10 @@ export const watchUpdates = (): void => {
 
 export const openUpdateWindow = (): (() => void) => {
   const close = (): void => {
-    isSafe = false;
+    updater.closeWindow();
     document.removeEventListener('pointerdown', close, { capture: true });
   };
-  isSafe = true;
   document.addEventListener('pointerdown', close, { capture: true, passive: true });
-  applyUpdate();
+  updater.openWindow();
   return close;
 };

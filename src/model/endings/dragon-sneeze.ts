@@ -4,7 +4,8 @@ const SLOW_FRAMES = Array.from({ length: 16 }, (_, i) => i * 0.075);
 const FAST_FRAMES = Array.from({ length: 19 }, (_, i) => 1.2 + i * 0.042);
 const LAST_FRAMES = Array.from({ length: 14 }, (_, i) => 2 + i * 0.055);
 const BLOW_FRAME = 18;
-const BLOW = 1.284;
+export const BLOW = 1.284;
+export const TISSUE_AT = BLOW + 0.5;
 const BREATH = 0.1;
 
 export const dragonSneeze: Ending = {

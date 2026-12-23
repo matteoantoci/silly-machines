@@ -26,7 +26,7 @@ export type Screen =
 
 export interface Routes extends Omit<Scenes, 'sayGoodbye' | 'leaveParentArea'> {
   readonly screen: Accessor<Screen>;
-  readonly takesTouch: (startedAt: number) => boolean;
+  readonly takesTouch: () => boolean;
   readonly openWorkshop: () => void;
   readonly openPlace: (place: Place) => void;
   readonly openLevel: (place: Place, level: Level) => void;
@@ -103,18 +103,18 @@ export const createRoutes = (progress: ProgressStore, session: SessionController
       setScreen({ name: 'place', place, newFace: takeNewFace(), sun: { stage: state.shownStage, step } });
     }
   };
-  const endLastLevel = (): void => {
+  const endLevel = (): void => {
     isLastLevel = false;
     sayGoodbye();
     setScreen(WORKSHOP);
   };
-  session.onLastLevelOver(endLastLevel);
+  session.onLevelOver(endLevel);
   return {
     ...scenes,
     ...keeping,
     ...tellSession(session),
     screen: () => shownScreen(screen(), session.state()),
-    takesTouch: (startedAt) => startedAt - changedAt >= SECOND_TAP,
+    takesTouch: () => clock() - changedAt >= SECOND_TAP,
     openWorkshop: () => setScreen(WORKSHOP),
     openPlace,
     seePart: (part) => {
@@ -125,7 +125,7 @@ export const createRoutes = (progress: ProgressStore, session: SessionController
       isLastLevel = session.send('level-start').isLast;
       setScreen({ name: 'level', place, level, openedBy: 'child', isLast: isLastLevel });
     },
-    leaveLevel: (place) => (isLastLevel ? endLastLevel() : openPlace(place)),
+    leaveLevel: (place) => (isLastLevel ? endLevel() : openPlace(place)),
     openParentArea: () => setScreen({ name: 'parent', startsAtLevels: false }),
     closeParentArea: () => {
       leaveParentArea();

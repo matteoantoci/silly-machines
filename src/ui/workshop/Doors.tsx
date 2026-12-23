@@ -1,12 +1,12 @@
 import { For } from 'solid-js';
 import { PICTURE_FILES } from '../art/files';
 import { lookOf } from '../look/look';
-import { PLACES } from '../look/places';
+import { PLACE_LOOKS } from '../look/places';
 import type { Place } from '../../model/level';
 import type { JSX } from '@solidjs/web';
 
 export const DoorPicture = (props: { readonly place: Place }): JSX.Element => (
-  <img src={lookOf(PICTURE_FILES, lookOf(PLACES, props.place).door)} alt="" decoding="sync" draggable="false" />
+  <img src={lookOf(PICTURE_FILES, lookOf(PLACE_LOOKS, props.place).door)} alt="" decoding="sync" draggable="false" />
 );
 
 interface ShutDoorsProps {

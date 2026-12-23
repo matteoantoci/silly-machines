@@ -3,11 +3,11 @@ import { isTouch } from '../../model/touch';
 import { loadSprites } from '../art';
 import { contextOf, resizeToView, sharpness, useStage } from '../art/canvas';
 import { PICTURE_FILES } from '../art/files';
-import { startClock } from '../level/clock';
 import { lookOf } from '../look/look';
 import { PART_LOOKS } from '../look/parts';
 import { PROFESSOR } from '../look/professor';
 import { ROOM } from '../look/workshop';
+import { startScene } from '../scene';
 import { Points } from '../stage/Points';
 import { drawShow, PART_SCALE } from './draw';
 import { showCues, showSeconds } from './show';
@@ -33,24 +33,12 @@ const picturesFor = (part: Part): readonly string[] => [
 const startShow = (canvas: HTMLCanvasElement, sprites: Sprites, props: NewPartScreenProps): (() => void) => {
   const { part, stage, onCue, onDone } = props;
   const context = contextOf(canvas);
-  const cues = showCues(part);
-  const end = showSeconds(part);
-  let heardUntil = 0;
-  const clock = startClock((now) => {
-    const view = stage.view();
-    const ratio = sharpness();
+  return startScene({ seconds: showSeconds(part), cues: showCues(part), onCue, onDone }, (time) => {
     context.resetTransform();
     context.clearRect(0, 0, canvas.width, canvas.height);
-    useStage(context, view, ratio);
-    drawShow({ c: context, sprites }, part, Math.min(now, end));
-    cues.filter(({ at }) => at > heardUntil && at <= now).forEach(onCue);
-    heardUntil = now;
-    if (now >= end) {
-      clock.stop();
-      onDone();
-    }
+    useStage(context, stage.view(), sharpness());
+    drawShow({ c: context, sprites }, part, time);
   });
-  return clock.stop;
 };
 
 export const NewPartScreen = (props: NewPartScreenProps): JSX.Element => {

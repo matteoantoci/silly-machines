@@ -1,4 +1,4 @@
-import type { Ending } from '../ending';
+import type { Ending, Period } from '../ending';
 
 const JUMP = 0.26;
 const INTO_THE_TROUSERS = 0.86;
@@ -6,6 +6,7 @@ const INFLATE = 1.05;
 const FLOAT = 1.49;
 const AIR_OUT = 2.68;
 const LANDED = 3.02;
+export const BALLOON_FLIGHT: Period = { from: 1.383, until: 2.873 };
 
 export const kingBalloon: Ending = {
   clip: 'king-trousers',

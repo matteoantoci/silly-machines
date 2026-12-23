@@ -1,5 +1,4 @@
 import { CLIPS } from './clips';
-import { lookOf } from './look';
 import type { Ending } from '../../model/ending';
 import type { Moment } from '../../model/level-state';
 
@@ -16,7 +15,7 @@ const secondsOf = (moment: Moment | null): number | null => {
 };
 
 export const endingNow = ({ clip, frames }: Ending, moment: Moment | null): EndingNow => {
-  const { wish, after } = lookOf(CLIPS, clip);
+  const { wish, after } = CLIPS[clip];
   const seconds = secondsOf(moment);
   const hasStarted = seconds !== null && seconds > 0;
   const isOver = seconds !== null && seconds >= (frames.at(-1) ?? 0);

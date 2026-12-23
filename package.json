@@ -8,7 +8,7 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "smoke": "vite build && node scripts/smoke.ts",
+    "smoke": "vite build && node --import ./scripts/src-imports.ts scripts/smoke.ts",
     "icon": "node scripts/icon.ts",
     "pictures": "node scripts/pictures.ts",
     "fmt": "oxfmt .",

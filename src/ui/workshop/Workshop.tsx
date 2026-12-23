@@ -2,7 +2,7 @@ import { createSignal, For, onSettled } from 'solid-js';
 import { openUpdateWindow } from '../../shell/update';
 import { doorAt, PROFESSOR_FOOT } from '../look/workshop';
 import { ParentEntry } from '../parent/ParentEntry';
-import { STANDING, type Pose } from '../professor/pose';
+import { STANDING, type ProfessorPose } from '../professor/pose';
 import { Points } from '../stage/Points';
 import { DoorPicture } from './Doors';
 import { Room } from './Room';
@@ -28,7 +28,7 @@ export const Workshop = (props: WorkshopProps): JSX.Element => {
   const watch = (touch: PointerEvent): void => {
     setFocus(props.stage.pointOf(touch));
   };
-  const pose = (): Pose => ({
+  const pose = (): ProfessorPose => ({
     ...STANDING,
     focus: { x: focus().x - PROFESSOR_FOOT.x, y: focus().y - PROFESSOR_FOOT.y },
   });

@@ -1,5 +1,8 @@
 import { setTimeout as wait } from 'node:timers/promises';
-import { check, reaches, read, shoot, tap, type Point } from './smoke-page.ts';
+import { GO } from '../src/model/stage.ts';
+import { check, reaches, read, shoot, tap } from './smoke-page.ts';
+import { CASTLE_3, EMPTY_WALL, gapAt } from './smoke-points.ts';
+import type { Point } from '../src/model/level.ts';
 import type { Page } from 'puppeteer-core';
 
 interface Area extends Point {
@@ -7,10 +10,7 @@ interface Area extends Point {
   readonly height: number;
 }
 
-const GO: Point = { x: 98, y: 308 };
 const DRAGON: Point = { x: 750, y: 280 };
-const EMPTY_PLACE: Point = { x: 620, y: 40 };
-const SECOND_GAP: Point = { x: 424, y: 202 };
 const AREAS = [
   { name: 'go', x: 45, y: 255, width: 106, height: 106 },
   { name: 'gap 0', x: 152, y: 158, width: 112, height: 80 },
@@ -92,20 +92,20 @@ export const openingChecks = async (page: Page): Promise<void> => {
   await onlyPulse(page, 'after a quiet time only the first empty gap pulses', 'gap 0');
   await wait(650);
   await shoot(page, 'pulse-empty-gap');
-  await tap(page, [EMPTY_PLACE]);
+  await tap(page, [EMPTY_WALL]);
   await onlyPulse(page, 'a touch ends that pulse', '');
 };
 
 export const stopChecks = async (page: Page): Promise<void> => {
   await onlyPulse(page, 'after a wrong part only the stop pulses', 'gap 1');
-  await tap(page, [SECOND_GAP]);
+  await tap(page, [gapAt(CASTLE_3, 1)]);
   await wait(400);
   const edges = await inTurn(PLATE_EDGES, async (edge) => pictureOf(page, edge));
   const [cheese = '', fan = '', cushion = ''] = edges;
   const isMarked = !(await isSame(page, cheese, cushion)) || (await isSame(page, cheese, fan));
   check('no part is marked in the menu of the stop', !isMarked);
   await shoot(page, 'menu-of-the-stop');
-  await tap(page, [EMPTY_PLACE]);
+  await tap(page, [EMPTY_WALL]);
   await onlyPulse(page, 'after its menu closes only the stop pulses', 'gap 1');
   await shoot(page, 'pulse-filled-stop');
 };

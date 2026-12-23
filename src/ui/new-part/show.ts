@@ -1,4 +1,4 @@
-import { ease } from '../ease';
+import { ease } from '../../model/ease';
 import { JOBS } from '../level/draw/job';
 import { DEEP_AT, FOUND_AT, IN_AT, OUT_AT, pullAt, RAISED_AT, type ArmPose } from '../professor/arm';
 import type { Cue } from '../../model/cue';

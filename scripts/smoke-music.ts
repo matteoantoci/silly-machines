@@ -1,15 +1,13 @@
 import { setTimeout as wait } from 'node:timers/promises';
+import { GO } from '../src/model/stage.ts';
 import { winCastle3 } from './smoke-level.ts';
 import { heardIn, hears, keepsDecoded, recordLoops, type Heard } from './smoke-loops.ts';
-import { check, reaches, shoot, shows, tap, tapOn, type Point } from './smoke-page.ts';
+import { check, reaches, shoot, shows, tap, tapOn } from './smoke-page.ts';
 import { openParentArea } from './smoke-parent.ts';
-import { finishFirstLevels, openCastle3 } from './smoke-progress.ts';
+import { BACK, CASTLE_DOOR, EMPTY_WALL, numberAt } from './smoke-points.ts';
+import { finishLevels, openCastle3 } from './smoke-progress.ts';
 import type { Page } from 'puppeteer-core';
 
-const EMPTY_WALL: Point = { x: 200, y: 60 };
-const CASTLE_DOOR: Point = { x: 318, y: 230 };
-const LEVEL_3: Point = { x: 359, y: 166 };
-const BACK: Point = { x: 70, y: 25 };
 const DECODE_TIME = 2000;
 
 const isSilent = ({ loops }: Heard): boolean => loops === '';
@@ -30,7 +28,7 @@ const changePlaces = async (page: Page): Promise<void> => {
   check('music: the Castle has its own loop', isOther, `${workshop} s, then ${castle.loops} s`);
   await shows(page, '.place');
   check('music: only the loop of the Castle is in memory', await keepsDecoded(page, 1));
-  await tap(page, [LEVEL_3]);
+  await tap(page, [numberAt(3)]);
   await shows(page, '.level[data-phase]');
   await tap(page, [BACK]);
   await shows(page, '.place');
@@ -106,14 +104,14 @@ const switchOn = async (page: Page): Promise<void> => {
   await tapOn(page, '.music-switch');
   check('music: the switch starts the loop again', await hears(page, ({ loops }) => loops !== ''));
   await winFromTheWorkshop(page);
-  await tap(page, [{ x: 98, y: 308 }]);
+  await tap(page, [GO]);
   check('sounds off: the machine runs with the music', await reaches(page, 'run'));
   check('sounds off: only the loop plays', (await heardIn(page)).sounds === 0 && !isSilent(await heardIn(page)));
 };
 
 const open = async (page: Page, url: string): Promise<void> => {
   await recordLoops(page);
-  await finishFirstLevels(page);
+  await finishLevels(page, 2);
   await page.goto(url, { waitUntil: 'networkidle2' });
 };
 

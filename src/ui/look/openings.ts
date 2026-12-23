@@ -1,6 +1,7 @@
-import type { Point } from '../../model/level';
+import type { Character, Level, Point } from '../../model/level';
+import type { Wish } from '../../model/wishes';
 
-export interface Pose {
+export interface OpeningPose {
   readonly at: number;
   readonly angle?: number;
   readonly stretch?: number;
@@ -15,14 +16,15 @@ export interface Tickle {
 }
 
 export interface OpeningLook {
-  readonly poses: readonly Pose[];
+  readonly poses: readonly OpeningPose[];
   readonly tickle: Tickle | null;
 }
 
-export const openingId = ({ character, wish }: { readonly character: string; readonly wish: string }): string =>
-  `${character} ${wish}`;
+type OpeningId = `${Character} ${Wish}`;
 
-export const OPENINGS: Readonly<Record<string, OpeningLook>> = {
+export const openingId = ({ character, wish }: Pick<Level, 'character' | 'wish'>): OpeningId => `${character} ${wish}`;
+
+export const OPENINGS: Readonly<Partial<Record<OpeningId, OpeningLook>>> = {
   'king trousers': {
     poses: [
       { at: 0 },

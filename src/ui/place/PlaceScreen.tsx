@@ -3,7 +3,7 @@ import { PICTURE_FILES } from '../art/files';
 import { ArrowButton } from '../buttons/ArrowButton';
 import { Face } from '../buttons/Face';
 import { lookOf } from '../look/look';
-import { PLACES, type PlaceLook } from '../look/places';
+import { PLACE_LOOKS, type PlaceLook } from '../look/places';
 import { Points } from '../stage/Points';
 import { Sun, type SunView } from './Sun';
 import type { Level, LevelId, Place } from '../../model/level';
@@ -43,7 +43,7 @@ const NumberButton = (props: NumberButtonProps): JSX.Element => {
 const Outside = (props: { readonly place: Place; readonly layer: keyof PlaceLook['outside'] }): JSX.Element => (
   <img
     class="outside"
-    src={lookOf(PICTURE_FILES, lookOf(PLACES, props.place).outside[props.layer])}
+    src={lookOf(PICTURE_FILES, lookOf(PLACE_LOOKS, props.place).outside[props.layer])}
     alt=""
     decoding="sync"
   />

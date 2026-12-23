@@ -40,7 +40,7 @@ const createStir = (): { readonly isStirring: Accessor<boolean>; readonly stir: 
   };
 };
 
-const createNightfall = (fadesIn: boolean): Accessor<boolean> => {
+const createLampFade = (fadesIn: boolean): Accessor<boolean> => {
   const [isDark, setIsDark] = createSignal(!fadesIn);
   onSettled(() => {
     const timer = setTimeout(setIsDark, FIRST_FRAME_MS, true);
@@ -64,7 +64,7 @@ export const NightTitle = (props: NightTitleProps): JSX.Element => {
   const { stage, places, fadesIn } = props;
   onSettled(openUpdateWindow);
   const { isStirring, stir } = createStir();
-  const isDark = createNightfall(fadesIn);
+  const isDark = createLampFade(fadesIn);
   const touch = (): void => (props.isReadyToWake ? props.onWake() : stir());
   return (
     <div class={{ 'night-title': true, ready: props.isReadyToWake, stirs: isStirring(), falls: fadesIn }}>

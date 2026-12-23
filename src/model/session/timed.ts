@@ -1,9 +1,7 @@
-import { quietLeft } from './last-level';
+import { isGranted } from './grant';
+import { endOfTheQuiet } from './level-end';
 import { lastStartOf } from './time';
-import type { Open, SessionState, SessionTime } from './types';
-
-const endOfTheQuiet = ({ lastLevel, countingSince }: Open): number | null =>
-  lastLevel === null || lastLevel.isRunning || countingSince === null ? null : countingSince + quietLeft(lastLevel);
+import type { SessionState, SessionTime } from './types';
 
 const changeOf = (state: SessionState, { day, settings }: SessionTime): number | null => {
   if (state.kind === 'asleep') {
@@ -12,7 +10,7 @@ const changeOf = (state: SessionState, { day, settings }: SessionTime): number |
   if (state.kind === 'open') {
     return endOfTheQuiet(state);
   }
-  return state.byParent ? null : lastStartOf(day, settings) + 1;
+  return isGranted(state, day) ? null : lastStartOf(day, settings) + 1;
 };
 
 export const nextChangeAt = (state: SessionState, time: SessionTime): number | null => {
