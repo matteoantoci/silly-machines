@@ -3,7 +3,7 @@ import { withPage } from './chrome.ts';
 import { recordAudio } from './smoke-audio.ts';
 import { winCastle3 } from './smoke-level.ts';
 import { check, reaches, read, shoot, shows, tap } from './smoke-page.ts';
-import { openCastle3 } from './smoke-progress.ts';
+import { finishFirstLevels, openCastle3 } from './smoke-progress.ts';
 import { openSite, type Site } from './smoke-site.ts';
 import type { CDPSession, Page } from 'puppeteer-core';
 
@@ -15,6 +15,7 @@ const BACK = { x: 70, y: 25 } as const;
 const FIRST_GAP = { x: 208, y: 206 } as const;
 
 const openUntilStored = async (page: Page, url: string): Promise<void> => {
+  await finishFirstLevels(page);
   await page.goto(url);
   await page.waitForFunction(
     async () => (await navigator.serviceWorker.getRegistration())?.active?.state === 'activated',

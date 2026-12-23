@@ -1,5 +1,7 @@
 import { PARTS, SPARK, WIND_SECONDS, WIRE_SECONDS, type Reaction, type Start } from '../parts';
+import { createKicks, kickAway } from './kicks';
 import { UNIT, type Contact, type Machine, type Thing } from './machine';
+import { createSplashes, type Splash } from './splashes';
 import { blow } from './wind';
 import type { Cue } from '../cue';
 import type { Level, Link } from '../level';
@@ -18,6 +20,8 @@ export interface Happenings {
   readonly poweredAt: ReadonlyMap<string, number>;
   readonly windAt: ReadonlyMap<string, number>;
   readonly squashes: ReadonlyMap<string, readonly Squash[]>;
+  readonly kicksAt: ReadonlyMap<string, readonly number[]>;
+  readonly splashes: ReadonlyMap<string, readonly Splash[]>;
 }
 
 export interface Reactions {
@@ -28,7 +32,13 @@ export interface Reactions {
 }
 
 type Play = (cue: Cue) => void;
-type React = (id: string, start: Start, at: number) => void;
+interface Trigger {
+  readonly start: Start;
+  readonly at: number;
+  readonly toucher: Thing | null;
+}
+
+type React = (id: string, trigger: Trigger) => void;
 
 const hop = ({ body }: Thing, { speed, spin }: NonNullable<Reaction['hop']>): void => {
   body.applyImpulse({ x: 0, y: -(speed / UNIT) * body.mass() }, true);
@@ -43,12 +53,22 @@ const reactionOf = (thing: Thing | undefined, start: Start): Reaction | undefine
   return starts === start ? PARTS[name].reactions[start] : undefined;
 };
 
+const move = (thing: Thing, { hop: jump, kick }: Reaction, toucher: Thing | null): void => {
+  if (jump) {
+    hop(thing, jump);
+  }
+  if (kick && toucher) {
+    kickAway(thing, toucher, kick);
+  }
+};
+
 const createParts = (machine: Machine, play: Play) => {
   const windAt = new Map<string, number>();
-  const react: React = (id, start, at) => {
+  const { kicksAt, hasKicked, kick } = createKicks();
+  const react: React = (id, { start, at, toucher }) => {
     const thing = machine.find(id);
     const reaction = reactionOf(thing, start);
-    if (!reaction || windAt.has(id)) {
+    if (!reaction || windAt.has(id) || (thing && hasKicked(thing, toucher))) {
       return;
     }
     for (const cue of reaction.cues) {
@@ -57,8 +77,11 @@ const createParts = (machine: Machine, play: Play) => {
     if (reaction.isBlowing) {
       windAt.set(id, at);
     }
-    if (thing && reaction.hop) {
-      hop(thing, reaction.hop);
+    if (thing && reaction.kick) {
+      kick(thing, toucher, at);
+    }
+    if (thing) {
+      move(thing, reaction, toucher);
     }
   };
   const blowAll = (time: number): void => {
@@ -66,7 +89,7 @@ const createParts = (machine: Machine, play: Play) => {
       blow(machine.find(id), machine, time - since);
     }
   };
-  return { windAt, react, blowAll };
+  return { windAt, kicksAt, react, blowAll };
 };
 
 const createWires = (links: readonly Link[], react: React, play: Play) => {
@@ -83,7 +106,7 @@ const createWires = (links: readonly Link[], react: React, play: Play) => {
   const deliver = (time: number): void => {
     for (const { to } of links.filter((link) => isReady(link, time))) {
       poweredAt.set(to, time);
-      react(to, 'power', time);
+      react(to, { start: 'power', at: time, toucher: null });
     }
   };
   return { pressedAt, poweredAt, press, deliver };
@@ -95,7 +118,7 @@ const isRunning = (starts: ReadonlyMap<string, number>, seconds: number, time: n
 const isLoose = ({ isMover, plan }: Thing): boolean => isMover && plan.part === null;
 
 export const createReactions = ({ links }: Level, machine: Machine, play: Play): Reactions => {
-  const { windAt, react, blowAll } = createParts(machine, play);
+  const { windAt, kicksAt, react, blowAll } = createParts(machine, play);
   const { pressedAt, poweredAt, press, deliver } = createWires(links, react, play);
   const squashes = new Map<string, readonly Squash[]>();
 
@@ -106,15 +129,21 @@ export const createReactions = ({ links }: Level, machine: Machine, play: Play):
     }
   };
 
+  const { splashes, splash } = createSplashes(play);
+
   return {
-    happenings: { pressedAt, poweredAt, windAt, squashes },
+    happenings: { pressedAt, poweredAt, windAt, squashes, kicksAt, splashes },
     touch: (contact) => {
       const [a, b] = contact.sides;
-      const touched = [isLoose(b) ? a : null, isLoose(a) ? b : null].filter((thing) => thing !== null);
-      for (const thing of touched) {
+      const touches = [
+        { thing: a, toucher: b },
+        { thing: b, toucher: a },
+      ];
+      for (const { thing, toucher } of touches.filter((each) => isLoose(each.toucher))) {
         press(thing.plan.id, contact.at);
         squash(thing, contact);
-        react(thing.plan.id, 'touch', contact.at);
+        splash(thing, toucher, contact);
+        react(thing.plan.id, { start: 'touch', at: contact.at, toucher });
       }
     },
     work: (time) => {

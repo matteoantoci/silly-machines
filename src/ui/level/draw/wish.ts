@@ -1,8 +1,8 @@
 import { bubbleAt, PUFFS } from '../../look/bubble';
-import { lookOf } from '../../look/look';
 import { WISHES } from '../../look/wishes';
 import { stand, style, within, type Brush } from './brush';
 import type { Point } from '../../../model/level';
+import type { Wish } from '../../../model/wishes';
 
 const SWING = 0.09;
 
@@ -19,14 +19,14 @@ const cloud = createCloud();
 
 export const drawWish = (
   brush: Brush,
-  { wish, foot }: { wish: string; foot: Point },
+  { wish, foot }: { wish: Wish; foot: Point },
   { alpha, growth, now }: { alpha: number; growth: number; now: number }
 ): void => {
   if (alpha <= 0) {
     return;
   }
   const { c } = brush;
-  const { picture, inBubble } = lookOf(WISHES, wish);
+  const { picture, inBubble } = WISHES[wish];
   const { x, y, scale } = bubbleAt(foot, growth);
   within(brush, { x, y, alpha, scale: [scale, scale] }, () => {
     style(c, { fillStyle: '#fff', strokeStyle: 'rgba(150,120,90,.35)', lineWidth: 2 });

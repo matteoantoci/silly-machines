@@ -2,6 +2,7 @@ import { setTimeout as wait } from 'node:timers/promises';
 import { setPageClock } from './page-clock.ts';
 import { winCastle3 } from './smoke-level.ts';
 import { check, reaches, read, shoot, shows, tap } from './smoke-page.ts';
+import { finishFirstLevels } from './smoke-progress.ts';
 import { NEARLY_USED, startWith } from './smoke-session-store.ts';
 import type { Page } from 'puppeteer-core';
 
@@ -105,11 +106,13 @@ const pressNothing = async (page: Page, url: string): Promise<void> => {
 
 export const noEndChecks = async (page: Page, url: string): Promise<void> => {
   await setPageClock(page, FAST);
+  await finishFirstLevels(page);
   await failAfterTheAllowance(page, url);
   await pressNothing(page, url);
 };
 
 export const lastLevelChecks = async (page: Page, url: string): Promise<void> => {
+  await finishFirstLevels(page);
   await playLastLevel(page, url);
   await sayGoodbye(page);
   await leaveLastLevel(page, url);

@@ -1,7 +1,7 @@
 import { setTimeout as wait } from 'node:timers/promises';
 import { winCastle3 } from './smoke-level.ts';
 import { check, press, reaches, shoot, shows, tap, tapOn, toScreen } from './smoke-page.ts';
-import { openCastle3 } from './smoke-progress.ts';
+import { finishFirstLevels, openCastle3 } from './smoke-progress.ts';
 import type { Page, TouchHandle } from 'puppeteer-core';
 
 const SIGN = { x: 500, y: 80 } as const;
@@ -147,7 +147,7 @@ const isFinished = async (page: Page): Promise<boolean> => {
   const finished = await count(page, '.number.finished');
   await tap(page, [BACK]);
   await shows(page, '.workshop');
-  return finished === 1;
+  return finished > 0;
 };
 
 const resetProgress = async (page: Page): Promise<void> => {
@@ -170,6 +170,7 @@ const resetProgress = async (page: Page): Promise<void> => {
 };
 
 export const parentChecks = async (page: Page, url: string): Promise<void> => {
+  await finishFirstLevels(page);
   await page.goto(url, { waitUntil: 'networkidle2' });
   await passTheCheck(page);
   await shootArea(page, 0);

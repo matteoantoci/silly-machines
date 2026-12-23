@@ -3,6 +3,7 @@ import { isNight } from './smoke-last-level.ts';
 import { publish, showsVersion, withSite } from './smoke-offline.ts';
 import { check, press, shoot, shows, tap, tapOn } from './smoke-page.ts';
 import { openParentArea } from './smoke-parent.ts';
+import { finishFirstLevels } from './smoke-progress.ts';
 import { ASLEEP_FOR_AN_HOUR, READY_TO_WAKE, recordOf, sessionKind, startWith, USED_UP } from './smoke-session-store.ts';
 import type { Page } from 'puppeteer-core';
 
@@ -126,6 +127,7 @@ const updateAtNight = async (page: Page, url: string, release: () => Promise<voi
 };
 
 export const sessionChecks = async (page: Page, url: string): Promise<void> => {
+  await finishFirstLevels(page);
   await page.goto(url, { waitUntil: 'networkidle2' });
   await changeALimit(page);
   await keepTheLimits(page);

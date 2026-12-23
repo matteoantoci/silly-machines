@@ -13,7 +13,8 @@ export type Rule =
   | 'difficulty'
   | 'touch distance'
   | 'no-touch zone'
-  | 'runs differ';
+  | 'runs differ'
+  | 'sensitive';
 
 export interface Finding {
   readonly rule: Rule;

@@ -34,7 +34,7 @@ export const castle3: Level = {
     { kind: 'dominoes', id: 'domino', first: 284, step: 15, count: 6, base: 148 },
     { kind: 'cart', id: 'cart', x: 628, base: 338 },
     { kind: 'tower', id: 'tower', x: 692, base: 338, top: 128, left: -48, right: 8, tilt: 0.15 },
-    { kind: 'box', id: 'tissues', x: 673, base: 128 },
+    { kind: 'wish', id: 'tissues', x: 673, base: 128 },
     {
       kind: 'character',
       x: 762,

@@ -132,6 +132,35 @@ describe('the check of one level', () => {
     expect(rulesOf(twoGaps(place))).toContain('no-touch zone');
   });
 
+  test.each<readonly [string, Partial<Level>]>([
+    [
+      'the ball',
+      {
+        gaps: [sampleGap({ x: 250 })],
+        pieces: [
+          { kind: 'ball', id: 'ball', x: 431, y: 150, radius: 11, isHeld: true },
+          { kind: 'shelf', left: 400, right: 430.8, y: 250 },
+          { kind: 'target', id: 'bell', x: 560, y: 300, width: 30, height: 38 },
+        ],
+      },
+    ],
+    [
+      'the part',
+      {
+        gaps: [sampleGap({ x: 430.3 })],
+        pieces: [
+          { kind: 'ball', id: 'ball', x: 420, y: -150, radius: 11, isHeld: false },
+          { kind: 'target', id: 'bell', x: 560, y: 300, width: 30, height: 38 },
+        ],
+      },
+    ],
+  ])('reports a level that ends in another way when %s moves half a point', (_, change) => {
+    const level = { ...sampleLevel, ...change };
+
+    expect(rulesOf(level)).toContain('sensitive');
+    expect(checkLevel(level, { isSensitive: true }).map(({ rule }) => rule)).not.toContain('sensitive');
+  });
+
   test('reports two runs of one placement that differ', () => {
     let nudge = 0;
     const [ball, bell] = sampleLevel.pieces as readonly [Extract<Piece, { kind: 'ball' }>, Piece];

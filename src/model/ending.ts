@@ -15,6 +15,7 @@ export interface Ending {
   readonly frames: readonly number[];
   readonly cues: readonly Cue[];
   readonly ride: Ride | null;
+  readonly rest: Point | null;
 }
 
 export const frameAt = ({ frames }: Ending, seconds: number): number => {
