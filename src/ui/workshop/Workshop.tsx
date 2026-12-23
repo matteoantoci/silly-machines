@@ -16,10 +16,15 @@ interface WorkshopProps {
   readonly stage: StageHandle;
   readonly onOpen: (place: Place) => void;
   readonly onParent: () => void;
+  readonly onShown: (isShown: boolean) => void;
 }
 
 export const Workshop = (props: WorkshopProps): JSX.Element => {
   onSettled(openUpdateWindow);
+  onSettled(() => {
+    props.onShown(true);
+    return () => props.onShown(false);
+  });
   const [focus, setFocus] = createSignal<Point>(doorAt(0));
   const watch = (touch: PointerEvent): void => {
     setFocus(props.stage.pointOf(touch));

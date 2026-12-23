@@ -1,7 +1,8 @@
 import { expect, test } from 'vitest';
 import { sampleLevel } from '../model/check/sample-level';
 import { finishLevel, FRESH_PROGRESS, placeParts } from '../model/progress';
-import { openProgress, type Texts } from './progress';
+import { openProgress } from './progress';
+import type { Texts } from './texts';
 
 const KEY = 'silly-machines:progress';
 

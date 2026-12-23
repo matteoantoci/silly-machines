@@ -127,6 +127,23 @@
   display: none;
 }
 
+.parent-choice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.parent-area .parent-choice button {
+  min-width: 52px;
+  padding: 8px 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.parent-area .parent-choice button[aria-pressed='true'] {
+  background-color: #24583d;
+  color: #fff;
+}
+
 .parent-levels {
   display: flex;
   flex-wrap: wrap;

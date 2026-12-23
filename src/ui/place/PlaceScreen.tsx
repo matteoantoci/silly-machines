@@ -5,6 +5,7 @@ import { Face } from '../buttons/Face';
 import { lookOf } from '../look/look';
 import { PLACES, type PlaceLook } from '../look/places';
 import { Points } from '../stage/Points';
+import { Sun, type SunView } from './Sun';
 import type { Level, LevelId, Place } from '../../model/level';
 import type { LevelButton } from '../../model/level-buttons';
 import type { StageHandle } from '../stage/Stage';
@@ -41,7 +42,7 @@ const NumberButton = (props: NumberButtonProps): JSX.Element => {
 
 const Outside = (props: { readonly place: Place; readonly layer: keyof PlaceLook['outside'] }): JSX.Element => (
   <img
-    class={`outside ${props.layer}`}
+    class="outside"
     src={lookOf(PICTURE_FILES, lookOf(PLACES, props.place).outside[props.layer])}
     alt=""
     decoding="sync"
@@ -52,6 +53,7 @@ interface PlaceScreenProps {
   readonly place: Place;
   readonly buttons: readonly LevelButton[];
   readonly newFace: LevelId | null;
+  readonly sun: SunView;
   readonly stage: StageHandle;
   readonly onOpen: (level: Level) => void;
   readonly onBack: () => void;
@@ -61,6 +63,7 @@ export const PlaceScreen = (props: PlaceScreenProps): JSX.Element => (
   <div class="place" data-place={props.place}>
     <Points stage={props.stage}>
       <Outside place={props.place} layer="sky" />
+      <Sun {...props.sun} />
       <Outside place={props.place} layer="wall" />
       <ArrowButton kind="back" onPress={props.onBack} />
       <div class="numbers">

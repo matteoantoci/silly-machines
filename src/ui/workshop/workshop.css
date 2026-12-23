@@ -1,4 +1,7 @@
-.workshop {
+.workshop,
+.workshop-goodbye,
+.workshop-wake-up,
+.night-title {
   position: absolute;
   inset: 0;
   background: linear-gradient(#f6efe2 76%, #ecdcc0 76%);
@@ -6,6 +9,12 @@
 
 .layer {
   position: absolute;
+}
+
+.sleeping-head {
+  position: absolute;
+  width: 844px;
+  height: 390px;
 }
 
 .professor {

@@ -1,0 +1,94 @@
+.darkness {
+  position: absolute;
+  inset: 0;
+  background-color: #16204a;
+  opacity: 0.68;
+  mask-position: center;
+  mask-size: cover;
+}
+
+.darkness.dawn {
+  background-color: #7a4a5c;
+  opacity: 0.4;
+}
+
+.darkness.falls {
+  animation: night-falls 5s ease-in-out 1.6s backwards;
+}
+
+.darkness.fades-in {
+  animation: night-falls 2s ease-in-out;
+}
+
+.darkness.rises {
+  background-color: #7a4a5c;
+  opacity: 0;
+  animation: night-ends 3.6s ease-in-out;
+}
+
+.workshop-goodbye .lamp-light {
+  opacity: 0;
+  animation: lamps-go-off 0.8s ease-out 1.6s backwards;
+}
+
+.night-title .sign {
+  opacity: 0.55;
+}
+
+.window-sky {
+  position: absolute;
+  width: 844px;
+  height: 390px;
+}
+
+.wake {
+  position: absolute;
+  left: 47px;
+  top: 0;
+  width: 750px;
+  height: 356px;
+}
+
+.last-level-cue {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: linear-gradient(#f79a6b, #ffd08a 70%);
+}
+
+.last-level-cue .sunset {
+  position: absolute;
+  width: 844px;
+  height: 390px;
+  overflow: visible;
+}
+
+@keyframes lamps-go-off {
+  0% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes night-falls {
+  0% {
+    opacity: 0;
+  }
+
+  100% {
+    opacity: 0.68;
+  }
+}
+
+@keyframes night-ends {
+  0% {
+    opacity: 0.4;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}

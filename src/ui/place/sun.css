@@ -1,0 +1,69 @@
+.sky {
+  --day: 6px;
+  --afternoon: 34px;
+  --sunset: 80px;
+
+  position: absolute;
+  left: 640px;
+  top: 0;
+  width: 157px;
+  height: 130px;
+  overflow: hidden;
+}
+
+.sky[data-sun='day'] {
+  --height: var(--day);
+}
+
+.sky[data-sun='afternoon'] {
+  --height: var(--afternoon);
+}
+
+.sky[data-sun='sunset'] {
+  --height: var(--sunset);
+}
+
+.sky.from-day {
+  --start: var(--day);
+}
+
+.sky.from-afternoon {
+  --start: var(--afternoon);
+}
+
+.sky.from-sunset {
+  --start: var(--sunset);
+}
+
+.sun {
+  position: absolute;
+  left: 46px;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background-color: #ffd24a;
+  box-shadow: 0 0 0 8px rgba(255, 210, 74, 0.3);
+  transform: translateY(var(--height));
+}
+
+.sky[data-sun='afternoon'] .sun {
+  background-color: #ffb347;
+}
+
+.sky[data-sun='sunset'] .sun {
+  background-color: #ff8a4c;
+}
+
+.sun.sinks {
+  animation: sun-sinks 2.6s ease-in-out 0.5s backwards;
+}
+
+@keyframes sun-sinks {
+  0% {
+    transform: translateY(var(--start));
+  }
+
+  100% {
+    transform: translateY(var(--height));
+  }
+}

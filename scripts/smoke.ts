@@ -1,6 +1,7 @@
 import { withPage } from './chrome.ts';
 import { withServer } from './server.ts';
 import { recordAudio } from './smoke-audio.ts';
+import { lastLevelChecks, noEndChecks } from './smoke-last-level.ts';
 import { levelChecks } from './smoke-level.ts';
 import { newPartChecks, newPartUprightChecks } from './smoke-new-parts.ts';
 import { offlineStateChecks } from './smoke-offline-state.ts';
@@ -9,6 +10,7 @@ import { check, report } from './smoke-page.ts';
 import { parentChecks, parentUprightChecks } from './smoke-parent.ts';
 import { firstLevelChecks, openCastle3, progressChecks, workshopChecks } from './smoke-progress.ts';
 import { saveCodeChecks } from './smoke-save-code.ts';
+import { nightUpdateChecks, sessionChecks } from './smoke-sessions.ts';
 import { uprightChecks } from './smoke-upright.ts';
 import type { Page } from 'puppeteer-core';
 
@@ -38,7 +40,11 @@ await withServer('smoke', async (url) => {
   await withPage(SHARPNESS, async (page) => parentChecks(page, url));
   await withPage(SHARPNESS, async (page) => parentUprightChecks(page, url));
   await withPage(SHARPNESS, async (page) => saveCodeChecks(page, url));
+  await withPage(SHARPNESS, async (page) => sessionChecks(page, url));
+  await withPage(SHARPNESS, async (page) => lastLevelChecks(page, url));
+  await withPage(SHARPNESS, async (page) => noEndChecks(page, url));
 });
 await offlineChecks();
 await offlineStateChecks();
+await nightUpdateChecks();
 report();

@@ -8,6 +8,7 @@ import type { JSX } from '@solidjs/web';
 interface LevelScreenProps extends LevelEvents {
   readonly level: Level;
   readonly placement: Placement;
+  readonly isLast: boolean;
   readonly stage: StageHandle;
 }
 
@@ -19,8 +20,11 @@ export const LevelScreen = (props: LevelScreenProps): JSX.Element => {
 
   createEffect(art, {
     effect: (ready) => {
-      const { level, placement, stage, onCue, onPlacement, onPhase, onWin } = props;
-      const started = startGame({ canvas, level, placement, onCue, onPlacement, onPhase, onWin }, ready);
+      const { level, placement, isLast, stage, onCue, onPlacement, onPhase, onPress, onWin } = props;
+      const started = startGame(
+        { canvas, level, placement, isLast, onCue, onPlacement, onPhase, onPress, onWin },
+        ready
+      );
       started.fit(stage.view());
       game = started;
       return () => started.stop();
