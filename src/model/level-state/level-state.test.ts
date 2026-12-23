@@ -140,3 +140,25 @@ describe('the correct run', () => {
     expect(pass(open, end, 0.6).state.phase.kind).toBe('build');
   });
 });
+
+const endLastLevel = (): { state: LevelState; now: number } => {
+  const running = tapAll(openLevel(castle3, WIN, true), [GO]);
+  const now = running.run.seconds + 0.1;
+  return { state: pass(running, 0, now).state, now };
+};
+
+describe('the last level', () => {
+  test('takes no tap on the machine after its ending', () => {
+    const { state, now } = endLastLevel();
+
+    expect(state.phase.kind).toBe('ended');
+    expect(tapAll(state, [GO, GAPS[0], GAPS[2]], now)).toBe(state);
+  });
+
+  test('can run again after a failed run', () => {
+    const running = tapAll(openLevel(castle3, ['cushion', 'fan', null], true), [GO]);
+    const { state } = pass(running, 0, running.run.seconds + 1.1);
+
+    expect(tapAll(state, [GO], running.run.seconds + 2).phase.kind).toBe('run');
+  });
+});

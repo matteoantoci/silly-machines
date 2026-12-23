@@ -21,6 +21,7 @@ interface LastRun {
 
 export interface LevelState {
   readonly level: Level;
+  readonly isLast: boolean;
   readonly placement: Placement;
   readonly run: Run;
   readonly start: Positions;

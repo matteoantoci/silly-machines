@@ -17,10 +17,11 @@ export interface Moment {
   readonly t: number;
 }
 
-export const openLevel = (level: Level, placement: Placement): LevelState => {
+export const openLevel = (level: Level, placement: Placement, isLast = false): LevelState => {
   const full = level.gaps.map((_, i) => placement[i] ?? null);
   return {
     level,
+    isLast,
     ...planRun(level, full),
     lastRun: null,
     stop: null,
@@ -30,16 +31,20 @@ export const openLevel = (level: Level, placement: Placement): LevelState => {
   };
 };
 
+const canTapMachine = ({ isLast, phase: { kind } }: LevelState): boolean =>
+  kind !== 'run' && kind !== 'reset' && !(isLast && kind === 'ended');
+
 export const tapLevel = (state: LevelState, point: Point, now: number): Step => {
   const touched = { ...state, quietSince: now };
   if (state.menu !== null) {
     return tapMenu(touched, state.menu.gap, point);
   }
-  const { kind } = state.phase;
-  if (!isTouch(point) || kind === 'run' || kind === 'reset') {
+  if (!isTouch(point) || !canTapMachine(state)) {
     return { state, cues: [] };
   }
-  return kind === 'opening' ? { state: startBuilding(state, now), cues: [] } : tapMachine(touched, point, now);
+  return state.phase.kind === 'opening'
+    ? { state: startBuilding(state, now), cues: [] }
+    : tapMachine(touched, point, now);
 };
 
 export const tickLevel = (state: LevelState, now: number): Step => {

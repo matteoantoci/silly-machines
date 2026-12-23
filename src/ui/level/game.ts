@@ -19,6 +19,7 @@ import type { Art } from '../art';
 import type { View } from '../stage/fit';
 
 export interface LevelEvents {
+  readonly onPress: () => void;
   readonly onCue: (cue: Cue) => void;
   readonly onPlacement: (placement: Placement) => void;
   readonly onPhase: (phase: LevelState['phase']['kind']) => void;
@@ -35,11 +36,16 @@ interface Start extends LevelEvents {
   readonly canvas: HTMLCanvasElement;
   readonly level: Level;
   readonly placement: Placement;
+  readonly isLast: boolean;
 }
 
-const describeState = ({ dataset }: HTMLCanvasElement, { phase, placement, stop, menu, level }: LevelState): void => {
+const describeState = (
+  { dataset }: HTMLCanvasElement,
+  { phase, placement, stop, menu, level, isLast }: LevelState
+): void => {
   Object.assign(dataset, {
     level: level.id,
+    last: isLast,
     phase: phase.kind,
     placement: placement.map((part) => part ?? '-').join(' '),
     stop: stop ?? '',
@@ -60,12 +66,17 @@ const hasNews = (before: LevelState, after: LevelState): boolean =>
   before.stop !== after.stop ||
   before.menu !== after.menu;
 
-export const startGame = (start: Start, art: Art): Game => {
-  const { canvas, level, placement, onCue, onPlacement, onPhase, onWin } = start;
-  const surface = createSurface(canvas, art, createPainter(level, art.clip));
+const openWithWish = ({ level, placement, isLast }: Start): LevelState => {
   const opened = performance.now();
-  let state = showWish(openLevel(level, placement), 0);
+  const state = showWish(openLevel(level, placement, isLast), 0);
   recordRunTime(opened);
+  return state;
+};
+
+export const startGame = (start: Start, art: Art): Game => {
+  const { canvas, onCue, onPlacement, onPhase, onPress, onWin } = start;
+  const surface = createSurface(canvas, art, createPainter(start.level, art.clip));
+  let state = openWithWish(start);
   let isWon = false;
   const take = (step: Step): void => {
     const before = state;
@@ -96,6 +107,9 @@ export const startGame = (start: Start, art: Art): Game => {
     const step = tapLevel(state, point, clock.now());
     if (step.state.run !== state.run) {
       recordRunTime(touched);
+    }
+    if (step.state !== state) {
+      onPress();
     }
     take(step);
   };

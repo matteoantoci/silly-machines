@@ -25,9 +25,9 @@ const openUntilStored = async (page: Page, url: string): Promise<void> => {
   );
 };
 
-export const showsVersion = async (page: Page, version: number): Promise<boolean> => {
+export const showsVersion = async (page: Page, version: number, screen = '.workshop'): Promise<boolean> => {
   try {
-    await page.waitForSelector(`html[data-version="${version}"] .workshop`, { timeout: LONGEST_WAIT });
+    await page.waitForSelector(`html[data-version="${version}"] ${screen}`, { timeout: LONGEST_WAIT });
     return true;
   } catch {
     return false;
