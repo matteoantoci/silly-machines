@@ -1,0 +1,136 @@
+import { setTimeout as wait } from 'node:timers/promises';
+import { winCastle3 } from './smoke-level.ts';
+import { heardIn, hears, keepsDecoded, recordLoops, type Heard } from './smoke-loops.ts';
+import { check, reaches, shoot, shows, tap, tapOn, type Point } from './smoke-page.ts';
+import { openParentArea } from './smoke-parent.ts';
+import { finishFirstLevels, openCastle3 } from './smoke-progress.ts';
+import type { Page } from 'puppeteer-core';
+
+const EMPTY_WALL: Point = { x: 200, y: 60 };
+const CASTLE_DOOR: Point = { x: 318, y: 230 };
+const LEVEL_3: Point = { x: 359, y: 166 };
+const BACK: Point = { x: 70, y: 25 };
+const DECODE_TIME = 2000;
+
+const isSilent = ({ loops }: Heard): boolean => loops === '';
+
+const startMusic = async (page: Page): Promise<void> => {
+  await shows(page, '.workshop');
+  await wait(DECODE_TIME);
+  check('music: no loop before the first tap', isSilent(await heardIn(page)));
+  await tap(page, [EMPTY_WALL]);
+  check('music: the first tap starts one loop', await hears(page, ({ loops }) => /^\d+$/u.test(loops)));
+};
+
+const changePlaces = async (page: Page): Promise<void> => {
+  const { loops: workshop } = await heardIn(page);
+  await tap(page, [CASTLE_DOOR]);
+  const isOther = await hears(page, ({ loops }) => /^\d+$/u.test(loops) && loops !== workshop);
+  const castle = await heardIn(page);
+  check('music: the Castle has its own loop', isOther, `${workshop} s, then ${castle.loops} s`);
+  await shows(page, '.place');
+  check('music: only the loop of the Castle is in memory', await keepsDecoded(page, 1));
+  await tap(page, [LEVEL_3]);
+  await shows(page, '.level[data-phase]');
+  await tap(page, [BACK]);
+  await shows(page, '.place');
+  const { starts, loops } = await heardIn(page);
+  check('music: the loop goes on in a level', starts === castle.starts && loops === castle.loops);
+  await tap(page, [BACK]);
+  check('music: the workshop has its loop again', await hears(page, (heard) => heard.loops === workshop));
+};
+
+const changeVisibility = async (page: Page, state: DocumentVisibilityState): Promise<void> =>
+  page.evaluate((next) => {
+    Object.defineProperty(document, 'visibilityState', { configurable: true, value: next });
+    document.dispatchEvent(new Event('visibilitychange'));
+  }, state);
+
+const leaveAndReturn = async (page: Page): Promise<void> => {
+  await changeVisibility(page, 'hidden');
+  check('music: the background is silent', await hears(page, isSilent));
+  await changeVisibility(page, 'visible');
+  await wait(500);
+  check('music: the return waits for a tap', isSilent(await heardIn(page)));
+  await tap(page, [EMPTY_WALL]);
+  check('music: the next tap starts the loop again', await hears(page, ({ loops }) => /^\d+$/u.test(loops)));
+};
+
+const turn = async (page: Page, name: 'music' | 'sounds'): Promise<void> => {
+  await openParentArea(page);
+  await tapOn(page, `.${name}-switch`);
+};
+
+const winFromTheWorkshop = async (page: Page): Promise<{ readonly isWon: boolean; readonly sounds: number }> => {
+  await tapOn(page, '.parent-done');
+  const { sounds } = await heardIn(page);
+  await openCastle3(page);
+  const isWon = await winCastle3(page);
+  const { sounds: after } = await heardIn(page);
+  return { isWon, sounds: after - sounds };
+};
+
+const goHome = async (page: Page): Promise<void> => {
+  await tap(page, [BACK]);
+  await shows(page, '.place');
+  await tap(page, [BACK]);
+  await shows(page, '.workshop');
+};
+
+const switchOff = async (page: Page): Promise<void> => {
+  await turn(page, 'music');
+  await shoot(page, 'parent-sound');
+  check('music: the switch stops the loop', await hears(page, isSilent));
+  check('music off: no loop is in memory', await keepsDecoded(page, 0));
+  const { starts } = await heardIn(page);
+  const loud = await winFromTheWorkshop(page);
+  check('music off: the sounds still play', loud.isWon && loud.sounds > 10, `${loud.sounds} sounds`);
+  check('music off: no loop plays', (await heardIn(page)).starts === starts);
+  await goHome(page);
+  await turn(page, 'sounds');
+  const silent = await winFromTheWorkshop(page);
+  check('both off: a level can be won', silent.isWon);
+  check(
+    'both off: the game is silent',
+    silent.sounds === 0 && isSilent(await heardIn(page)),
+    `${silent.sounds} sounds`
+  );
+};
+
+const switchOn = async (page: Page): Promise<void> => {
+  await page.reload({ waitUntil: 'networkidle2' });
+  await openParentArea(page);
+  const states = await page.$$eval('.music-switch, .sounds-switch', (all) => all.map((each) => each.ariaChecked));
+  check('both off: a new start keeps the switches', states.join(' ') === 'false false', states.join(' '));
+  check('both off: a new start is silent', (await heardIn(page)).starts === 0);
+  await tapOn(page, '.music-switch');
+  check('music: the switch starts the loop again', await hears(page, ({ loops }) => loops !== ''));
+  await winFromTheWorkshop(page);
+  await tap(page, [{ x: 98, y: 308 }]);
+  check('sounds off: the machine runs with the music', await reaches(page, 'run'));
+  check('sounds off: only the loop plays', (await heardIn(page)).sounds === 0 && !isSilent(await heardIn(page)));
+};
+
+const open = async (page: Page, url: string): Promise<void> => {
+  await recordLoops(page);
+  await finishFirstLevels(page);
+  await page.goto(url, { waitUntil: 'networkidle2' });
+};
+
+export const musicChecks = async (page: Page, url: string): Promise<void> => {
+  await open(page, url);
+  await startMusic(page);
+  await changePlaces(page);
+  const { most } = await heardIn(page);
+  check('music: two loops never play together', most === 1, `${most}`);
+  await leaveAndReturn(page);
+};
+
+export const switchChecks = async (page: Page, url: string): Promise<void> => {
+  await open(page, url);
+  await shows(page, '.workshop');
+  await tap(page, [EMPTY_WALL]);
+  check('music: a loop plays before the switch', await hears(page, ({ loops }) => loops !== ''));
+  await switchOff(page);
+  await switchOn(page);
+};

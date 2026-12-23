@@ -1,162 +1,50 @@
-import { beforeEach, describe, expect, test } from 'vitest';
+import { beforeEach, describe, expect, test, vi } from 'vitest';
 import credits from '../credits.json';
 import { createCuePlayer, SOUND_FILES } from './cues';
-import { createEngine } from './engine';
+import { LOOPS } from './loops';
+import { openPhone, settle, type FakeNode, type FakePhone, type PhoneOptions } from './test/fakes';
 import type { Cue } from '../model/cue';
+import type { AudioHost } from './engine';
 
-const shipped = Object.keys(import.meta.glob('/public/sounds/*')).map((path) => path.slice('/public/'.length));
+const inTheBuild = (paths: readonly string[]): string[] =>
+  paths.map((path) => path.slice('/public/'.length)).toSorted();
 
-class FakeParam {
-  value = 1;
-  readonly targets: { value: number; at: number }[] = [];
+const shipped = inTheBuild(Object.keys(import.meta.glob('/public/sounds/*')));
 
-  setValueAtTime(value: number): void {
-    this.value = value;
-  }
-
-  exponentialRampToValueAtTime(): void {}
-
-  setTargetAtTime(value: number, at: number): void {
-    this.targets.push({ value, at });
-  }
-}
-
-class FakeNode {
-  readonly outputs: unknown[] = [];
-  readonly gain = new FakeParam();
-  readonly frequency = new FakeParam();
-  readonly playbackRate = new FakeParam();
-  readonly threshold = new FakeParam();
-  readonly knee = new FakeParam();
-  readonly ratio = new FakeParam();
-  readonly attack = new FakeParam();
-  readonly release = new FakeParam();
-  buffer: unknown = null;
-  startedAt: number | undefined;
-  stoppedAt: number | undefined;
-
-  connect(node: unknown): unknown {
-    this.outputs.push(node);
-    return node;
-  }
-
-  start(at: number): void {
-    this.startedAt = at;
-  }
-
-  stop(at: number): void {
-    this.stoppedAt = at;
-  }
-}
-
-class FakeContext extends EventTarget {
-  state: AudioContextState = 'suspended';
-  currentTime = 5;
-  readonly destination = new FakeNode();
-  readonly sources: FakeNode[] = [];
-  readonly tones: FakeNode[] = [];
-
-  createGain(): FakeNode {
-    return new FakeNode();
-  }
-
-  createDynamicsCompressor(): FakeNode {
-    return new FakeNode();
-  }
-
-  createBufferSource(): FakeNode {
-    const source = new FakeNode();
-    this.sources.push(source);
-    return source;
-  }
-
-  createOscillator(): FakeNode {
-    const tone = new FakeNode();
-    this.tones.push(tone);
-    return tone;
-  }
-
-  change(state: AudioContextState): Promise<void> {
-    this.state = state;
-    this.dispatchEvent(new Event('statechange'));
-    return Promise.resolve();
-  }
-
-  resume(): Promise<void> {
-    return resumesAtOnce ? this.change('running') : Promise.resolve();
-  }
-
-  suspend(): Promise<void> {
-    return this.change('suspended');
-  }
-
-  close(): Promise<void> {
-    return this.change('closed');
-  }
-}
-
-class FakePage extends EventTarget {
-  visibilityState: DocumentVisibilityState = 'visible';
-}
-
-let resumesAtOnce = true;
-let contexts: FakeContext[] = [];
-let page = new FakePage();
-let failures = 0;
 let clock = 0;
+let isOn = true;
 
-const open = async (): Promise<(cue: Cue) => void> => {
-  const engine = createEngine({
-    page,
-    window: new EventTarget(),
-    session: undefined,
-    openContext: () => {
-      const context = new FakeContext();
-      contexts.push(context);
-      return context as unknown as AudioContext;
-    },
-    openDecoder: () => ({ decodeAudioData: () => Promise.resolve({} as AudioBuffer) }),
-    download: () => {
-      failures -= 1;
-      return failures >= 0 ? Promise.reject(new Error('no network')) : Promise.resolve(new ArrayBuffer(8));
-    },
-  });
-  await Promise.allSettled(SOUND_FILES.map((file) => engine.load(file)));
-  return createCuePlayer(engine, () => clock);
+const openWith = async (options: PhoneOptions): Promise<FakePhone & { play: (cue: Cue) => void }> => {
+  const phone = openPhone(options);
+  await Promise.allSettled(SOUND_FILES.map((file) => phone.engine.load(file)));
+  return { ...phone, play: createCuePlayer({ engine: phone.engine, now: () => clock, isOn: () => isOn }) };
 };
 
-const tap = (): void => {
-  page.dispatchEvent(new Event('pointerdown'));
-  page.dispatchEvent(new Event('pointerup'));
-};
-
-const show = (state: DocumentVisibilityState): void => {
-  page.visibilityState = state;
-  page.dispatchEvent(new Event('visibilitychange'));
-};
-
-const settle = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 0));
+const open = (): ReturnType<typeof openWith> => openWith({});
 
 beforeEach(() => {
-  resumesAtOnce = true;
-  contexts = [];
-  page = new FakePage();
-  failures = 0;
   clock = 0;
+  isOn = true;
 });
 
 describe('the sound files', () => {
   test('are all shipped, and each one has a CC0 source', () => {
     const credited = credits.entries.filter(({ licence }) => licence === 'CC0-1.0').flatMap(({ files }) => files);
 
-    expect(SOUND_FILES.toSorted()).toEqual(shipped.toSorted());
-    expect(credited.toSorted()).toEqual(shipped.toSorted());
+    expect(SOUND_FILES.toSorted()).toEqual(shipped);
+    expect(credited).toEqual(expect.arrayContaining(shipped));
   });
+});
+
+test('the loop files are all shipped', () => {
+  const files = Object.values(LOOPS).map(({ file }) => file);
+
+  expect(files.toSorted()).toEqual(inTheBuild(Object.keys(import.meta.glob('/public/music/*'))));
 });
 
 describe('a cue', () => {
   test('is silent before the first tap', async () => {
-    const play = await open();
+    const { play, contexts } = await open();
 
     play({ at: 0, sound: 'thud' });
 
@@ -164,7 +52,7 @@ describe('a cue', () => {
   });
 
   test('plays with its rate and its gain, and fades out after its seconds', async () => {
-    const play = await open();
+    const { play, tap, contexts } = await open();
     tap();
 
     play({ at: 0, sound: 'fan', rate: 1.5, gain: 0.5, seconds: 2 });
@@ -179,8 +67,17 @@ describe('a cue', () => {
     expect(source.stoppedAt).toBeCloseTo(7.12);
   });
 
+  test('starts later when it has a delay', async () => {
+    const { play, tap, contexts } = await open();
+    tap();
+
+    play({ at: 0, sound: 'place', delay: 0.25 });
+
+    expect(contexts[0]!.sources[0]!.startedAt).toBe(5.25);
+  });
+
   test('pops with no file', async () => {
-    const play = await open();
+    const { play, tap, contexts } = await open();
     tap();
 
     play({ at: 0, sound: 'pop' });
@@ -189,12 +86,27 @@ describe('a cue', () => {
     expect(contexts[0]!.sources).toEqual([]);
   });
 
+  test('is silent while the sounds are off', async () => {
+    const { play, tap, contexts } = await open();
+    tap();
+    isOn = false;
+
+    play({ at: 0, sound: 'thud' });
+    play({ at: 0, sound: 'pop' });
+
+    expect([...contexts[0]!.sources, ...contexts[0]!.tones]).toEqual([]);
+
+    isOn = true;
+    play({ at: 0, sound: 'thud' });
+
+    expect(contexts[0]!.sources).toHaveLength(1);
+  });
+
   test.each([
     ['plays when the sound starts just after the tap', 0.1, 1],
     ['does not play when the sound starts too late', 0.4, 0],
   ])('%s', async (_, seconds, count) => {
-    resumesAtOnce = false;
-    const play = await open();
+    const { play, tap, contexts } = await openWith({ resumesAtOnce: false });
     tap();
     play({ at: 0, sound: 'click' });
 
@@ -205,8 +117,11 @@ describe('a cue', () => {
   });
 
   test('plays at the next try when its file failed to load', async () => {
-    failures = SOUND_FILES.length;
-    const play = await open();
+    const download = vi.fn<AudioHost['download']>().mockResolvedValue(new ArrayBuffer(8));
+    for (const file of SOUND_FILES) {
+      download.mockRejectedValueOnce(new Error(`${file}: no network`));
+    }
+    const { play, tap, contexts } = await openWith({ download });
     tap();
     play({ at: 0, sound: 'thud' });
     await settle();
@@ -218,7 +133,7 @@ describe('a cue', () => {
 
 describe('the background', () => {
   test('stops the sound, and the next tap gives a new one', async () => {
-    const play = await open();
+    const { play, tap, show, contexts } = await open();
     tap();
     show('hidden');
 

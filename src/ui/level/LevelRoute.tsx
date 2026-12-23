@@ -1,4 +1,4 @@
-import { createSignal, Show } from 'solid-js';
+import { createSignal, onCleanup, Show } from 'solid-js';
 import { ArrowButton } from '../buttons/ArrowButton';
 import { Points } from '../stage/Points';
 import { LevelScreen } from './LevelScreen';
@@ -12,11 +12,13 @@ interface LevelRouteProps extends LevelEvents {
   readonly placement: Placement;
   readonly isLast: boolean;
   readonly stage: StageHandle;
+  readonly onRunning: (isRunning: boolean) => void;
   readonly onLeave: () => void;
 }
 
 export const LevelRoute = (props: LevelRouteProps): JSX.Element => {
   const [hasEnded, setHasEnded] = createSignal(false);
+  onCleanup(() => props.onRunning(false));
   return (
     <>
       <LevelScreen
@@ -28,6 +30,7 @@ export const LevelRoute = (props: LevelRouteProps): JSX.Element => {
         onPlacement={props.onPlacement}
         onPhase={(phase) => {
           setHasEnded(phase === 'ended');
+          props.onRunning(phase === 'run');
           props.onPhase(phase);
         }}
         onPress={props.onPress}

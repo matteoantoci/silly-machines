@@ -22,11 +22,10 @@ export interface Run extends Happenings {
   readonly watchAt: (t: number) => Point;
 }
 
-const inOrder = ({ ending }: Level, cues: readonly Cue[], endingAt: number | null): readonly Cue[] => {
-  const last =
-    endingAt === null ? [] : ending.cues.map((cue): Cue => Object.assign({}, cue, { at: endingAt + cue.at }));
-  return [...cues, ...last].toSorted((a, b) => a.at - b.at);
-};
+const lastCues = ({ ending }: Level, endingAt: number | null, seconds: number): readonly Cue[] =>
+  endingAt === null
+    ? [{ at: seconds, sound: 'whistle' }]
+    : ending.cues.map((cue): Cue => Object.assign({}, cue, { at: endingAt + cue.at }));
 
 const connect = (level: Level, machine: Machine) => {
   const cues: Cue[] = [{ at: 0, sound: 'roll', seconds: 0.8 }];
@@ -80,7 +79,7 @@ export const simulate = (level: Level, placement: Placement, inspect: (machine: 
     stoppedAt: chain.stoppedAt(),
     wonAt,
     endingAt,
-    cues: inOrder(level, cues, endingAt),
+    cues: [...cues, ...lastCues(level, endingAt, seconds)].toSorted((a, b) => a.at - b.at),
     positionsAt: recording.positionsAt,
     watchAt: recording.watchAt(level.watch),
   };

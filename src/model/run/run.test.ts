@@ -59,7 +59,7 @@ describe('the recording of the correct run of Castle 3', () => {
 
     expect(times).toEqual(times.toSorted((a, b) => a - b));
     expect(soundsOf(won).join(' ')).toMatch(
-      /^roll boing thud clack clack clack clack .*click.* fan cart .*squeak boing cheer pop pop pop .*pop pop$/u
+      /^roll boing thud clack clack clack clack .*click.* fan cart .*thud sneeze cheer pop pop pop .*pop pop$/u
     );
   });
 
@@ -164,7 +164,7 @@ describe('the boot', () => {
     expect(positionsAt(at! + 0.4)['ball']!.x).toBeLessThan(260);
   });
 
-  test('kicks the same thing one time, does not move, and squeaks', () => {
+  test('kicks the same thing one time with its own sound, and does not move', () => {
     const wall = [338, 312, 286, 260].map((base): Piece => ({
       kind: 'part',
       id: `wall-${base}`,
@@ -176,7 +176,7 @@ describe('the boot', () => {
     const { kicksAt, positionsAt, seconds, cues } = onTheBoot(430, 'touch', wall);
 
     expect(kicksAt.get('gap-0')).toHaveLength(1);
-    expect(cues.filter(({ sound }) => sound === 'squeak')).toHaveLength(1);
+    expect(cues.filter(({ sound }) => sound === 'kick')).toHaveLength(1);
     expect(positionsAt(seconds)['gap-0']).toEqual(positionsAt(0)['gap-0']);
   });
 
@@ -290,6 +290,13 @@ describe('a wish that rests on the ground after the win', () => {
 });
 
 describe('a failed run', () => {
+  test('ends with a whistle, and only a failed run has one', () => {
+    const { cues, seconds } = run(castle3, ['cushion', 'fan', null]);
+
+    expect(cues.at(-1)).toEqual({ at: seconds, sound: 'whistle' });
+    expect(soundsOf(run(castle3, ['cushion', 'cheese', 'fan']))).not.toContain('whistle');
+  });
+
   test.each([
     [470, 1],
     [500, 0],

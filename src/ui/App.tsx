@@ -12,6 +12,8 @@ import { WorkshopRoute } from './session/WorkshopRoute';
 import { Stage, type StageHandle } from './stage/Stage';
 import type { Cue } from '../model/cue';
 import type { ProgressStore } from '../shell/progress';
+import type { SoundSwitches } from '../shell/switches';
+import type { Music } from '../sound';
 import type { Routes, Screen } from './routes';
 import type { SessionController } from './session/controller';
 import type { JSX } from '@solidjs/web';
@@ -32,6 +34,8 @@ interface AppProps {
   readonly routes: Routes;
   readonly progress: ProgressStore;
   readonly session: SessionController;
+  readonly switches: SoundSwitches;
+  readonly music: Music;
   readonly onCue: (cue: Cue) => void;
 }
 
@@ -73,6 +77,7 @@ const ChildLevel = (props: ScreenProps<'level'>): JSX.Element => {
           onPlacement={(placement) => routes.keepParts(level, placement)}
           onPhase={routes.changePhase}
           onPress={routes.press}
+          onRunning={props.music.setRunning}
           onWin={() => routes.finish(level)}
           onLeave={() => go(() => routes.leaveLevel(place))}
         />
@@ -91,6 +96,7 @@ const ParentLevel = (props: ScreenProps<'level'>): JSX.Element => (
     onPlacement={ignore}
     onPhase={ignore}
     onPress={ignore}
+    onRunning={props.music.setRunning}
     onWin={ignore}
     onLeave={() => props.go(props.routes.closeAnyLevel)}
   />

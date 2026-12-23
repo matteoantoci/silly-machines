@@ -13,7 +13,12 @@ const LOUDNESS: Readonly<Record<RecordedSound, number>> = {
   cart: 0.4,
   clack: 0.8,
   squeak: 0.4,
-  cheer: 0.8,
+  kick: 0.832,
+  sneeze: 0.462,
+  cheer: 0.351,
+  tap: 0.473,
+  place: 1.175,
+  whistle: 0.168,
 };
 
 const POP = { loudness: 0.4, from: 420, to: 900, rise: 0.08, seconds: 0.12 } as const;
@@ -32,8 +37,8 @@ const volumeOf = (context: AudioContext, gain: number): GainNode => {
   return volume;
 };
 
-const playPop = (context: AudioContext, { rate = 1, gain = 1 }: Cue): void => {
-  const now = context.currentTime;
+const playPop = (context: AudioContext, { rate = 1, gain = 1, delay = 0 }: Cue): void => {
+  const now = context.currentTime + delay;
   const tone = context.createOscillator();
   const volume = volumeOf(context, POP.loudness * gain);
   tone.frequency.setValueAtTime(POP.from * rate, now);
@@ -46,8 +51,8 @@ const playPop = (context: AudioContext, { rate = 1, gain = 1 }: Cue): void => {
 };
 
 const playRecording = (context: AudioContext, buffer: AudioBuffer, { cue, loudness }: Recording): void => {
-  const { rate = 1, gain = 1, seconds } = cue;
-  const now = context.currentTime;
+  const { rate = 1, gain = 1, delay = 0, seconds } = cue;
+  const now = context.currentTime + delay;
   const source = context.createBufferSource();
   source.buffer = buffer;
   source.playbackRate.value = rate;
@@ -80,7 +85,13 @@ const whenRunning = (context: AudioContext, now: () => number, play: () => void)
   context.addEventListener('statechange', onChange);
 };
 
-export const createCuePlayer = (engine: Engine, now: () => number): ((cue: Cue) => void) => {
+interface CuePlayer {
+  readonly engine: Engine;
+  readonly now: () => number;
+  readonly isOn: () => boolean;
+}
+
+export const createCuePlayer = ({ engine, now, isOn }: CuePlayer): ((cue: Cue) => void) => {
   const playIn = (context: AudioContext, cue: Cue): void => {
     if (cue.sound === 'pop') {
       playPop(context, cue);
@@ -93,7 +104,7 @@ export const createCuePlayer = (engine: Engine, now: () => number): ((cue: Cue) 
   };
   return (cue) => {
     const context = engine.context();
-    if (context) {
+    if (context && isOn()) {
       whenRunning(context, now, () => playIn(context, cue));
     }
   };
