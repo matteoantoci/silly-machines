@@ -88,6 +88,14 @@ _Avoid_: Fail, error, mistake
 **Cue**:
 A sound of a run with its time.
 
+**Hint**:
+The pulse that shows where to tap next: the stop, an empty gap, or go. It never shows which part.
+_Avoid_: Help, tip, clue
+
+**Opening scene**:
+The short scene at the start of a level where the character shows its wish.
+_Avoid_: Intro, cutscene
+
 **Ending**:
 The short clip of the character that gets its wish.
 _Avoid_: Reward, cutscene

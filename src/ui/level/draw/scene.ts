@@ -1,14 +1,17 @@
 import { gapId, type Level, type Piece, type Point } from '../../../model/level';
-import { momentNow, positionsNow, type Moment, type LevelState } from '../../../model/level-state';
+import { hintNow, momentNow, positionsNow, type Hint, type Moment, type LevelState } from '../../../model/level-state';
+import { bubbleAt } from '../../look/bubble';
 import { drawBackdrop } from './backdrop';
 import { clamp, type Brush } from './brush';
 import { drawCharacter } from './character';
 import { drawEffects } from './effects';
-import { drawEmptyGap } from './gap';
+import { drawGap } from './gap';
 import { drawGo } from './go';
 import { drawMenu } from './menu';
+import { openingTime, wishGrowth } from './opening';
 import { drawPlacedPart } from './part';
 import { BEHIND_THE_CHARACTER, drawLayer, IN_FRONT, layerOf, UNDER_THE_PARTS } from './pieces';
+import { gapPulse, pulseOf, swell } from './pulse';
 import { createWire, drawPower } from './wire';
 import { drawWish } from './wish';
 import type { Positions } from '../../../model/run';
@@ -20,6 +23,8 @@ const WISH_LEAVES = { from: 6, to: 16 } as const;
 export interface Scene {
   readonly state: LevelState;
   readonly now: number;
+  readonly hint: Hint | null;
+  readonly growth: number;
   readonly moment: Moment | null;
   readonly positions: Positions;
   readonly focus: Point;
@@ -31,16 +36,20 @@ export interface Painter {
   readonly frame: (brush: Brush, state: LevelState, now: number) => void;
 }
 
-const sceneAt = (state: LevelState, now: number): Scene => {
+const sceneAt = (state: LevelState, now: number, foot: Point): Scene => {
   const moment = momentNow(state, now);
   const positions = positionsNow(state, now);
+  const growth = wishGrowth(openingTime(state, now));
+  const rest = growth > 0 ? bubbleAt(foot, growth) : positions[state.level.goal.mover];
   const endingAt = moment?.run.endingAt ?? null;
   return {
     state,
     now,
+    hint: hintNow(state, now),
+    growth,
     moment,
     positions,
-    focus: moment?.run.watchAt(moment.t) ?? positions[state.level.goal.mover] ?? { x: 0, y: 0 },
+    focus: moment?.run.watchAt(moment.t) ?? rest ?? { x: 0, y: 0 },
     ending: moment && endingAt !== null ? moment.t - endingAt : null,
   };
 };
@@ -58,14 +67,16 @@ const drawPartAt = (brush: Brush, index: number, scene: Scene): void => {
   const gap = level.gaps[index];
   const part = placement[index];
   if (gap && part) {
-    drawPlacedPart(brush, { id: gapId(index), part, base: gap.base }, scene);
+    swell(brush, { x: gap.x, y: gap.base, pulse: gapPulse(scene.hint, index, scene.now) }, () =>
+      drawPlacedPart(brush, { id: gapId(index), part, base: gap.base }, scene)
+    );
   }
 };
 
-const drawControls = (brush: Brush, { state, now }: Scene): void => {
+const drawControls = (brush: Brush, { state, hint, now }: Scene): void => {
   if (state.menu === null) {
     const isBusy = state.phase.kind === 'run' || state.phase.kind === 'reset';
-    drawGo(brush, { isBusy, isReady: !isBusy && !state.placement.includes(null), now });
+    drawGo(brush, { isBusy, pulse: hint?.kind === 'go' ? pulseOf(hint, now) : null });
   }
 };
 
@@ -88,18 +99,26 @@ export const createPainter = (level: Level, clip: Clip): Painter => {
   return {
     backdrop: (brush, view) => drawBackdrop(brush, level, { view, wires }),
     frame: (brush, state, now) => {
-      const scene = sceneAt(state, now);
+      const scene = sceneAt(state, now, foot);
       wires.forEach((wire) => drawPower(brush, wire, scene.moment));
-      drawGaps(brush, scene, drawEmptyGap);
+      drawGaps(brush, scene, drawGap);
       drawLayer(brush, behind, scene);
       drawCharacter(brush, scene, { foot, clip });
-      drawWish(brush, { wish: level.wish, foot }, wishAlpha(scene));
+      drawWish(
+        brush,
+        { wish: level.wish, foot },
+        {
+          alpha: wishAlpha(scene),
+          growth: scene.growth,
+          now,
+        }
+      );
       drawLayer(brush, underParts, scene);
       drawGaps(brush, scene, drawPartAt);
       drawLayer(brush, inFront, scene);
       drawControls(brush, scene);
       drawEffects(brush, clip.look.effects, { foot, seconds: scene.ending ?? 0 });
-      drawMenu(brush, state, now);
+      drawMenu(brush, scene);
     },
   };
 };
