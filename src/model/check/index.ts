@@ -1,6 +1,7 @@
 import { LEVELS_PER_PLACE, placeOf, type Level, type Placement } from '../level';
 import { checkLayout } from './layout';
 import { play } from './motion';
+import { checkNudges } from './nudge';
 import { checkSolutions } from './solutions';
 import type { Fault } from './fault';
 
@@ -12,9 +13,18 @@ const placementsOf = ({ menu, gaps }: Level): readonly Placement[] => {
   return placements;
 };
 
-export const checkLevel = (level: Level): readonly Fault[] => {
+interface Exception {
+  readonly isSensitive: boolean;
+}
+
+export const checkLevel = (level: Level, { isSensitive }: Exception = { isSensitive: false }): readonly Fault[] => {
   const plays = placementsOf(level).map((placement) => play(level, placement));
-  const findings = [...checkLayout(level), ...checkSolutions(plays, level), ...plays.flatMap((each) => each.findings)];
+  const findings = [
+    ...checkLayout(level),
+    ...checkSolutions(plays, level),
+    ...plays.flatMap((each) => each.findings),
+    ...(isSensitive ? [] : plays.flatMap((each) => checkNudges(level, each))),
+  ];
   return findings.map(({ rule, detail }) => ({ level: level.id, rule, detail }));
 };
 

@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, test } from 'vitest';
-import { sampleGap, sampleLevel } from '../check/sample-level';
+import { sampleGap, sampleLevel, shortEnding } from '../check/sample-level';
 import { castle3 } from '../levels/castle-3';
 import { run, startPhysics, type Run } from './index';
 import type { Level } from '../level';
@@ -130,6 +130,112 @@ describe('a part that something touches', () => {
     const { windAt } = run(castle3, ['fan', null, null]);
 
     expect([...windAt.keys()]).toEqual(['gap-0']);
+  });
+});
+
+const onTheBoot = (ballX: number, starts: 'touch' | 'power' = 'touch'): Run =>
+  run(
+    {
+      ...sampleLevel,
+      menu: ['boot'],
+      gaps: [sampleGap({ starts })],
+      pieces: [
+        { kind: 'ball', id: 'ball', x: ballX, y: 200, radius: 11, isHeld: true },
+        { kind: 'target', id: 'bell', x: 700, y: 20, width: 20, height: 20 },
+      ],
+    },
+    ['boot']
+  );
+
+describe('the boot', () => {
+  test.each([392, 430, 450])('kicks a ball that falls on it at %i far to the right', (x) => {
+    const { kicksAt, positionsAt } = onTheBoot(x);
+    const [at] = kicksAt.get('gap-0')!;
+
+    expect(positionsAt(at! + 0.4)['ball']!.x).toBeGreaterThan(x + 120);
+  });
+
+  test('kicks a ball that touches its heel to the left', () => {
+    const { kicksAt, positionsAt } = onTheBoot(374);
+    const [at] = kicksAt.get('gap-0')!;
+
+    expect(positionsAt(at! + 0.4)['ball']!.x).toBeLessThan(260);
+  });
+
+  test('kicks the same thing one time, does not move, and squeaks', () => {
+    const { kicksAt, positionsAt, seconds, cues } = onTheBoot(430);
+
+    expect(kicksAt.get('gap-0')).toHaveLength(1);
+    expect(cues.filter(({ sound }) => sound === 'squeak')).toHaveLength(1);
+    expect(positionsAt(seconds)['gap-0']).toEqual(positionsAt(0)['gap-0']);
+  });
+
+  test('kicks a thing again when another boot kicked it before', () => {
+    const level: Level = {
+      ...sampleLevel,
+      gaps: [sampleGap({ x: 250, base: 150 })],
+      pieces: [
+        { kind: 'ball', id: 'ball', x: 262, y: 60, radius: 11, isHeld: true },
+        { kind: 'shelf', left: 210, right: 290, y: 150 },
+        { kind: 'part', id: 'second', part: 'boot', x: 585, base: 338, starts: 'touch' },
+        { kind: 'target', id: 'bell', x: 700, y: 20, width: 20, height: 20 },
+      ],
+    };
+
+    expect([...run(level, ['boot']).kicksAt.keys()]).toEqual(['gap-0', 'second']);
+  });
+
+  test('does not kick in a gap that waits for power', () => {
+    expect(onTheBoot(430, 'power').kicksAt.size).toBe(0);
+  });
+});
+
+describe('the tub', () => {
+  test('catches a ball that falls in it, and splashes one time where the ball went in', () => {
+    const played = run(
+      {
+        ...sampleLevel,
+        pieces: [
+          { kind: 'ball', id: 'ball', x: 300, y: 150, radius: 11, isHeld: true },
+          { kind: 'tub', id: 'tub', left: 250, right: 350, base: 338 },
+          { kind: 'target', id: 'bell', x: 700, y: 20, width: 20, height: 20 },
+        ],
+      },
+      [null]
+    );
+    const splashes = played.splashes.get('tub')!;
+
+    expect(splashes).toHaveLength(1);
+    expect(splashes[0]!.x).toBeCloseTo(300, 0);
+    expect(played.positionsAt(played.seconds)['ball']!.x).toBeCloseTo(300, 0);
+  });
+});
+
+describe('a wish that rests on the ground after the win', () => {
+  test('goes upright to its place before the ending starts, and stays there', () => {
+    const rest = { x: -95, y: 0 };
+    const level: Level = {
+      ...sampleLevel,
+      ending: { ...shortEnding, delay: 0.9, rest },
+      pieces: [
+        { kind: 'shelf', left: 560, right: 600, y: 240 },
+        { kind: 'ball', id: 'ball', x: 550, y: 40, radius: 11, isHeld: true },
+        { kind: 'wish', id: 'trousers', x: 618, base: 240 },
+        { kind: 'mat', id: 'mat', x: 640, base: 338, width: 100 },
+        { kind: 'character', x: 720, base: 338, discs: [{ x: 750, y: 290, radius: 30 }] },
+      ],
+      goal: { mover: 'trousers', target: 'mat' },
+    };
+    const { endingAt, seconds, positionsAt } = run(level, [null]);
+
+    expect(positionsAt(seconds)['ball']!.x).toBeLessThan(600);
+
+    for (const t of [endingAt!, seconds]) {
+      const { x, y, angle } = positionsAt(t)['trousers']!;
+      expect(x).toBeCloseTo(625, 0);
+      expect(y).toBeCloseTo(338, 0);
+      expect(angle).toBeCloseTo(0, 1);
+    }
   });
 });
 

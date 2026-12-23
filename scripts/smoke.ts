@@ -3,7 +3,7 @@ import { withServer } from './server.ts';
 import { recordAudio } from './smoke-audio.ts';
 import { levelChecks } from './smoke-level.ts';
 import { check, report } from './smoke-page.ts';
-import { openCastle3, progressChecks, workshopChecks } from './smoke-progress.ts';
+import { firstLevelChecks, openCastle3, progressChecks, workshopChecks } from './smoke-progress.ts';
 import type { Page } from 'puppeteer-core';
 
 const SHARPNESS = 3;
@@ -17,6 +17,7 @@ const smoke = async (page: Page, url: string): Promise<void> => {
   const audio = await recordAudio(session);
   await page.goto(url, { waitUntil: 'networkidle2' });
   await workshopChecks(page);
+  await firstLevelChecks(page);
   await openCastle3(page);
   await levelChecks(page, audio);
   await progressChecks(page);

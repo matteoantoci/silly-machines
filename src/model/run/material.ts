@@ -11,6 +11,7 @@ export interface Material {
   readonly sail: { readonly push: number; readonly lift: number } | null;
   readonly sound: Sound;
   readonly isSoft: boolean;
+  readonly isWet: boolean;
 }
 
 const plain = {
@@ -21,6 +22,7 @@ const plain = {
   sail: null,
   sound: 'thud',
   isSoft: false,
+  isWet: false,
 } as const;
 const sail = { push: 1, lift: 0 } as const;
 
@@ -39,6 +41,7 @@ export const MATERIALS = {
   wood: { ...plain, friction: 0.5, bounce: 0.1, density: 1 },
   cheese: { ...plain, friction: 0.5, bounce: 0, density: 4 },
   fan: { ...plain, friction: 0.9, bounce: 0.1, density: 5 },
+  boot: { ...plain, friction: 0.5, bounce: 0, density: 4 },
   cart: {
     ...plain,
     friction: 0.02,
@@ -49,7 +52,8 @@ export const MATERIALS = {
     sail: { push: 0.55, lift: 26 },
   },
   tower: { ...plain, friction: 0.12, bounce: 0, density: 0.5 },
-  box: { ...plain, friction: 0.22, bounce: 0.05, density: 0.35, grip: 'min', spinDrag: 9, sail },
+  wish: { ...plain, friction: 0.22, bounce: 0.05, density: 0.35, grip: 'min', spinDrag: 9, sail },
   target: { ...plain, friction: 1.4, bounce: 0, density: 1, grip: 'max' },
+  tub: { ...plain, friction: 0.5, bounce: 0, density: 1, isWet: true },
   button: { ...plain, friction: 0.5, bounce: 0.2, density: 1 },
 } as const satisfies Readonly<Record<string, Material>>;

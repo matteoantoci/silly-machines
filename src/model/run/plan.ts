@@ -1,6 +1,7 @@
 import { gapId, type Level, type Piece, type Placement, type Point } from '../level';
 import { PARTS, type Part, type Start } from '../parts';
 import { STAGE } from '../stage';
+import { WISH_SHAPES } from '../wishes';
 import { MATERIALS, type Material } from './material';
 import type { Shape } from './shape';
 
@@ -26,6 +27,8 @@ type PlanOf<Kind extends Piece['kind']> = (piece: Extract<Piece, { kind: Kind }>
 const DOMINO = { width: 8, height: 34 } as const;
 const FOOT_STOP = { width: 2, height: 3, distance: 1.2 } as const;
 const PLANK = 9;
+const MAT = 3;
+const TUB = { height: 42, side: 6, water: 28 } as const;
 
 const block = (x: number, y: number, size: { width: number; height: number; round?: number }): Shape => ({
   form: 'block',
@@ -87,6 +90,21 @@ const frameOf = (piece: Piece): readonly Shape[] => {
   return [];
 };
 
+const planTub: PlanOf<'tub'> = ({ id, left, right, base: foot }) => {
+  const side = { width: TUB.side, height: TUB.height };
+  return [
+    fixture(
+      id,
+      [
+        block(left + TUB.side / 2, foot - TUB.height / 2, side),
+        block(right - TUB.side / 2, foot - TUB.height / 2, side),
+        block((left + right) / 2, foot - TUB.water / 2, { width: right - left, height: TUB.water }),
+      ],
+      { material: MATERIALS.tub }
+    ),
+  ];
+};
+
 const planTower: PlanOf<'tower'> = ({ id, x, base: y, top, left, right, tilt }) => {
   const post = y - top - PLANK;
   return [
@@ -140,8 +158,10 @@ const PLANS: { readonly [Kind in Piece['kind']]: PlanOf<Kind> } = {
     },
   ],
   tower: planTower,
-  box: ({ id, x, base: y }) => [
-    { ...base, id, material: MATERIALS.box, x, y, shapes: [block(0, -9, { width: 48, height: 18 })] },
+  wish: ({ id, x, base: y }) => [{ ...base, id, material: MATERIALS.wish, x, y, shapes: WISH_SHAPES[id] }],
+  tub: planTub,
+  mat: ({ id, x, base: y, width }) => [
+    fixture(id, [block(x, y - MAT / 2, { width, height: MAT })], { material: MATERIALS.target }),
   ],
   part: planPart,
   character: ({ discs }) => [

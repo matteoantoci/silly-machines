@@ -1,6 +1,7 @@
 import { gapId, type Level, type Piece, type Point } from '../../../model/level';
 import { hintNow, momentNow, positionsNow, type Hint, type Moment, type LevelState } from '../../../model/level-state';
 import { bubbleAt } from '../../look/bubble';
+import { endingNow, type EndingNow } from '../../look/ending-now';
 import { drawBackdrop } from './backdrop';
 import { clamp, type Brush } from './brush';
 import { drawCharacter } from './character';
@@ -28,7 +29,7 @@ export interface Scene {
   readonly moment: Moment | null;
   readonly positions: Positions;
   readonly focus: Point;
-  readonly ending: number | null;
+  readonly ending: EndingNow;
 }
 
 export interface Painter {
@@ -41,7 +42,6 @@ const sceneAt = (state: LevelState, now: number, foot: Point): Scene => {
   const positions = positionsNow(state, now);
   const growth = wishGrowth(openingTime(state, now));
   const rest = growth > 0 ? bubbleAt(foot, growth) : positions[state.level.goal.mover];
-  const endingAt = moment?.run.endingAt ?? null;
   return {
     state,
     now,
@@ -50,7 +50,7 @@ const sceneAt = (state: LevelState, now: number, foot: Point): Scene => {
     moment,
     positions,
     focus: moment?.run.watchAt(moment.t) ?? rest ?? { x: 0, y: 0 },
-    ending: moment && endingAt !== null ? moment.t - endingAt : null,
+    ending: endingNow(state.level.ending, moment),
   };
 };
 
@@ -117,7 +117,7 @@ export const createPainter = (level: Level, clip: Clip): Painter => {
       drawGaps(brush, scene, drawPartAt);
       drawLayer(brush, inFront, scene);
       drawControls(brush, scene);
-      drawEffects(brush, clip.look.effects, { foot, seconds: scene.ending ?? 0 });
+      drawEffects(brush, clip.look.effects, { foot, seconds: scene.ending.seconds ?? 0 });
       drawMenu(brush, scene);
     },
   };

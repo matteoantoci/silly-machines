@@ -1,15 +1,15 @@
 import { CART } from '../../look';
-import { lookOf } from '../../look/look';
 import { WISHES } from '../../look/wishes';
 import { drawBall } from './ball';
 import { fillBox, shade, stand, style, within, type Brush } from './brush';
 import { BLUE, BUTTON_RED, DARK_WOOD, DOMINOES, METAL, PINK, WOOD } from './colours';
 import { drawPlacedPart } from './part';
 import { drawPlank } from './plank';
+import { drawTub } from './tub';
 import type { Piece } from '../../../model/level';
 import type { Scene } from './scene';
 
-type Kind = 'button' | 'tower' | 'cart' | 'part' | 'dominoes' | 'ball' | 'box';
+type Kind = 'button' | 'tower' | 'cart' | 'part' | 'dominoes' | 'ball' | 'wish' | 'tub';
 export type MovingPiece = Extract<Piece, { kind: Kind }>;
 type DrawOf<Name extends Kind> = (brush: Brush, piece: Extract<MovingPiece, { kind: Name }>, scene: Scene) => void;
 
@@ -53,16 +53,20 @@ const DRAW: { readonly [Name in Kind]: DrawOf<Name> } = {
     within(brush, pose, () => stand(brush, CART));
   },
   part: drawPlacedPart,
+  tub: (brush, tub, { moment }) => drawTub(brush, tub, moment),
   dominoes: drawDominoes,
   ball: (brush, { id, radius, isHeld }, { positions }) =>
     drawBall(brush, { ...(positions[id] ?? REST), radius }, isHeld ? PINK : BLUE),
-  box: (brush, { id }, { positions }) =>
-    within(brush, positions[id] ?? REST, () => stand(brush, lookOf(WISHES, id), { x: 0, y: 1 })),
+  wish: (brush, { id }, { positions, ending }) => {
+    if (!ending.isWishHidden) {
+      within(brush, positions[id] ?? REST, () => stand(brush, WISHES[id], { x: 0, y: 1 }));
+    }
+  },
 };
 
 export const BEHIND_THE_CHARACTER = ['button', 'tower'] as const;
 export const UNDER_THE_PARTS = ['cart', 'part'] as const;
-export const IN_FRONT = ['dominoes', 'ball', 'box'] as const;
+export const IN_FRONT = ['dominoes', 'ball', 'wish', 'tub'] as const;
 
 export const layerOf = (pieces: readonly Piece[], kinds: readonly Kind[]): readonly MovingPiece[] =>
   kinds.flatMap((kind) => pieces.filter((piece): piece is MovingPiece => piece.kind === kind));

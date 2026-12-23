@@ -1,9 +1,17 @@
-import { JointData, type ImpulseJoint } from '@dimforge/rapier2d-deterministic-compat';
+import { JointData, RigidBodyType, type ImpulseJoint } from '@dimforge/rapier2d-deterministic-compat';
 import { frameAt, type Ending, type Ride } from '../ending';
 import { GRAVITY, UNIT, type Machine, type Thing } from './machine';
-import type { Level } from '../level';
+import type { Level, Point } from '../level';
 
 const EASE = 0.22;
+const LIE_SHARE = 0.4;
+const AWAY = { x: 220 / UNIT, y: 380 / UNIT } as const;
+const AROUND_THE_WISH = 34;
+
+interface Landing {
+  readonly place: Point;
+  readonly others: readonly Thing[];
+}
 
 const carry = ({ body, plan }: Thing, { path, lean }: Ride, frame: number): void => {
   const { x, y } = path[frame] ?? { x: 0, y: 0 };
@@ -54,12 +62,62 @@ const createRide = (ending: Ending, ride: Ride, machine: Machine) => {
   };
 };
 
-export const createEnding = (
-  { ending, goal }: Level,
-  machine: Machine
-): ((time: number, wonAt: number | null) => void) => {
+type Celebrate = (time: number, wonAt: number | null) => void;
+
+const stopTouching = (body: Thing['body']): void => {
+  for (let i = 0; i < body.numColliders(); i += 1) {
+    body.collider(i).setSensor(true);
+  }
+};
+
+const sendAway = (movers: readonly Thing[], left: number): void => {
+  const isInTheWay = ({ body }: Thing): boolean => body.translation().x > left && body.linvel().x > -AWAY.x / 2;
+  for (const { body } of movers.filter(isInTheWay)) {
+    body.setLinvel({ x: -AWAY.x, y: -AWAY.y }, true);
+  }
+};
+
+const createRest = ({ delay }: Ending, { body }: Thing, { place, others }: Landing): Celebrate => {
+  const grabAt = delay * LIE_SHARE;
+  let from: (Point & { readonly angle: number }) | null = null;
+  const grab = (): Point & { readonly angle: number } => {
+    const { x, y } = body.translation();
+    const angle = body.rotation();
+    body.setBodyType(RigidBodyType.KinematicPositionBased, true);
+    stopTouching(body);
+    return { x, y, angle };
+  };
+  return (time, wonAt) => {
+    const seconds = wonAt === null ? -1 : time - wonAt - grabAt;
+    if (seconds < 0) {
+      return;
+    }
+    from ??= grab();
+    sendAway(others, (place.x - AROUND_THE_WISH) / UNIT);
+    const u = Math.min(1, seconds / (delay - grabAt));
+    const share = u * u * (3 - 2 * u);
+    body.setNextKinematicTranslation({
+      x: from.x + (place.x / UNIT - from.x) * share,
+      y: from.y + (place.y / UNIT - from.y) * share,
+    });
+    body.setNextKinematicRotation(from.angle * (1 - share));
+  };
+};
+
+const footOf = ({ pieces }: Level): Point => {
+  const { x, base } = pieces.find((piece) => piece.kind === 'character') ?? { x: 0, base: 0 };
+  return { x, y: base };
+};
+
+export const createEnding = (level: Level, machine: Machine): Celebrate => {
+  const { ending, goal } = level;
   const carrier = machine.find(goal.target);
   const rider = machine.find(goal.mover);
+  if (ending.rest && rider) {
+    const foot = footOf(level);
+    const others = machine.movers.filter((thing) => thing !== rider && thing.plan.part === null);
+    return createRest(ending, rider, { place: { x: foot.x + ending.rest.x, y: foot.y + ending.rest.y }, others });
+  }
   if (!ending.ride || !carrier || !rider) {
     return () => undefined;
   }
