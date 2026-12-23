@@ -1,0 +1,140 @@
+import { beforeAll, describe, expect, test } from 'vitest';
+import { sampleGap, sampleLevel } from '../check/sample-level';
+import { castle3 } from '../levels/castle-3';
+import { run, startPhysics, type Run } from './index';
+import type { Level } from '../level';
+import type { Part } from '../parts';
+
+beforeAll(startPhysics);
+
+const soundsOf = ({ cues }: Run): readonly string[] => cues.map(({ sound }) => sound);
+
+const seenAt = (played: Run, t: number): string | undefined => {
+  const { x, y } = played.watchAt(t);
+  return Object.entries(played.positionsAt(t)).find(([, spot]) => spot.x === x && spot.y === y)?.[0];
+};
+
+const powered = (part: Part): Run => run(castle3, ['cushion', 'cheese', part]);
+
+const secondsWith = (alive: readonly string[]): number => {
+  const level: Level = {
+    ...sampleLevel,
+    gaps: [sampleGap({ x: 250, passed: { mover: 'ball', below: 200 }, alive }), ...sampleLevel.gaps],
+    pieces: [
+      ...sampleLevel.pieces,
+      { kind: 'ramp', from: { x: 30, y: 50 }, to: { x: 60, y: 60 } },
+      { kind: 'ramp', from: { x: 60, y: 60 }, to: { x: 400, y: 72 } },
+      { kind: 'ball', id: 'marble', x: 40, y: 40, radius: 9, isHeld: true },
+    ],
+  };
+  return run(level, [null, null]).seconds;
+};
+
+describe('the recording of the correct run of Castle 3', () => {
+  let won: Run;
+
+  beforeAll(() => {
+    won = run(castle3, ['cushion', 'cheese', 'fan']);
+  });
+
+  test('gives the times of the castle test for the button, the wire, the fan and the win', () => {
+    expect(won.pressedAt.get('button')).toBeCloseTo(4.642, 2);
+    expect(won.poweredAt.get('gap-2')).toBeCloseTo(5.142, 2);
+    expect([...won.windAt.keys()]).toEqual(['gap-2']);
+    expect(won.windAt.get('gap-2')).toBeCloseTo(5.142, 2);
+    expect(won.wonAt).toBeCloseTo(7.867, 2);
+    expect(won.endingAt).toBeCloseTo(8.767, 2);
+    expect(won.seconds).toBeCloseTo(13.767, 2);
+  });
+
+  test('gives each hit that presses the cushion', () => {
+    expect([...won.squashes.keys()]).toEqual(['gap-0']);
+    expect(won.squashes.get('gap-0')?.[0]?.at).toBeCloseTo(1.483, 2);
+    expect(won.squashes.get('gap-0')?.[0]?.power).toBe(1);
+  });
+
+  test('gives the sounds in the order of their times, with the sounds of the ending', () => {
+    const times = won.cues.map(({ at }) => at);
+
+    expect(times).toEqual(times.toSorted((a, b) => a - b));
+    expect(soundsOf(won).join(' ')).toMatch(
+      /^roll boing thud clack clack clack clack .*click.* fan cart .*squeak boing cheer pop pop pop .*pop pop$/u
+    );
+  });
+
+  test('gives a position for every mover, also before the start and after the end', () => {
+    const start = won.positionsAt(0);
+
+    expect(Object.keys(start).toSorted().join(' ')).toBe(
+      'ball cart domino-0 domino-1 domino-2 domino-3 domino-4 domino-5 gap-0 gap-1 gap-2 marble tissues tower'
+    );
+    expect(start['gap-1']!.x).toBeCloseTo(424, 3);
+    expect(start['gap-1']!.y).toBeCloseTo(236, 3);
+    expect(won.positionsAt(-1)).toEqual(start);
+    expect(won.positionsAt(won.seconds + 1)).toEqual(won.positionsAt(won.seconds));
+  });
+
+  test('puts the tissues back on the head after the sneeze', () => {
+    const { x, y } = won.positionsAt(won.seconds)['tissues']!;
+
+    expect(x).toBeCloseTo(757, 0);
+    expect(y).toBeCloseTo(214, 0);
+  });
+
+  test('lets the eyes follow the thing that moves the chain', () => {
+    expect([0, 1, 4, 5.6, 7.5].map((t) => seenAt(won, t))).toEqual(['ball', 'ball', 'marble', 'cart', 'tissues']);
+  });
+});
+
+describe('a part with power', () => {
+  test('gives the cheese a hop', () => {
+    const { poweredAt, positionsAt } = powered('cheese');
+    const at = poweredAt.get('gap-2')!;
+
+    expect(positionsAt(at - 0.1)['gap-2']!.y).toBeCloseTo(338, 0);
+    expect(positionsAt(at + 0.2)['gap-2']!.y).toBeLessThan(335);
+  });
+
+  test('gives the cushion a pop and a late squeak, and no movement', () => {
+    const { poweredAt, positionsAt, cues, seconds } = powered('cushion');
+    const at = poweredAt.get('gap-2')!;
+
+    expect(cues.find(({ sound }) => sound === 'pop')?.at).toBeCloseTo(at, 5);
+    expect(cues.find(({ sound }) => sound === 'squeak')?.at).toBeCloseTo(at + 0.8, 5);
+    expect(positionsAt(seconds)['gap-2']).toEqual(positionsAt(0)['gap-2']);
+  });
+
+  test('is also possible for a part that the machine already holds', () => {
+    const level: Level = {
+      ...sampleLevel,
+      gaps: [sampleGap({ x: 250, passed: { mover: 'cart', touches: 'bell' }, alive: ['cart', 'fan'] })],
+      pieces: [
+        { kind: 'ball', id: 'ball', x: 420, y: 60, radius: 11, isHeld: true },
+        { kind: 'button', id: 'button', x: 418, base: 140 },
+        { kind: 'part', id: 'fan', part: 'fan', x: 500, base: 338, starts: 'power' },
+        { kind: 'cart', id: 'cart', x: 570, base: 338 },
+        { kind: 'target', id: 'bell', x: 640, y: 300, width: 20, height: 38 },
+      ],
+      links: [{ button: 'button', to: 'fan' }],
+      goal: { mover: 'cart', target: 'bell' },
+    };
+    const { windAt, pressedAt, wonAt } = run(level, [null]);
+
+    expect(windAt.get('fan')).toBeCloseTo(pressedAt.get('button')! + 0.5, 2);
+    expect(wonAt).not.toBeNull();
+  });
+});
+
+describe('a part that something touches', () => {
+  test('blows when it is a fan', () => {
+    const { windAt } = run(castle3, ['fan', null, null]);
+
+    expect([...windAt.keys()]).toEqual(['gap-0']);
+  });
+});
+
+describe('a failed run', () => {
+  test('waits only for the movers that can still continue the chain', () => {
+    expect(secondsWith(['ball', 'marble'])).toBeGreaterThan(secondsWith(['ball']) + 2);
+  });
+});
