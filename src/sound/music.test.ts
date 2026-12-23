@@ -233,6 +233,16 @@ describe('the night', () => {
     expect(downloads).toHaveLength(1);
   });
 
+  test('changes nothing when it ends while the music is awake', async () => {
+    music.play('castle');
+    await settle();
+    phone.tap();
+    music.wake();
+    await settle();
+
+    expect(playing()).toEqual(['castle']);
+  });
+
   test('ends with the loop of the workshop', async () => {
     music.play('castle');
     await settle();

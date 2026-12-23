@@ -51,9 +51,11 @@ export const createMusic = ({ engine, loops, isOn, wait }: MusicParts): Music =>
       update();
     },
     wake: () => {
-      isAsleep = false;
-      name = 'workshop';
-      update();
+      if (isAsleep) {
+        isAsleep = false;
+        name = 'workshop';
+        update();
+      }
     },
   };
 };
