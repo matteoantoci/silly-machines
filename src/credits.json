@@ -135,6 +135,24 @@
       "url": "https://freesound.org/people/v0idation/sounds/497093/",
       "files": ["sounds/whistle.m4a"],
       "change": "Cut and converted to AAC."
+    },
+    {
+      "kind": "music",
+      "title": "Toy Soldiers",
+      "author": "Zane Little Music",
+      "licence": "CC0-1.0",
+      "url": "https://opengameart.org/content/toy-soldiers",
+      "files": ["music/workshop.m4a"],
+      "change": "Cut to a loop, made quieter and converted to AAC."
+    },
+    {
+      "kind": "music",
+      "title": "Medieval: Rejoicing",
+      "author": "RandomMind",
+      "licence": "CC0-1.0",
+      "url": "https://opengameart.org/content/medieval-rejoicing",
+      "files": ["music/castle.m4a"],
+      "change": "Cut to a loop, made quieter and converted to AAC."
     }
   ]
 }
