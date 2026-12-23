@@ -18,7 +18,6 @@ interface MusicParts {
   readonly engine: Engine;
   readonly loops: Loops;
   readonly isOn: () => boolean;
-  readonly wait: (seconds: number) => Promise<void>;
 }
 
 const gainOf = (db: number): number => 10 ** (db / 20);
@@ -28,12 +27,11 @@ const DURING_A_RUN: Loudness = { gain: gainOf(-19), softness: 0.15 };
 const CHANGE_SECONDS = 0.6;
 const GOODBYE_SECONDS = 3;
 
-export const createMusic = ({ engine, loops, isOn, wait }: MusicParts): Music => {
+export const createMusic = ({ engine, loops, isOn }: MusicParts): Music => {
   let name: LoopName = 'workshop';
   let isAsleep = false;
   const { update, turnTo } = createLoopPlayer({
     engine,
-    wait,
     loudness: WHILE_BUILDING,
     wanted: () => (isAsleep || !isOn() ? undefined : loops[name]),
     fadeSeconds: () => (isAsleep ? GOODBYE_SECONDS : CHANGE_SECONDS),

@@ -24,7 +24,7 @@ class FakeParam {
   }
 }
 
-export class FakeNode {
+export class FakeNode extends EventTarget {
   readonly outputs: unknown[] = [];
   readonly gain = new FakeParam();
   readonly frequency = new FakeParam();
@@ -41,6 +41,7 @@ export class FakeNode {
   startedAt: number | undefined;
   offset: number | undefined;
   stoppedAt: number | undefined;
+  hasEnded = false;
 
   connect(node: unknown): unknown {
     this.outputs.push(node);
@@ -54,6 +55,11 @@ export class FakeNode {
 
   stop(at: number): void {
     this.stoppedAt = at;
+  }
+
+  end(): void {
+    this.hasEnded = true;
+    this.dispatchEvent(new Event('ended'));
   }
 }
 

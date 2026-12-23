@@ -15,7 +15,6 @@ let music: Music;
 let downloads: string[] = [];
 let isOnline = true;
 let isOn = true;
-let fades: { readonly seconds: number; readonly end: () => void }[] = [];
 
 const open = (): void => {
   phone = openPhone({
@@ -28,19 +27,22 @@ const open = (): void => {
     engine: phone.engine,
     loops: LOOPS,
     isOn: () => isOn,
-    wait: (seconds) => new Promise((resolve) => fades.push({ seconds, end: resolve })),
   });
 };
 
 const endFade = async (): Promise<void> => {
-  fades.shift()?.end();
+  for (const { state, sources } of phone.contexts) {
+    const fading = sources.filter(
+      ({ stoppedAt, hasEnded }) => state === 'running' && stoppedAt !== undefined && !hasEnded
+    );
+    fading.forEach((source) => source.end());
+  }
   await settle();
 };
 
 const sourcesOf = (index: number): readonly FakeNode[] => phone.contexts[index]?.sources ?? [];
 const loopOf = ({ loopStart }: FakeNode): string => (loopStart === LOOPS.workshop.start ? 'workshop' : 'castle');
-const heard = ({ sources }: FakeContext): readonly string[] =>
-  sources.filter(({ stoppedAt }) => stoppedAt === undefined).map(loopOf);
+const heard = ({ sources }: FakeContext): readonly string[] => sources.filter(({ hasEnded }) => !hasEnded).map(loopOf);
 const playing = (): readonly string[] => phone.contexts.filter(({ state }) => state === 'running').flatMap(heard);
 const fadeOf = (source: FakeNode): FakeNode => source.outputs[0] as FakeNode;
 const volumeOf = (source: FakeNode): FakeNode => fadeOf(source).outputs[0] as FakeNode;
@@ -56,7 +58,6 @@ beforeEach(() => {
   downloads = [];
   isOnline = true;
   isOn = true;
-  fades = [];
   open();
 });
 
@@ -100,20 +101,33 @@ describe('the first tap', () => {
 });
 
 describe('a change of place', () => {
-  test('fades out the old loop, and only then decodes and starts the new one', async () => {
+  test('starts the new loop only after the old one really ended', async () => {
     const workshop = await startWorkshop();
     music.play('castle');
     await settle();
 
     expect(fadeOf(workshop).gain.ramps.at(-1)).toEqual([0, workshop.stoppedAt]);
-    expect(workshop.stoppedAt).toBeCloseTo(5 + fades[0]!.seconds);
-    expect(playing()).toEqual([]);
+    expect(workshop.stoppedAt).toBeCloseTo(5.6);
+    expect(playing()).toEqual(['workshop']);
     expect(downloads).toEqual(['music/workshop.m4a']);
 
     await endFade();
 
     expect(downloads).toEqual(['music/workshop.m4a', 'music/castle.m4a']);
     expect(playing()).toEqual(['castle']);
+  });
+
+  test('plays the old loop again when she comes back during the fade', async () => {
+    await startWorkshop();
+    music.play('castle');
+    music.play('workshop');
+
+    expect(sourcesOf(0)).toHaveLength(1);
+
+    await endFade();
+
+    expect(playing()).toEqual(['workshop']);
+    expect(downloads).toHaveLength(1);
   });
 
   test('keeps the same loop between two levels of a place', async () => {
@@ -195,7 +209,66 @@ describe('the background', () => {
   });
 });
 
+describe('a context that is lost during a fade', () => {
+  test('does not hold back the new loop after the next tap', async () => {
+    await startWorkshop();
+    music.play('castle');
+    phone.show('hidden');
+    phone.show('visible');
+    await settle();
+
+    expect(playing()).toEqual([]);
+
+    phone.tap();
+    await settle();
+
+    expect(phone.contexts).toHaveLength(2);
+    expect(playing()).toEqual(['castle']);
+  });
+
+  test('before the change of place does not hold back the new loop', async () => {
+    await startWorkshop();
+    phone.show('hidden');
+    phone.show('visible');
+    music.play('castle');
+    await settle();
+    phone.tap();
+    await settle();
+
+    expect(playing()).toEqual(['castle']);
+  });
+
+  test('goes on with the fade when the same context comes back', async () => {
+    await startWorkshop();
+    music.play('castle');
+    await phone.contexts[0]!.change('suspended');
+    phone.tap();
+    await settle();
+
+    expect(phone.contexts).toHaveLength(1);
+    expect(playing()).toEqual(['workshop']);
+
+    await endFade();
+
+    expect(playing()).toEqual(['castle']);
+  });
+});
+
 describe('the music switch', () => {
+  test('that goes off and on during the fade starts the loop again, one time', async () => {
+    await startWorkshop();
+    isOn = false;
+    music.update();
+    isOn = true;
+    music.update();
+
+    expect(sourcesOf(0)).toHaveLength(1);
+
+    await endFade();
+
+    expect(playing()).toEqual(['workshop']);
+  });
+
   test('stops the loop, loads nothing while it is off, and starts the loop again', async () => {
     const workshop = await startWorkshop();
     isOn = false;
@@ -218,6 +291,16 @@ describe('the music switch', () => {
 });
 
 describe('the night', () => {
+  test('that starts during a change of place starts no new loop', async () => {
+    await startWorkshop();
+    music.play('castle');
+    music.sleep();
+    await endFade();
+
+    expect(playing()).toEqual([]);
+    expect(downloads).toHaveLength(1);
+  });
+
   test('fades the music out and stays silent, also after a tap or a change of place', async () => {
     const workshop = await startWorkshop();
     music.sleep();

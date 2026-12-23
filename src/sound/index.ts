@@ -38,14 +38,12 @@ interface Sound {
   readonly music: Music;
 }
 
-const wait = (seconds: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, seconds * 1000));
-
 export const installSound = (switches: SoundSwitches): Sound => {
   const engine = createEngine(browserAudio());
   for (const file of SOUND_FILES) {
     inBackground(() => engine.load(file));
   }
-  const music = createMusic({ engine, loops: LOOPS, isOn: switches.music.isOn, wait });
+  const music = createMusic({ engine, loops: LOOPS, isOn: switches.music.isOn });
   switches.music.onTurn(music.update);
   const playCue = createCuePlayer({ engine, now: () => performance.now() / 1000, isOn: switches.sounds.isOn });
   return { playCue, music };

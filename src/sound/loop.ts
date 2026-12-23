@@ -23,12 +23,16 @@ interface LoopParts {
   readonly loudness: Loudness;
   readonly wanted: () => Loop | undefined;
   readonly fadeSeconds: () => number;
-  readonly wait: (seconds: number) => Promise<void>;
 }
 
 interface Decoded {
   readonly loop: Loop;
   readonly buffer: AudioBuffer;
+}
+
+interface Leaving {
+  readonly context: AudioContext;
+  readonly letGo: () => void;
 }
 
 interface Playing {
@@ -69,20 +73,31 @@ const fadeOut = ({ context, source, fade }: Playing, seconds: number): void => {
 const createSpeaker = ({ context: currentContext }: Engine, first: Loudness) => {
   let loudness = first;
   let playing: Playing | undefined;
+  let leaving: Leaving | undefined;
+  const letGoOfLostContext = (): void => {
+    if (leaving && leaving.context !== currentContext()) {
+      leaving.letGo();
+      leaving = undefined;
+    }
+  };
   return {
+    letGoOfLostContext,
     start: (decoded: Decoded | undefined): void => {
       const context = currentContext();
       if (context && decoded && playing?.context !== context) {
         playing = startLoop(context, decoded, loudness.gain);
       }
     },
-    stop: (seconds: number): boolean => {
+    stop: async (seconds: number): Promise<void> => {
       const old = playing;
       playing = undefined;
       if (old) {
+        const { promise, resolve } = Promise.withResolvers<void>();
+        old.source.addEventListener('ended', () => resolve(), { once: true });
+        leaving = { context: old.context, letGo: resolve };
         fadeOut(old, seconds);
+        await promise;
       }
-      return old !== undefined;
     },
     turnTo: (next: Loudness): void => {
       loudness = next;
@@ -91,16 +106,13 @@ const createSpeaker = ({ context: currentContext }: Engine, first: Loudness) => 
   };
 };
 
-export const createLoopPlayer = ({ engine, loudness, wanted, fadeSeconds, wait }: LoopParts): LoopPlayer => {
-  const { start, stop, turnTo } = createSpeaker(engine, loudness);
+export const createLoopPlayer = ({ engine, loudness, wanted, fadeSeconds }: LoopParts): LoopPlayer => {
+  const { start, stop, turnTo, letGoOfLostContext } = createSpeaker(engine, loudness);
   let isChanging = false;
   let decoded: Decoded | undefined;
 
   const swap = async (): Promise<void> => {
-    const seconds = fadeSeconds();
-    if (stop(seconds)) {
-      await wait(seconds);
-    }
+    await stop(fadeSeconds());
     const loop = wanted();
     if (decoded?.loop === loop) {
       return;
@@ -127,6 +139,7 @@ export const createLoopPlayer = ({ engine, loudness, wanted, fadeSeconds, wait }
   return {
     turnTo,
     update: () => {
+      letGoOfLostContext();
       if (!isChanging) {
         isChanging = true;
         inBackground(change);
