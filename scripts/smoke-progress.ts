@@ -63,14 +63,6 @@ const tapTheDoorTwice = async (page: Page): Promise<void> => {
   await shows(page, '.workshop');
 };
 
-export const firstLevelChecks = async (page: Page): Promise<void> => {
-  await tap(page, [CASTLE_DOOR]);
-  await shows(page, '.place');
-  await winCastle1(page);
-  await winCastle2(page);
-  await tapTheDoorTwice(page);
-};
-
 export const finishFirstLevels = async (page: Page): Promise<void> => {
   await page.evaluateOnNewDocument(() => {
     const key = 'silly-machines:progress';
@@ -90,7 +82,7 @@ export const openCastle3 = async (page: Page): Promise<void> => {
   await shows(page, '.level[data-phase]');
 };
 
-export const workshopChecks = async (page: Page): Promise<void> => {
+const workshopChecks = async (page: Page): Promise<void> => {
   check('the game opens in the workshop', await shows(page, '.workshop .sign'));
   check('only the door of the Castle shows', (await count(page, '.door')) === 1);
   await shoot(page, 'workshop');
@@ -104,6 +96,16 @@ export const workshopChecks = async (page: Page): Promise<void> => {
   check('a locked level does nothing', (await count(page, '.place')) === 1 && (await count(page, '.level')) === 0);
   await tap(page, [BACK]);
   check('the way back goes to the workshop', await shows(page, '.workshop'));
+};
+
+export const firstLevelChecks = async (page: Page, url: string): Promise<void> => {
+  await page.goto(url, { waitUntil: 'networkidle2' });
+  await workshopChecks(page);
+  await tap(page, [CASTLE_DOOR]);
+  await shows(page, '.place');
+  await winCastle1(page);
+  await winCastle2(page);
+  await tapTheDoorTwice(page);
 };
 
 const playAgain = async (page: Page): Promise<void> => {

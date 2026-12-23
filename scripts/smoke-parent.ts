@@ -178,6 +178,11 @@ export const parentChecks = async (page: Page, url: string): Promise<void> => {
   await showSpeed(page);
   await winCastle3(page);
   await hideSpeed(page);
+};
+
+export const resetChecks = async (page: Page, url: string): Promise<void> => {
+  await finishFirstLevels(page);
+  await page.goto(url, { waitUntil: 'networkidle2' });
   await resetProgress(page);
 };
 
