@@ -11,6 +11,7 @@ import { SpeedReadout } from './readout/SpeedReadout';
 import { WorkshopRoute } from './session/WorkshopRoute';
 import { Stage, type StageHandle } from './stage/Stage';
 import type { Cue } from '../model/cue';
+import type { Place } from '../model/level';
 import type { ProgressStore } from '../shell/progress';
 import type { Routes, Screen } from './routes';
 import type { SessionController } from './session/controller';
@@ -107,15 +108,11 @@ export const App = (props: AppProps): JSX.Element => {
     props.onCue(TAP);
     open();
   };
+  const openPlace = (place: Place): void => go(() => routes.openPlace(place));
   const screens = (stage: StageHandle): JSX.Element => (
     <Switch>
       <Match when={shown('workshop')}>
-        <WorkshopRoute
-          routes={routes}
-          session={props.session}
-          stage={stage}
-          onOpen={(place) => go(() => routes.openPlace(place))}
-        />
+        <WorkshopRoute routes={routes} session={props.session} stage={stage} onOpen={openPlace} onCue={props.onCue} />
       </Match>
       <Match when={shown('place')} keyed>
         {(screen) => <PlaceRoute {...props} screen={screen} stage={stage} go={go} />}

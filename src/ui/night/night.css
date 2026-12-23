@@ -1,47 +1,124 @@
-.darkness {
+.window-sky,
+.sun-on-the-bed,
+.snore {
   position: absolute;
-  inset: 0;
-  background-color: #16204a;
-  opacity: 0.68;
-  mask-position: center;
-  mask-size: cover;
-}
-
-.darkness.dawn {
-  background-color: #7a4a5c;
-  opacity: 0.4;
-}
-
-.darkness.falls {
-  animation: night-falls 5s ease-in-out 1.6s backwards;
-}
-
-.darkness.fades-in {
-  animation: night-falls 2s ease-in-out;
-}
-
-.darkness.rises {
-  background-color: #7a4a5c;
-  opacity: 0;
-  animation: night-ends 3.6s ease-in-out;
-}
-
-.workshop-goodbye .lamp-light {
-  opacity: 0;
-  animation: lamps-go-off 0.8s ease-out 1.6s backwards;
-}
-
-.night-title .sign {
-  opacity: 0.55;
-}
-
-.window-sky {
-  position: absolute;
+  left: 0;
+  top: 0;
   width: 844px;
   height: 390px;
 }
 
-.wake {
+.window-sky {
+  transition: opacity 3s ease-in-out;
+}
+
+.away {
+  opacity: 0;
+}
+
+.workshop-wake-up .window-sky {
+  transition-duration: 2s;
+}
+
+.lamp-light {
+  transition: opacity 0.25s ease-out;
+}
+
+.lamp-light.off {
+  opacity: 0;
+}
+
+.darkness {
+  position: absolute;
+  inset: 0;
+  mix-blend-mode: multiply;
+  mask-position: center;
+  mask-size: cover;
+  pointer-events: none;
+  transition: opacity 0.6s ease-out;
+}
+
+.darkness.moonlight {
+  background: radial-gradient(circle at 12% 66%, #b3bbe4 9%, #6f7cc0 27%, #5a67ad 48%);
+}
+
+.darkness.first-light {
+  background: radial-gradient(circle at 12% 66%, #fff2e0 12%, #e6c2ba 38%, #d0adb6 72%);
+}
+
+.night-title .darkness {
+  transition-duration: 3s;
+}
+
+.doors {
+  transition: opacity 0.8s ease-in-out;
+}
+
+.night-title.falls .lamp-light,
+.night-title.falls .doors,
+.night-title.falls .window-sky[data-sky='night'] {
+  transition-duration: 2s;
+}
+
+.night-title .sign {
+  filter: brightness(0.68) saturate(0.8);
+}
+
+.night-title .blanket-bump {
+  animation: breathes 3.8s ease-in-out infinite;
+}
+
+.night-title .professor {
+  animation: rises 3.8s ease-in-out infinite;
+}
+
+.night-title.falls .blanket-bump {
+  animation:
+    breathes 3.8s ease-in-out infinite,
+    appears 1.4s ease-out;
+}
+
+.night-title.falls .professor {
+  animation:
+    rises 3.8s ease-in-out infinite,
+    appears 1.4s ease-out;
+}
+
+.night-title.stirs .professor-head {
+  animation: nestles 1.6s ease-in-out;
+}
+
+.night-title.stirs .snore {
+  animation: puffs 1.6s ease-in-out;
+}
+
+.snore path {
+  fill: none;
+  stroke: #f7edc4;
+  stroke-width: 3.4px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0;
+  animation: snores 5.7s linear infinite;
+}
+
+.snore path:nth-child(2) {
+  animation-delay: 1.9s;
+}
+
+.snore path:nth-child(3) {
+  animation-delay: 3.8s;
+}
+
+.snore {
+  transform-origin: 112px 226px;
+}
+
+.sun-on-the-bed {
+  animation: shines 2.6s ease-in-out infinite;
+}
+
+.bedside {
   position: absolute;
   left: 47px;
   top: 0;
@@ -53,7 +130,7 @@
   position: absolute;
   inset: 0;
   overflow: hidden;
-  background: linear-gradient(#f79a6b, #ffd08a 70%);
+  background: linear-gradient(#ee9a86, #f9bb80 40%, #ffd991 68%);
 }
 
 .last-level-cue .sunset {
@@ -63,32 +140,103 @@
   overflow: visible;
 }
 
-@keyframes lamps-go-off {
+.on-the-hill {
+  position: absolute;
+  inset: 0;
+  transform-origin: 212px 345px;
+  transform: translate(30px, 26px) scale(2);
+}
+
+@keyframes appears {
   0% {
+    opacity: 0;
+  }
+
+  100% {
     opacity: 1;
   }
+}
 
+@keyframes breathes {
+  0%,
   100% {
-    opacity: 0;
+    transform: scaleY(1);
+  }
+
+  50% {
+    transform: scaleY(1.05);
   }
 }
 
-@keyframes night-falls {
-  0% {
-    opacity: 0;
+@keyframes rises {
+  0%,
+  100% {
+    translate: 0 0;
   }
 
-  100% {
-    opacity: 0.68;
+  50% {
+    translate: 0 -1.5px;
   }
 }
 
-@keyframes night-ends {
-  0% {
-    opacity: 0.4;
+@keyframes nestles {
+  0%,
+  100% {
+    rotate: 0deg;
   }
 
+  30% {
+    rotate: 11deg;
+  }
+
+  50% {
+    rotate: -7deg;
+  }
+
+  70% {
+    rotate: 5deg;
+  }
+}
+
+@keyframes puffs {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+
+  40% {
+    transform: scale(1.7);
+  }
+}
+
+@keyframes snores {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.5);
+  }
+
+  12% {
+    opacity: 0.9;
+  }
+
+  40% {
+    opacity: 0.8;
+  }
+
+  55%,
   100% {
     opacity: 0;
+    transform: translate(46px, -52px) scale(1.5);
+  }
+}
+
+@keyframes shines {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+
+  50% {
+    opacity: 1;
   }
 }

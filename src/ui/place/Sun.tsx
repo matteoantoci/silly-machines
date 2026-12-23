@@ -8,6 +8,9 @@ export interface SunView {
 
 export const Sun = (props: SunView): JSX.Element => (
   <div class={{ sky: true, [`from-${props.step?.from ?? props.stage}`]: true }} data-sun={props.stage}>
-    <div class={{ sun: true, sinks: props.step !== null }} />
+    <div class={{ evening: true, sinks: props.step !== null }} />
+    <div class="over-the-wall">
+      <div class={{ sun: true, sinks: props.step !== null }} />
+    </div>
   </div>
 );

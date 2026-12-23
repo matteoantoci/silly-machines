@@ -11,6 +11,7 @@ import { watchErrors } from './smoke-page.ts';
 import { parentChecks, parentUprightChecks, resetChecks } from './smoke-parent.ts';
 import { firstLevelChecks } from './smoke-progress.ts';
 import { saveCodeChecks } from './smoke-save-code.ts';
+import { sceneChecks, sceneUprightChecks } from './smoke-scenes.ts';
 import { secondWishChecks } from './smoke-second-wishes.ts';
 import { nightChecks, nightUpdateChecks, sessionChecks } from './smoke-sessions.ts';
 import { uprightChecks } from './smoke-upright.ts';
@@ -40,6 +41,7 @@ const GROUPS: Readonly<Record<string, Group>> = {
   'last-level': onPage(lastLevelChecks),
   'save-code': onPage(saveCodeChecks),
   reset: onPage(resetChecks),
+  scenes: onPage(sceneChecks),
   night: onPage(nightChecks),
   sessions: onPage(sessionChecks),
   'new-part': onPage(newPartChecks),
@@ -50,6 +52,7 @@ const GROUPS: Readonly<Record<string, Group>> = {
   'offline-state': offlineStateChecks,
   'offline-complete': completeOfflineChecks,
   'offline-updated': completeUpdateChecks,
+  'scenes-upright': onPage(sceneUprightChecks),
   'new-part-upright': onPage(newPartUprightChecks),
   'night-update': nightUpdateChecks,
 };

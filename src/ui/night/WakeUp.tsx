@@ -1,25 +1,35 @@
-import { createSignal } from 'solid-js';
+import { createMemo } from 'solid-js';
 import { Sign } from '../workshop/Sign';
 import { DarkWorkshop } from './DarkWorkshop';
-import { after } from './moments';
+import { playScene } from './scene';
+import { Sky } from './Sky';
+import { WAKE_UP_CUES, WAKE_UP_SECONDS, wakeUpAt } from './wake-up-motion';
+import type { Cue } from '../../model/cue';
+import type { Place } from '../../model/level';
 import type { StageHandle } from '../stage/Stage';
 import type { JSX } from '@solidjs/web';
 
-const WAKE_UP_SECONDS = 5;
-const UP_AT = 2.6;
-
 interface WakeUpProps {
   readonly stage: StageHandle;
+  readonly places: readonly Place[];
+  readonly onCue: (cue: Cue) => void;
   readonly onDone: () => void;
 }
 
 export const WakeUp = (props: WakeUpProps): JSX.Element => {
-  const [isAsleep, setIsAsleep] = createSignal(true);
-  after(UP_AT, () => setIsAsleep(false));
-  after(WAKE_UP_SECONDS, () => props.onDone());
+  const { stage, places, onCue, onDone } = props;
+  const time = playScene({ seconds: WAKE_UP_SECONDS, cues: WAKE_UP_CUES, onCue, onDone });
+  const scene = createMemo(() => wakeUpAt(time()));
   return (
     <div class="workshop-wake-up">
-      <DarkWorkshop stage={props.stage} light="rises" isAsleep={isAsleep()}>
+      <DarkWorkshop
+        stage={stage}
+        places={places}
+        pose={scene().pose}
+        lamps={scene().lamps}
+        isDawn
+        sky={<Sky name="dawn" isShown={scene().isNight} />}
+      >
         <Sign />
       </DarkWorkshop>
     </div>

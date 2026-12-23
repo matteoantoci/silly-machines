@@ -1,34 +1,97 @@
-import { onSettled, Show } from 'solid-js';
+import { createSignal, onCleanup, onSettled, Show } from 'solid-js';
 import { openUpdateWindow } from '../../shell/update';
 import { ParentEntry } from '../parent/ParentEntry';
+import { ASLEEP } from '../professor/pose';
 import { DarkWorkshop } from './DarkWorkshop';
+import { Sky } from './Sky';
+import { Snore } from './Snore';
+import type { Place } from '../../model/level';
 import type { StageHandle } from '../stage/Stage';
+import type { NightScene } from './goodbye-motion';
 import type { JSX } from '@solidjs/web';
+import type { Accessor } from 'solid-js';
+
+const STIR_MS = 1600;
+const FIRST_FRAME_MS = 50;
+const LAMPS_ON: NightScene['lamps'] = [true, true];
+const LAMPS_OFF: NightScene['lamps'] = [false, false];
 
 interface NightTitleProps {
   readonly stage: StageHandle;
+  readonly places: readonly Place[];
   readonly fadesIn: boolean;
   readonly isReadyToWake: boolean;
   readonly onWake: () => void;
   readonly onParent: () => void;
 }
 
-export const NightTitle = (props: NightTitleProps): JSX.Element => {
-  onSettled(openUpdateWindow);
-  const light = (): 'dawn' | 'fades-in' | 'night' => {
-    if (props.isReadyToWake) {
-      return 'dawn';
-    }
-    return props.fadesIn ? 'fades-in' : 'night';
+const createStir = (): { readonly isStirring: Accessor<boolean>; readonly stir: () => void } => {
+  const [isStirring, setIsStirring] = createSignal(false);
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  onCleanup(() => clearTimeout(timer));
+  return {
+    isStirring,
+    stir: () => {
+      if (!isStirring()) {
+        setIsStirring(true);
+        timer = setTimeout(() => setIsStirring(false), STIR_MS);
+      }
+    },
   };
+};
+
+const createNightfall = (fadesIn: boolean): Accessor<boolean> => {
+  const [isDark, setIsDark] = createSignal(!fadesIn);
+  onSettled(() => {
+    const timer = setTimeout(setIsDark, FIRST_FRAME_MS, true);
+    return () => clearTimeout(timer);
+  });
+  return isDark;
+};
+
+const SunOnTheBed = (): JSX.Element => (
+  <svg class="sun-on-the-bed" viewBox="0 0 844 390">
+    <radialGradient id="sunlight">
+      <stop offset="0.45" stop-color="#ffd24a" stop-opacity="0.85" />
+      <stop offset="0.75" stop-color="#ffd76a" stop-opacity="0.3" />
+      <stop offset="1" stop-color="#ffd76a" stop-opacity="0" />
+    </radialGradient>
+    <ellipse cx="92" cy="258" rx="128" ry="98" fill="url(#sunlight)" />
+  </svg>
+);
+
+export const NightTitle = (props: NightTitleProps): JSX.Element => {
+  const { stage, places, fadesIn } = props;
+  onSettled(openUpdateWindow);
+  const { isStirring, stir } = createStir();
+  const isDark = createNightfall(fadesIn);
+  const touch = (): void => (props.isReadyToWake ? props.onWake() : stir());
   return (
-    <div class={{ 'night-title': true, ready: props.isReadyToWake }}>
-      <DarkWorkshop stage={props.stage} light={light()} isAsleep>
-        <Show when={props.isReadyToWake}>
-          <button type="button" class="wake" onPointerDown={() => props.onWake()} />
+    <div class={{ 'night-title': true, ready: props.isReadyToWake, stirs: isStirring(), falls: fadesIn }}>
+      <DarkWorkshop
+        stage={stage}
+        places={places}
+        pose={ASLEEP}
+        lamps={isDark() ? LAMPS_OFF : LAMPS_ON}
+        isDawn={props.isReadyToWake}
+        sky={
+          <>
+            <Sky name="night" isShown={isDark()} />
+            <Sky name="dawn" isShown={props.isReadyToWake} />
+          </>
+        }
+        behindTheBed={
+          <Show when={props.isReadyToWake}>
+            <SunOnTheBed />
+          </Show>
+        }
+      >
+        <Show when={!props.isReadyToWake}>
+          <Snore />
         </Show>
+        <button type="button" class="bedside" onPointerDown={touch} />
       </DarkWorkshop>
-      <ParentEntry stage={props.stage} onPass={props.onParent} />
+      <ParentEntry stage={stage} onPass={props.onParent} />
     </div>
   );
 };

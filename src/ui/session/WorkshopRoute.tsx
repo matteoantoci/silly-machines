@@ -5,6 +5,7 @@ import { Goodbye } from '../night/Goodbye';
 import { NightTitle } from '../night/NightTitle';
 import { WakeUp } from '../night/WakeUp';
 import { Workshop } from '../workshop/Workshop';
+import type { Cue } from '../../model/cue';
 import type { Place } from '../../model/level';
 import type { Routes } from '../routes';
 import type { StageHandle } from '../stage/Stage';
@@ -16,15 +17,17 @@ interface WorkshopRouteProps {
   readonly session: SessionController;
   readonly stage: StageHandle;
   readonly onOpen: (place: Place) => void;
+  readonly onCue: (cue: Cue) => void;
 }
 
 export const WorkshopRoute = (props: WorkshopRouteProps): JSX.Element => {
-  const { routes, session, stage } = props;
+  const { routes, session, stage, onCue } = props;
+  const places = placesOf(LEVELS);
   return (
     <Switch
       fallback={
         <Workshop
-          places={placesOf(LEVELS)}
+          places={places}
           stage={stage}
           onOpen={props.onOpen}
           onParent={routes.openParentArea}
@@ -33,14 +36,15 @@ export const WorkshopRoute = (props: WorkshopRouteProps): JSX.Element => {
       }
     >
       <Match when={routes.scene() === 'wake-up'}>
-        <WakeUp stage={stage} onDone={routes.endScene} />
+        <WakeUp stage={stage} places={places} onCue={onCue} onDone={routes.endScene} />
       </Match>
       <Match when={routes.scene() === 'goodbye'}>
-        <Goodbye stage={stage} onDone={routes.endScene} />
+        <Goodbye stage={stage} places={places} onCue={onCue} onDone={routes.endScene} />
       </Match>
       <Match when={session.state().kind === 'asleep'}>
         <NightTitle
           stage={stage}
+          places={places}
           fadesIn={session.fadesToNight()}
           isReadyToWake={session.isReadyToWake()}
           onWake={routes.wake}

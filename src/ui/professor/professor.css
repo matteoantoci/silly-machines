@@ -1,0 +1,34 @@
+.professor {
+  position: absolute;
+}
+
+.professor .squash {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 100%;
+}
+
+.professor .arm-window,
+.professor-body,
+.professor-head,
+.professor .lids-and-mouth {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.professor img {
+  position: absolute;
+}
+
+.professor i {
+  position: absolute;
+  border-radius: 50%;
+  background-color: #1d1a1a;
+}
+
+.workshop .professor i {
+  transition: transform 0.18s ease-out;
+}

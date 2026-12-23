@@ -19,6 +19,8 @@ export const LAMP_LIGHTS: readonly LayerLook[] = [
 
 export const BED: LayerLook = { picture: 'bed', left: 20, top: 213, width: 151, height: 105 };
 
+export const BLANKET: LayerLook = { picture: 'blanket', left: 57.6, top: 248.9, width: 113.4, height: 54.3 };
+
 export const PROFESSOR_FOOT: Point = { x: 212, y: 345 };
 
 const DOORS = { first: 318, step: 104, middle: 227 } as const;
