@@ -3,7 +3,6 @@ node_modules/
 .vitest/
 dist/
 dev-dist/
-.vitest/
 *.tsbuildinfo
 
 # Local spec, tickets and prototypes: not published
