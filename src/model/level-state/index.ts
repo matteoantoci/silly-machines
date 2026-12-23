@@ -35,11 +35,14 @@ const canTapMachine = ({ isLast, phase: { kind } }: LevelState): boolean =>
   kind !== 'run' && kind !== 'reset' && !(isLast && kind === 'ended');
 
 export const tapLevel = (state: LevelState, point: Point, now: number): Step => {
+  if (!isTouch(point)) {
+    return { state, cues: [] };
+  }
   const touched = { ...state, quietSince: now };
   if (state.menu !== null) {
     return tapMenu(touched, state.menu.gap, point);
   }
-  if (!isTouch(point) || !canTapMachine(state)) {
+  if (!canTapMachine(state)) {
     return { state, cues: [] };
   }
   return state.phase.kind === 'opening'

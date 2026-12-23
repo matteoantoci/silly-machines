@@ -22,6 +22,8 @@ const useMenu = async (page: Page): Promise<void> => {
   check('a tap on a gap opens its menu', (await read(page, 'menu')) === '0');
   await wait(400);
   await shoot(page, 'menu');
+  await tap(page, [GO_IN_THE_SIDE_ZONE]);
+  check('a touch at the side of the screen leaves the menu open', (await read(page, 'menu')) === '0');
   await tap(page, [BESIDE_THE_MENU]);
   check('a tap outside closes the menu', (await read(page, 'menu')) === '');
   check('the closed menu placed no part', (await read(page, 'placement')) === '- - -');
