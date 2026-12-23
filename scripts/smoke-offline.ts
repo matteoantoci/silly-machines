@@ -8,6 +8,7 @@ import type { CDPSession, Page } from 'puppeteer-core';
 
 const SHARPNESS = 1;
 const LONGEST_WAIT = 30_000;
+const RETURN_EVERY = 500;
 const LONG_ENOUGH_TO_RELOAD = 1500;
 const FIRST_GAP = { x: 208, y: 206 } as const;
 
@@ -30,10 +31,6 @@ const showsVersion = async (page: Page, version: number): Promise<boolean> => {
   }
 };
 
-const comeBackToTheApp = async (page: Page): Promise<void> => {
-  await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
-};
-
 const playOffline = async (page: Page, site: Site): Promise<void> => {
   const session = await page.createCDPSession();
   const audio = await recordAudio(session);
@@ -50,7 +47,16 @@ const playOffline = async (page: Page, site: Site): Promise<void> => {
 
 const publish = async (page: Page, site: Site, version: number): Promise<void> => {
   site.publish(version);
-  await comeBackToTheApp(page);
+  await page.waitForFunction(
+    async (next) => {
+      document.dispatchEvent(new Event('visibilitychange'));
+      const registration = await navigator.serviceWorker.getRegistration();
+      const isFound = registration?.installing !== null || registration.waiting !== null;
+      return isFound || document.documentElement.dataset['version'] === next;
+    },
+    { timeout: LONGEST_WAIT, polling: RETURN_EVERY },
+    String(version)
+  );
 };
 
 const isUndisturbed = async (page: Page): Promise<boolean> => {

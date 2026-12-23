@@ -9,17 +9,18 @@ export interface Point {
 
 const SHOTS = process.env['SMOKE_SHOTS'];
 const LONGEST_RUN = 25_000;
-const results: string[] = [];
+const failures: string[] = [];
 
 export const check = (name: string, isRight: boolean, detail = ''): void => {
-  results.push(`${isRight ? 'PASS' : 'FAIL'}  ${name}${detail === '' ? '' : `  (${detail})`}`);
+  console.log(`${isRight ? 'PASS' : 'FAIL'}  ${name}${detail === '' ? '' : `  (${detail})`}`);
+  if (!isRight) {
+    failures.push(name);
+  }
 };
 
 export const report = (): void => {
-  console.log(results.join('\n'));
-  const failures = results.filter((line) => line.startsWith('FAIL'));
   if (failures.length > 0) {
-    throw new Error(`${failures.length} smoke checks failed.`);
+    throw new Error(`${failures.length} smoke checks failed: ${failures.join(', ')}`);
   }
 };
 
