@@ -1,10 +1,11 @@
 import { setTimeout as wait } from 'node:timers/promises';
-import { check, reaches, read, shoot, tap, type Point } from './smoke-page.ts';
+import { check, reaches, read, shoot, shows, tap, type Point } from './smoke-page.ts';
 import type { Page } from 'puppeteer-core';
 
 const CASTLE_DOOR: Point = { x: 318, y: 230 };
 const LEVEL_1: Point = { x: 107, y: 166 };
 const LEVEL_2: Point = { x: 233, y: 166 };
+const DOOR_OVER_LEVEL_3: Point = { x: 330, y: 180 };
 const LEVEL_3: Point = { x: 359, y: 166 };
 const LEVEL_4: Point = { x: 485, y: 166 };
 const BACK: Point = { x: 70, y: 25 };
@@ -23,34 +24,25 @@ const WIN = 'cushion cheese fan';
 const count = async (page: Page, selector: string): Promise<number> =>
   page.$$eval(selector, (elements) => elements.length);
 
-const shows = async (page: Page, selector: string): Promise<boolean> => {
-  try {
-    await page.waitForSelector(selector, { timeout: 5000 });
-    return true;
-  } catch {
-    return false;
-  }
-};
-
 const playLevel = async (page: Page, number: Point, parts: readonly Point[]): Promise<void> => {
   await tap(page, [number]);
-  await page.waitForSelector('.level[data-phase]');
+  await shows(page, '.level[data-phase]');
   await reaches(page, 'opening');
   await tap(page, [EMPTY_WALL]);
   await reaches(page, 'build');
   await tap(page, [...parts, GO]);
 };
 
-export const firstLevelChecks = async (page: Page): Promise<void> => {
-  await page.waitForSelector('.workshop');
-  await tap(page, [CASTLE_DOOR]);
-  await page.waitForSelector('.place');
+const winCastle1 = async (page: Page): Promise<void> => {
   await playLevel(page, LEVEL_1, [FIRST_GAP, SECOND_OF_TWO_PLATES]);
   check('Castle 1 is won with its cushion', await reaches(page, 'ended'));
   await shoot(page, 'castle-1');
   await tap(page, [ARROW]);
   check('the first ending gives the first face', await shows(page, '.number.new.finished[data-number="1"] .face'));
   check('the next level opens and pulses', await shows(page, '.number.open.next[data-number="2"]'));
+};
+
+const winCastle2 = async (page: Page): Promise<void> => {
   await playLevel(page, LEVEL_2, [FIRST_GAP, FIRST_OF_TWO_PLATES, GHOST_GAP, BOOT_AT_THE_GHOST_GAP]);
   check('Castle 2 is won with its cushion and its boot', await reaches(page, 'ended'));
   await shoot(page, 'castle-2');
@@ -58,15 +50,43 @@ export const firstLevelChecks = async (page: Page): Promise<void> => {
   check('Castle 3 opens after Castle 2', await shows(page, '.number.open.next[data-number="3"]'));
   await wait(LONGEST_POP);
   await shoot(page, 'two-faces');
+};
+
+const tapTheDoorTwice = async (page: Page): Promise<void> => {
   await tap(page, [BACK]);
+  await shows(page, '.workshop');
+  await wait(LONGEST_POP);
+  await tap(page, [DOOR_OVER_LEVEL_3, DOOR_OVER_LEVEL_3]);
+  await wait(LONGEST_POP);
+  check('a double tap on a door opens no level', (await count(page, '.place')) === 1);
+  await tap(page, [BACK]);
+  await shows(page, '.workshop');
+};
+
+export const firstLevelChecks = async (page: Page): Promise<void> => {
+  await tap(page, [CASTLE_DOOR]);
+  await shows(page, '.place');
+  await winCastle1(page);
+  await winCastle2(page);
+  await tapTheDoorTwice(page);
+};
+
+export const finishFirstLevels = async (page: Page): Promise<void> => {
+  await page.evaluateOnNewDocument(() => {
+    const key = 'silly-machines:progress';
+    const finished = ['castle-1', 'castle-2'];
+    if (localStorage.getItem(key) === null) {
+      localStorage.setItem(key, JSON.stringify({ version: 1, finished, placements: {}, seenParts: [] }));
+    }
+  });
 };
 
 export const openCastle3 = async (page: Page): Promise<void> => {
-  await page.waitForSelector('.workshop');
+  await shows(page, '.workshop');
   await tap(page, [CASTLE_DOOR]);
-  await page.waitForSelector('.place');
+  await shows(page, '.place');
   await tap(page, [LEVEL_3]);
-  await page.waitForSelector('.level[data-phase]');
+  await shows(page, '.level[data-phase]');
 };
 
 export const workshopChecks = async (page: Page): Promise<void> => {
@@ -86,9 +106,12 @@ export const workshopChecks = async (page: Page): Promise<void> => {
 };
 
 const playAgain = async (page: Page): Promise<void> => {
-  await tap(page, [LEVEL_3, BACK]);
-  check('the way back works before the level is ready', await shows(page, '.place'));
   await tap(page, [LEVEL_3]);
+  await shows(page, '.arrow.back');
+  await tap(page, [BACK]);
+  check('the way back works in the opening scene', await shows(page, '.place'));
+  await tap(page, [LEVEL_3]);
+  await shows(page, '.level[data-phase]');
   await reaches(page, 'build');
   check('a finished level opens again with its parts', (await read(page, 'placement')) === WIN);
   check('the arrow waits for the ending', (await count(page, '.arrow.onward')) === 0);
@@ -104,6 +127,7 @@ const playAgain = async (page: Page): Promise<void> => {
 
 const reloadInALevel = async (page: Page): Promise<void> => {
   await tap(page, [LEVEL_3]);
+  await shows(page, '.level[data-phase]');
   await reaches(page, 'build');
   await tap(page, [FIRST_GAP, FAN_AT_THE_FIRST_GAP]);
   const placement = await read(page, 'placement');

@@ -9,6 +9,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "smoke": "vite build && node scripts/smoke.ts",
+    "icon": "node scripts/icon.ts",
     "pictures": "node scripts/pictures.ts",
     "fmt": "oxfmt .",
     "fmt:check": "oxfmt --check .",
@@ -27,6 +28,7 @@
   "devDependencies": {
     "@solidjs/vite-plugin": "^3.0.1",
     "@types/node": "^26.6.12",
+    "@vite-pwa/assets-generator": "^2.0.0",
     "knip": "^6.48.0",
     "oxc-config-ai-guardrails": "^1.1.0",
     "oxfmt": "^0.79.0",

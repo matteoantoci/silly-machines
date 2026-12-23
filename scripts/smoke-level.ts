@@ -54,6 +54,13 @@ const win = async (page: Page): Promise<void> => {
   check('go plays the same machine again', (await reaches(page, 'run')) && (await read(page, 'stop')) === '');
 };
 
+export const winCastle3 = async (page: Page): Promise<boolean> => {
+  await reaches(page, 'build');
+  await tap(page, [GAPS.first, PLATES.first.cushion, GAPS.second, PLATES.second.cheese, GAPS.third, PLATES.third.fan]);
+  await tap(page, [GO]);
+  return reaches(page, 'ended');
+};
+
 export const levelChecks = async (page: Page, audio: AudioRecord): Promise<void> => {
   await openingChecks(page);
   check('the level opens', await reaches(page, 'build'));

@@ -1,4 +1,5 @@
-import { For } from 'solid-js';
+import { For, onSettled } from 'solid-js';
+import { openUpdateWindow } from '../../shell/update';
 import { Face } from '../buttons/Face';
 import { lookOf } from '../look/look';
 import { PLACES } from '../look/places';
@@ -16,22 +17,30 @@ interface WorkshopProps {
   readonly onOpen: (place: Place) => void;
 }
 
-export const Workshop = (props: WorkshopProps): JSX.Element => (
-  <div class="workshop">
-    <Points stage={props.stage}>
-      <Room />
-      <div class="sign">Silly Machines</div>
-      <div class="doors">
-        <For each={props.places}>
-          {(place) => (
-            <button type="button" class={`door ${place}`} data-place={place} onPointerDown={() => props.onOpen(place)}>
-              <span class="leaf">
-                <Face character={lookOf(PLACES, place).doorCharacter} size={FACE_SIZE} />
-              </span>
-            </button>
-          )}
-        </For>
-      </div>
-    </Points>
-  </div>
-);
+export const Workshop = (props: WorkshopProps): JSX.Element => {
+  onSettled(openUpdateWindow);
+  return (
+    <div class="workshop">
+      <Points stage={props.stage}>
+        <Room />
+        <div class="sign">Silly Machines</div>
+        <div class="doors">
+          <For each={props.places}>
+            {(place) => (
+              <button
+                type="button"
+                class={`door ${place}`}
+                data-place={place}
+                onPointerDown={() => props.onOpen(place)}
+              >
+                <span class="leaf">
+                  <Face character={lookOf(PLACES, place).doorCharacter} size={FACE_SIZE} />
+                </span>
+              </button>
+            )}
+          </For>
+        </div>
+      </Points>
+    </div>
+  );
+};

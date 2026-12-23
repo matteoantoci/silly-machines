@@ -2,8 +2,11 @@ import { withPage } from './chrome.ts';
 import { withServer } from './server.ts';
 import { recordAudio } from './smoke-audio.ts';
 import { levelChecks } from './smoke-level.ts';
+import { offlineChecks } from './smoke-offline.ts';
 import { check, report } from './smoke-page.ts';
 import { firstLevelChecks, openCastle3, progressChecks, workshopChecks } from './smoke-progress.ts';
+import { readoutChecks } from './smoke-readout.ts';
+import { uprightChecks } from './smoke-upright.ts';
 import type { Page } from 'puppeteer-core';
 
 const SHARPNESS = 3;
@@ -24,5 +27,10 @@ const smoke = async (page: Page, url: string): Promise<void> => {
   check('the page has no error', errors.length === 0, errors.join('; '));
 };
 
-await withServer('smoke', async (url) => withPage(SHARPNESS, async (page) => smoke(page, url)));
+await withServer('smoke', async (url) => {
+  await withPage(SHARPNESS, async (page) => smoke(page, url));
+  await withPage(SHARPNESS, async (page) => uprightChecks(page, url));
+  await withPage(SHARPNESS, async (page) => readoutChecks(page, url));
+});
+await offlineChecks();
 report();

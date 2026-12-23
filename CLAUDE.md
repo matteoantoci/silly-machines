@@ -23,7 +23,14 @@ Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/ag
 
 - `pnpm check`: every check of the pre-commit hook.
 - `pnpm smoke`: builds the game and plays it with taps in Chrome. `SMOKE_SHOTS=<folder>` keeps its pictures.
+- `pnpm icon`: makes the app icon and the launch pictures again from the dragon. An installed app keeps its old icon until the parent adds it again.
 - `pnpm pictures castle-3`: pictures of the solutions and of each run with one other part, in `.scratch/pictures/`. `pnpm pictures` alone lists the options.
+- A push to `master` runs `pnpm check` and `pnpm smoke`, then deploys the tested build to GitHub Pages (`.github/workflows/deploy.yml`).
+
+## On the iPhone
+
+- A hold of 3 s at the top centre opens the speed readout, and a second hold closes it. Low Power Mode limits the game to 30 frames per second.
+- An update loads in the background and applies only in the workshop before a touch. When the child touches at once, the next open or the way back to the workshop applies it.
 
 ## Repository rules
 

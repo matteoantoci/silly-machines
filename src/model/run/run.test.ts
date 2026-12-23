@@ -1,8 +1,9 @@
 import { beforeAll, describe, expect, test } from 'vitest';
-import { sampleGap, sampleLevel, shortEnding } from '../check/sample-level';
+import { sampleGap, sampleLevel } from '../check/sample-level';
 import { castle3 } from '../levels/castle-3';
+import { castle4 } from '../levels/castle-4';
 import { run, startPhysics, type Run } from './index';
-import type { Level } from '../level';
+import type { Level, Piece } from '../level';
 import type { Part } from '../parts';
 
 beforeAll(startPhysics);
@@ -133,7 +134,7 @@ describe('a part that something touches', () => {
   });
 });
 
-const onTheBoot = (ballX: number, starts: 'touch' | 'power' = 'touch'): Run =>
+const onTheBoot = (ballX: number, starts: 'touch' | 'power' = 'touch', more: readonly Piece[] = []): Run =>
   run(
     {
       ...sampleLevel,
@@ -142,6 +143,7 @@ const onTheBoot = (ballX: number, starts: 'touch' | 'power' = 'touch'): Run =>
       pieces: [
         { kind: 'ball', id: 'ball', x: ballX, y: 200, radius: 11, isHeld: true },
         { kind: 'target', id: 'bell', x: 700, y: 20, width: 20, height: 20 },
+        ...more,
       ],
     },
     ['boot']
@@ -163,7 +165,15 @@ describe('the boot', () => {
   });
 
   test('kicks the same thing one time, does not move, and squeaks', () => {
-    const { kicksAt, positionsAt, seconds, cues } = onTheBoot(430);
+    const wall = [338, 312, 286, 260].map((base): Piece => ({
+      kind: 'part',
+      id: `wall-${base}`,
+      part: 'cushion',
+      x: 560,
+      base,
+      starts: 'touch',
+    }));
+    const { kicksAt, positionsAt, seconds, cues } = onTheBoot(430, 'touch', wall);
 
     expect(kicksAt.get('gap-0')).toHaveLength(1);
     expect(cues.filter(({ sound }) => sound === 'squeak')).toHaveLength(1);
@@ -191,12 +201,12 @@ describe('the boot', () => {
 });
 
 describe('the tub', () => {
-  test('catches a ball that falls in it, and splashes one time where the ball went in', () => {
+  test('catches a ball that falls in it, and splashes where the ball went in', () => {
     const played = run(
       {
         ...sampleLevel,
         pieces: [
-          { kind: 'ball', id: 'ball', x: 300, y: 150, radius: 11, isHeld: true },
+          { kind: 'ball', id: 'ball', x: 300, y: 30, radius: 11, isHeld: true },
           { kind: 'tub', id: 'tub', left: 250, right: 350, base: 338 },
           { kind: 'target', id: 'bell', x: 700, y: 20, width: 20, height: 20 },
         ],
@@ -209,32 +219,32 @@ describe('the tub', () => {
     expect(splashes[0]!.x).toBeCloseTo(300, 0);
     expect(played.positionsAt(played.seconds)['ball']!.x).toBeCloseTo(300, 0);
   });
+
+  test('splashes one time, also when the ball hits its side after that', () => {
+    const { splashes } = run(castle4, ['cheese', null, null]);
+
+    expect(splashes.get('tub')).toHaveLength(1);
+  });
 });
+
+const settledPositions = (): readonly ReturnType<Run['positionsAt']>[] => {
+  const { endingAt, seconds, positionsAt } = run(castle4, castle4.solutions[0]!);
+  return [positionsAt(endingAt!), positionsAt(seconds)];
+};
 
 describe('a wish that rests on the ground after the win', () => {
   test('goes upright to its place before the ending starts, and stays there', () => {
-    const rest = { x: -95, y: 0 };
-    const level: Level = {
-      ...sampleLevel,
-      ending: { ...shortEnding, delay: 0.9, rest },
-      pieces: [
-        { kind: 'shelf', left: 560, right: 600, y: 240 },
-        { kind: 'ball', id: 'ball', x: 550, y: 40, radius: 11, isHeld: true },
-        { kind: 'wish', id: 'trousers', x: 618, base: 240 },
-        { kind: 'mat', id: 'mat', x: 640, base: 338, width: 100 },
-        { kind: 'character', x: 720, base: 338, discs: [{ x: 750, y: 290, radius: 30 }] },
-      ],
-      goal: { mover: 'trousers', target: 'mat' },
-    };
-    const { endingAt, seconds, positionsAt } = run(level, [null]);
-
-    expect(positionsAt(seconds)['ball']!.x).toBeLessThan(600);
-
-    for (const t of [endingAt!, seconds]) {
-      const { x, y, angle } = positionsAt(t)['trousers']!;
-      expect(x).toBeCloseTo(625, 0);
+    for (const positions of settledPositions()) {
+      const { x, y, angle } = positions['oil-can']!;
+      expect(x).toBeCloseTo(689.7, 0);
       expect(y).toBeCloseTo(338, 0);
       expect(angle).toBeCloseTo(0, 1);
+    }
+  });
+
+  test('has no ball beside it in the ending', () => {
+    for (const { marble } of settledPositions()) {
+      expect(marble!.x).toBeLessThan(656);
     }
   });
 });

@@ -144,7 +144,16 @@ describe('the check of one level', () => {
         ],
       },
     ],
-    ['the part', { gaps: [sampleGap({ x: 430.2 })] }],
+    [
+      'the part',
+      {
+        gaps: [sampleGap({ x: 430.3 })],
+        pieces: [
+          { kind: 'ball', id: 'ball', x: 420, y: -150, radius: 11, isHeld: false },
+          { kind: 'target', id: 'bell', x: 560, y: 300, width: 30, height: 38 },
+        ],
+      },
+    ],
   ])('reports a level that ends in another way when %s moves half a point', (_, change) => {
     const level = { ...sampleLevel, ...change };
 

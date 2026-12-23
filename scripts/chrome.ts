@@ -1,6 +1,6 @@
 import { launch, type Browser, type Page } from 'puppeteer-core';
 
-const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+const CHROME = process.env['CHROME'] ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const IPHONE_12 = { width: 844, height: 390, isMobile: true, hasTouch: true, isLandscape: true } as const;
 
 export const withPage = async (sharpness: number, use: (page: Page) => Promise<void>): Promise<void> => {
