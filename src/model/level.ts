@@ -21,7 +21,8 @@ export interface Disc extends Point {
 
 export type ChainEvent =
   | { readonly mover: string; readonly touches: string }
-  | { readonly mover: string; readonly below: number };
+  | { readonly mover: string; readonly below: number }
+  | { readonly mover: string; readonly beyond: number };
 
 export interface Gap {
   readonly x: number;
@@ -34,6 +35,13 @@ export interface Gap {
 export type Piece =
   | { readonly kind: 'ramp'; readonly from: Point; readonly to: Point }
   | { readonly kind: 'shelf'; readonly left: number; readonly right: number; readonly y: number }
+  | {
+      readonly kind: 'wall';
+      readonly left: number;
+      readonly right: number;
+      readonly top: number;
+      readonly base: number;
+    }
   | { readonly kind: 'button'; readonly id: string; readonly x: number; readonly base: number }
   | ({ readonly kind: 'ball'; readonly id: string; readonly isHeld: boolean } & Disc)
   | {

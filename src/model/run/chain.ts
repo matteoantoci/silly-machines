@@ -17,12 +17,15 @@ const joins = ({ sides: [a, b] }: Contact, one: string, two: string): boolean =>
 const isTouch = (event: ChainEvent, contact: Contact): boolean =>
   'touches' in event && joins(contact, event.mover, event.touches);
 
-const isFall = (event: ChainEvent, { find }: Machine): boolean => {
-  if (!('below' in event)) {
+const isPlace = (event: ChainEvent, { find }: Machine): boolean => {
+  if ('touches' in event) {
     return false;
   }
-  const mover = find(event.mover);
-  return mover !== undefined && mover.body.translation().y * UNIT > event.below;
+  const spot = find(event.mover)?.body.translation();
+  if (!spot) {
+    return false;
+  }
+  return 'below' in event ? spot.y * UNIT > event.below : spot.x * UNIT > event.beyond;
 };
 
 export const createChain = ({ gaps, goal }: Level, machine: Machine): Chain => {
@@ -46,7 +49,7 @@ export const createChain = ({ gaps, goal }: Level, machine: Machine): Chain => {
         wonAt = contact.at;
       }
     },
-    look: () => pass((event) => isFall(event, machine)),
+    look: () => pass((event) => isPlace(event, machine)),
     isMoving: () => alive().some((thing) => speedOf(thing) > STILL_SPEED),
     wonAt: () => wonAt,
     stoppedAt: () => (wonAt !== null || firstNotPassed() === -1 ? null : firstNotPassed()),

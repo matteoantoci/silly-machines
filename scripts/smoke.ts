@@ -1,6 +1,7 @@
 import { withPage } from './chrome.ts';
 import { withServer } from './server.ts';
 import { recordAudio } from './smoke-audio.ts';
+import { harderLevelChecks } from './smoke-harder.ts';
 import { levelChecks } from './smoke-level.ts';
 import { offlineStateChecks } from './smoke-offline-state.ts';
 import { offlineChecks } from './smoke-offline.ts';
@@ -31,6 +32,7 @@ const smoke = async (page: Page, url: string): Promise<void> => {
 
 await withServer('smoke', async (url) => {
   await withPage(SHARPNESS, async (page) => smoke(page, url));
+  await withPage(SHARPNESS, async (page) => harderLevelChecks(page, url));
   await withPage(SHARPNESS, async (page) => uprightChecks(page, url));
   await withPage(SHARPNESS, async (page) => parentChecks(page, url));
   await withPage(SHARPNESS, async (page) => parentUprightChecks(page, url));

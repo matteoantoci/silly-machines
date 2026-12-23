@@ -82,6 +82,10 @@ const frameOf = (piece: Piece): readonly Shape[] => {
     const { left, right, y } = piece;
     return [block((left + right) / 2, y + PLANK / 2, { width: right - left, height: PLANK })];
   }
+  if (piece.kind === 'wall') {
+    const { left, right, top, base: foot } = piece;
+    return [block((left + right) / 2, (top + foot) / 2, { width: right - left, height: foot - top })];
+  }
   if (piece.kind === 'dominoes') {
     return leftsOf(piece).map((left) =>
       block(left + DOMINO.width + FOOT_STOP.distance, piece.base - FOOT_STOP.height / 2, FOOT_STOP)
@@ -127,6 +131,7 @@ const planTower: PlanOf<'tower'> = ({ id, x, base: y, top, left, right, tilt }) 
 const PLANS: { readonly [Kind in Piece['kind']]: PlanOf<Kind> } = {
   ramp: () => [],
   shelf: () => [],
+  wall: () => [],
   button: ({ id, x, base: y }) => [
     fixture(id, [block(x + 2, y - 14, { width: 16, height: 28 })], { material: MATERIALS.button }),
   ],
