@@ -164,7 +164,7 @@ describe('the boot', () => {
     expect(positionsAt(at! + 0.4)['ball']!.x).toBeLessThan(260);
   });
 
-  test('kicks the same thing one time, does not move, and squeaks', () => {
+  test('kicks the same thing one time with its own sound, and does not move', () => {
     const wall = [338, 312, 286, 260].map((base): Piece => ({
       kind: 'part',
       id: `wall-${base}`,
@@ -176,7 +176,7 @@ describe('the boot', () => {
     const { kicksAt, positionsAt, seconds, cues } = onTheBoot(430, 'touch', wall);
 
     expect(kicksAt.get('gap-0')).toHaveLength(1);
-    expect(cues.filter(({ sound }) => sound === 'squeak')).toHaveLength(1);
+    expect(cues.filter(({ sound }) => sound === 'kick')).toHaveLength(1);
     expect(positionsAt(seconds)['gap-0']).toEqual(positionsAt(0)['gap-0']);
   });
 
