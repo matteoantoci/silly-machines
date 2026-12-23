@@ -5,6 +5,7 @@ import { Face } from '../buttons/Face';
 import { lookOf } from '../look/look';
 import { PLACES } from '../look/places';
 import { Points } from '../stage/Points';
+import { Sun, type SunView } from './Sun';
 import type { Level, LevelId, Place } from '../../model/level';
 import type { LevelButton } from '../../model/level-buttons';
 import type { StageHandle } from '../stage/Stage';
@@ -43,6 +44,7 @@ interface PlaceScreenProps {
   readonly place: Place;
   readonly buttons: readonly LevelButton[];
   readonly newFace: LevelId | null;
+  readonly sun: SunView;
   readonly stage: StageHandle;
   readonly onOpen: (level: Level) => void;
   readonly onBack: () => void;
@@ -52,6 +54,7 @@ export const PlaceScreen = (props: PlaceScreenProps): JSX.Element => (
   <div class="place" data-place={props.place}>
     <img class="backdrop" src={lookOf(PICTURE_FILES, lookOf(PLACES, props.place).background)} alt="" />
     <Points stage={props.stage}>
+      <Sun {...props.sun} />
       <ArrowButton kind="back" onPress={props.onBack} />
       <div class="numbers">
         <For each={props.buttons}>

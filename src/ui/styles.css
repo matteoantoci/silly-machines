@@ -1,7 +1,9 @@
 @import './buttons/arrow.css';
 @import './buttons/face.css';
+@import './night/night.css';
 @import './parent/parent.css';
 @import './place/place.css';
+@import './place/sun.css';
 @import './workshop/workshop.css';
 
 html {

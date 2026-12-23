@@ -1,14 +1,18 @@
 import { render } from '@solidjs/web';
 import { LEVELS } from './model/levels';
 import { startPhysics } from './model/run';
-import { onHide } from './shell/hide';
-import { browserTexts, openProgress } from './shell/progress';
+import { onHide, onShow } from './shell/hide';
+import { playDayOf } from './shell/play-day';
+import { openProgress } from './shell/progress';
+import { openSessionStore } from './shell/session';
 import { openSoundSwitches } from './shell/switches';
+import { browserTexts } from './shell/texts';
 import { watchUpdates } from './shell/update';
 import { installSound } from './sound';
 import { App } from './ui/App';
 import { playLoops } from './ui/loops';
 import { createRoutes } from './ui/routes';
+import { createSession } from './ui/session/controller';
 
 const root = document.getElementById('app');
 if (!root) {
@@ -20,8 +24,18 @@ const { playCue, music } = installSound(switches);
 await startPhysics();
 const progress = openProgress(browserTexts, LEVELS);
 onHide(progress.save);
-const routes = createRoutes(progress, () => performance.now());
+const session = createSession({
+  clock: { now: () => Date.now(), day: playDayOf },
+  timers: window,
+  isVisible: document.visibilityState === 'visible',
+  store: openSessionStore(browserTexts),
+});
+onHide(session.hide);
+onShow(session.show);
+const routes = createRoutes(progress, session, () => performance.now());
 render(() => {
-  playLoops(routes, music);
-  return <App routes={routes} progress={progress} switches={switches} music={music} onCue={playCue} />;
+  playLoops({ routes, session, music });
+  return (
+    <App routes={routes} progress={progress} session={session} switches={switches} music={music} onCue={playCue} />
+  );
 }, root);

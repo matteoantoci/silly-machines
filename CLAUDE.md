@@ -22,7 +22,7 @@ Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/ag
 ## Commands
 
 - `pnpm check`: every check of the pre-commit hook.
-- `pnpm smoke`: builds the game and plays it with taps in Chrome. `SMOKE_SHOTS=<folder>` keeps its pictures.
+- `pnpm smoke`: builds the game and plays it with taps in Chrome. `SMOKE_SHOTS=<folder>` keeps its pictures. Each page of the smoke run starts at 10:00 (`scripts/page-clock.ts`), so the stop time never stops a step.
 - `pnpm icon`: makes the app icon and the launch pictures again from the dragon. An installed app keeps its old icon until the parent adds it again.
 - `pnpm pictures castle-3`: pictures of the solutions and of each run with one other part, in `.scratch/pictures/`. `pnpm pictures` alone lists the options.
 - A push to `master` runs `pnpm check` and `pnpm smoke`, then deploys the tested build to GitHub Pages (`.github/workflows/deploy.yml`).

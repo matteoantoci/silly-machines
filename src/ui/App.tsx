@@ -1,17 +1,19 @@
 import { createSignal, Match, Show, Switch } from 'solid-js';
-import { levelButtons, placesOf } from '../model/level-buttons';
+import { levelButtons } from '../model/level-buttons';
 import { LEVELS } from '../model/levels';
 import { LevelRoute } from './level/LevelRoute';
+import { LastLevelCue } from './night/LastLevelCue';
 import { ParentArea } from './parent/ParentArea';
 import { PlaceScreen } from './place/PlaceScreen';
 import { SpeedReadout } from './readout/SpeedReadout';
+import { WorkshopRoute } from './session/WorkshopRoute';
 import { Stage, type StageHandle } from './stage/Stage';
-import { Workshop } from './workshop/Workshop';
 import type { Cue } from '../model/cue';
 import type { ProgressStore } from '../shell/progress';
 import type { SoundSwitches } from '../shell/switches';
 import type { Music } from '../sound';
 import type { Routes, Screen } from './routes';
+import type { SessionController } from './session/controller';
 import type { JSX } from '@solidjs/web';
 
 const TAP: Cue = { at: 0, sound: 'pop' };
@@ -29,6 +31,7 @@ const only = <Name extends Screen['name']>(screen: Screen, name: Name): Shown<Na
 interface AppProps {
   readonly routes: Routes;
   readonly progress: ProgressStore;
+  readonly session: SessionController;
   readonly switches: SoundSwitches;
   readonly music: Music;
   readonly onCue: (cue: Cue) => void;
@@ -42,12 +45,13 @@ interface ScreenProps<Name extends Screen['name']> extends AppProps {
 
 const PlaceRoute = (props: ScreenProps<'place'>): JSX.Element => {
   const { routes, progress, screen, go } = props;
-  const { place, newFace } = screen;
+  const { place, newFace, sun } = screen;
   return (
     <PlaceScreen
       place={place}
       buttons={levelButtons(LEVELS, place, progress.now().finished)}
       newFace={newFace}
+      sun={sun}
       stage={props.stage}
       onOpen={(level) => go(() => routes.openLevel(place, level))}
       onBack={() => go(routes.openWorkshop)}
@@ -57,18 +61,24 @@ const PlaceRoute = (props: ScreenProps<'place'>): JSX.Element => {
 
 const ChildLevel = (props: ScreenProps<'level'>): JSX.Element => {
   const { routes, progress, screen, go } = props;
-  const { place, level } = screen;
+  const { place, level, isLast } = screen;
+  const [isCueShown, setIsCueShown] = createSignal(isLast);
   return (
-    <LevelRoute
-      level={level}
-      placement={progress.now().placements[level.id] ?? []}
-      stage={props.stage}
-      onCue={props.onCue}
-      onPlacement={(placement) => routes.keepParts(level, placement)}
-      onRunning={props.music.setRunning}
-      onWin={() => routes.finish(level)}
-      onLeave={() => go(() => routes.openPlace(place))}
-    />
+    <Show when={!isCueShown()} fallback={<LastLevelCue stage={props.stage} onDone={() => setIsCueShown(false)} />}>
+      <LevelRoute
+        level={level}
+        placement={progress.now().placements[level.id] ?? []}
+        isLast={isLast}
+        stage={props.stage}
+        onCue={props.onCue}
+        onPlacement={(placement) => routes.keepParts(level, placement)}
+        onPhase={routes.changePhase}
+        onPress={routes.press}
+        onRunning={props.music.setRunning}
+        onWin={() => routes.finish(level)}
+        onLeave={() => go(() => routes.leaveLevel(place))}
+      />
+    </Show>
   );
 };
 
@@ -76,9 +86,12 @@ const ParentLevel = (props: ScreenProps<'level'>): JSX.Element => (
   <LevelRoute
     level={props.screen.level}
     placement={[]}
+    isLast={false}
     stage={props.stage}
     onCue={props.onCue}
     onPlacement={ignore}
+    onPhase={ignore}
+    onPress={ignore}
     onRunning={props.music.setRunning}
     onWin={ignore}
     onLeave={() => props.go(props.routes.closeAnyLevel)}
@@ -99,11 +112,11 @@ export const App = (props: AppProps): JSX.Element => {
   const screens = (stage: StageHandle): JSX.Element => (
     <Switch>
       <Match when={shown('workshop')}>
-        <Workshop
-          places={placesOf(LEVELS)}
+        <WorkshopRoute
+          routes={routes}
+          session={props.session}
           stage={stage}
           onOpen={(place) => go(() => routes.openPlace(place))}
-          onParent={routes.openParentArea}
         />
       </Match>
       <Match when={shown('place')} keyed>
@@ -119,7 +132,7 @@ export const App = (props: AppProps): JSX.Element => {
             startsAtLevels={startsAtLevels}
             isSpeedShown={isSpeedShown()}
             onShowSpeed={setIsSpeedShown}
-            onDone={routes.openWorkshop}
+            onDone={routes.closeParentArea}
           />
         )}
       </Match>

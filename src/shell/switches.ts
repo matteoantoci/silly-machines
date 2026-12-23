@@ -1,4 +1,4 @@
-import type { Texts } from './progress';
+import { readRecord, writeRecord, type Texts } from './texts';
 
 const VERSION = 1;
 
@@ -12,33 +12,19 @@ export interface SavedSwitch {
 
 export type SoundSwitches = Readonly<Record<SwitchName, SavedSwitch>>;
 
-const recordOf = (isOn: boolean): string => JSON.stringify({ version: VERSION, isOn });
+const recordOf = (isOn: boolean) => ({ version: VERSION, isOn });
 
-const read = (storage: Texts, key: string): boolean => {
-  try {
-    return storage.getItem(key) !== recordOf(false);
-  } catch {
-    return true;
-  }
-};
-
-const write = (storage: Texts, key: string, isOn: boolean): void => {
-  try {
-    storage.setItem(key, recordOf(isOn));
-  } catch {
-    return;
-  }
-};
+const OFF = JSON.stringify(recordOf(false));
 
 export const openSwitch = (storage: Texts, name: SwitchName): SavedSwitch => {
   const key = `silly-machines:${name}`;
   const listeners: (() => void)[] = [];
-  let isOn = read(storage, key);
+  let isOn = JSON.stringify(readRecord(storage, key)) !== OFF;
   return {
     isOn: () => isOn,
     turn: (next) => {
       isOn = next;
-      write(storage, key, next);
+      writeRecord(storage, key, recordOf(next));
       for (const listener of listeners) {
         listener();
       }

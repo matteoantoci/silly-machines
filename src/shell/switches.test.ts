@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { openSwitch } from './switches';
-import type { Texts } from './progress';
+import type { Texts } from './texts';
 
 const KEY = 'silly-machines:music';
 

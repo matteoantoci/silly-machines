@@ -1,14 +1,8 @@
 import { FRESH_PROGRESS, readProgress, storedProgress, type Progress } from '../model/progress';
+import { readRecord, writeRecord, type Texts } from './texts';
 import type { Level } from '../model/level';
 
 const KEY = 'silly-machines:progress';
-
-export type Texts = Pick<Storage, 'getItem' | 'setItem'>;
-
-export const browserTexts: Texts = {
-  getItem: (key) => localStorage.getItem(key),
-  setItem: (key, text) => localStorage.setItem(key, text),
-};
 
 export interface ProgressStore {
   readonly now: () => Progress;
@@ -16,33 +10,17 @@ export interface ProgressStore {
   readonly save: () => void;
 }
 
-const read = (storage: Texts, levels: readonly Level[]): Progress => {
-  try {
-    return readProgress(JSON.parse(storage.getItem(KEY) ?? 'null'), levels) ?? FRESH_PROGRESS;
-  } catch {
-    return FRESH_PROGRESS;
-  }
-};
-
-const write = (storage: Texts, progress: Progress): boolean => {
-  try {
-    storage.setItem(KEY, JSON.stringify(storedProgress(progress)));
-    return true;
-  } catch {
-    return false;
-  }
-};
-
 export const openProgress = (storage: Texts, levels: readonly Level[]): ProgressStore => {
-  let progress = read(storage, levels);
+  let progress = readProgress(readRecord(storage, KEY), levels) ?? FRESH_PROGRESS;
+  const write = (): boolean => writeRecord(storage, KEY, storedProgress(progress));
   return {
     now: () => progress,
     change: (next) => {
       progress = next;
-      return write(storage, progress);
+      return write();
     },
     save: () => {
-      write(storage, progress);
+      write();
     },
   };
 };
