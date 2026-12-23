@@ -21,6 +21,12 @@ export const placeParts = (progress: Progress, id: LevelId, placement: Placement
   placements: { ...progress.placements, [id]: placement },
 });
 
+export const newParts = ({ menu }: Level, { seenParts }: Progress): readonly Part[] =>
+  menu.filter((part) => !seenParts.includes(part));
+
+export const seePart = (progress: Progress, part: Part): Progress =>
+  progress.seenParts.includes(part) ? progress : { ...progress, seenParts: [...progress.seenParts, part] };
+
 export const storedProgress = (progress: Progress): StoredProgress => ({ version: VERSION, ...progress });
 
 const fieldsOf = (value: unknown): ReadonlyMap<string, unknown> | null =>

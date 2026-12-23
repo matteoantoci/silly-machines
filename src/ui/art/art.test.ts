@@ -1,8 +1,25 @@
 import { describe, expect, test } from 'vitest';
+import { placesOf } from '../../model/level-buttons';
 import { LEVELS } from '../../model/levels';
 import { picturesOf } from '../look';
 import { CLIPS } from '../look/clips';
+import { lookOf } from '../look/look';
+import { PLACES } from '../look/places';
+import { PROFESSOR } from '../look/professor';
+import { BED, LAMP_LIGHTS, ROOM, WINDOW_VIEW } from '../look/workshop';
 import { CLIP_FILES, PICTURE_FILES } from './files';
+
+test.each(placesOf(LEVELS))('the art of the %s has a file for its door and its outside', (place) => {
+  const { door, outside } = lookOf(PLACES, place);
+
+  expect([door, outside.sky, outside.wall].filter((name) => PICTURE_FILES[name] === undefined)).toEqual([]);
+});
+
+test('the art of the workshop has a file for every layer', () => {
+  const layers = [WINDOW_VIEW, ROOM, ...LAMP_LIGHTS, BED, PROFESSOR, PROFESSOR.arm].map(({ picture }) => picture);
+
+  expect(layers.filter((name) => PICTURE_FILES[name] === undefined)).toEqual([]);
+});
 
 describe.each(LEVELS)('the art of $id', (level) => {
   test('has a file for every picture', () => {

@@ -1,23 +1,27 @@
-.place .backdrop {
+.place {
   position: absolute;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  opacity: 0.82;
+  inset: 0;
+  background: linear-gradient(#d9ebee 50%, #f8f0df 50%);
+}
+
+.place .outside {
+  position: absolute;
+  width: 844px;
+  height: 390px;
 }
 
 .numbers {
   position: absolute;
-  left: 53px;
-  top: 112px;
+  left: 55px;
+  top: 127px;
   display: grid;
-  grid-template-columns: repeat(6, 108px);
-  gap: 18px;
+  grid-template-columns: repeat(6, 104px);
+  gap: 12px 22px;
 }
 
 .number {
   position: relative;
-  height: 108px;
+  height: 104px;
   border-radius: 28px;
   color: #7a4f22;
   background-color: #ffe9b8;

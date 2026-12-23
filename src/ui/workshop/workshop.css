@@ -1,8 +1,40 @@
-.workshop .room {
+.workshop,
+.workshop-goodbye,
+.workshop-wake-up,
+.night-title {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#f6efe2 76%, #ecdcc0 76%);
+}
+
+.layer {
+  position: absolute;
+}
+
+.sleeping-head {
   position: absolute;
   width: 844px;
   height: 390px;
-  overflow: visible;
+}
+
+.professor {
+  position: absolute;
+}
+
+.professor img {
+  position: absolute;
+}
+
+.professor .body {
+  width: 100%;
+  height: 100%;
+}
+
+.professor i {
+  position: absolute;
+  border-radius: 50%;
+  background-color: #1d1a1a;
+  transition: transform 0.18s ease-out;
 }
 
 .sign {
@@ -11,18 +43,50 @@
   top: 45px;
   width: 244px;
   height: 94px;
-  border-radius: 12px;
-  color: #7a4f22;
-  background-color: #e2b680;
-  box-shadow:
-    inset 0 -6px 0 #c99a63,
-    0 4px 8px rgba(80, 55, 30, 0.2);
-  font-size: 31px;
-  font-weight: 800;
-  line-height: 88px;
+  color: #a4521f;
+  font-family: 'Arial Rounded MT Bold', ui-rounded, system-ui, sans-serif;
+  font-size: 39px;
+  line-height: 40px;
   text-align: center;
+  text-shadow:
+    0 1px 0 #fff3dc,
+    0 -1px 0 #7a3a12;
   white-space: nowrap;
   pointer-events: auto;
+}
+
+.sign .word {
+  display: block;
+  padding-top: 5px;
+}
+
+.sign .word + .word {
+  padding-top: 0;
+}
+
+.sign b {
+  display: inline-block;
+  font-weight: 800;
+}
+
+.sign b:nth-child(4n + 1) {
+  color: #c8452f;
+  transform: rotate(-7deg);
+}
+
+.sign b:nth-child(4n + 2) {
+  color: #2b7f86;
+  transform: translateY(2px) rotate(5deg);
+}
+
+.sign b:nth-child(4n + 3) {
+  color: #4b8b3b;
+  transform: translateY(-2px) rotate(-4deg);
+}
+
+.sign b:nth-child(4n) {
+  color: #b8730f;
+  transform: rotate(6deg);
 }
 
 .doors {
@@ -35,35 +99,12 @@
 }
 
 .door {
-  position: relative;
   height: 152px;
-  border-radius: 12px 12px 0 0;
-  background-color: #b9b3aa;
-  box-shadow: 0 4px 8px rgba(80, 55, 30, 0.2);
 }
 
-.door .leaf {
-  position: absolute;
-  inset: 26px 14px 0;
-  border-radius: 30px 30px 0 0;
-  background-color: #a8693a;
-  box-shadow: inset 0 0 0 3px #8a5229;
-}
-
-.door .leaf::after {
-  position: absolute;
-  right: 7px;
-  top: 72px;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background-color: #ffc83a;
-  content: '';
-}
-
-.door .face {
-  left: 5px;
-  top: 14px;
-  border-radius: 50%;
-  background-color: #f6e3bd;
+.door img {
+  display: block;
+  width: 91px;
+  height: 152px;
+  margin-left: -1.5px;
 }

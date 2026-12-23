@@ -1,16 +1,15 @@
-import { For, onSettled } from 'solid-js';
+import { createSignal, For, onSettled } from 'solid-js';
 import { openUpdateWindow } from '../../shell/update';
-import { Face } from '../buttons/Face';
+import { PICTURE_FILES } from '../art/files';
 import { lookOf } from '../look/look';
 import { PLACES } from '../look/places';
+import { doorAt } from '../look/workshop';
 import { ParentEntry } from '../parent/ParentEntry';
 import { Points } from '../stage/Points';
 import { Room } from './Room';
-import type { Place } from '../../model/level';
+import type { Place, Point } from '../../model/level';
 import type { StageHandle } from '../stage/Stage';
 import type { JSX } from '@solidjs/web';
-
-const FACE_SIZE = 50;
 
 interface WorkshopProps {
   readonly places: readonly Place[];
@@ -26,22 +25,19 @@ export const Workshop = (props: WorkshopProps): JSX.Element => {
     props.onShown(true);
     return () => props.onShown(false);
   });
+  const [focus, setFocus] = createSignal<Point>(doorAt(0));
+  const watch = (touch: PointerEvent): void => {
+    setFocus(props.stage.pointOf(touch));
+  };
   return (
-    <div class="workshop">
+    <div class="workshop" onPointerDown={watch} onPointerMove={watch}>
       <Points stage={props.stage}>
-        <Room />
+        <Room focus={focus()} />
         <div class="doors">
           <For each={props.places}>
             {(place) => (
-              <button
-                type="button"
-                class={`door ${place}`}
-                data-place={place}
-                onPointerDown={() => props.onOpen(place)}
-              >
-                <span class="leaf">
-                  <Face character={lookOf(PLACES, place).doorCharacter} size={FACE_SIZE} />
-                </span>
+              <button type="button" class="door" data-place={place} onPointerDown={() => props.onOpen(place)}>
+                <img src={lookOf(PICTURE_FILES, lookOf(PLACES, place).door)} alt="" decoding="sync" draggable="false" />
               </button>
             )}
           </For>

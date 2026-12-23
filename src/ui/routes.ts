@@ -1,8 +1,9 @@
 import { createSignal } from 'solid-js';
-import { finishLevel, placeParts } from '../model/progress';
+import { finishLevel, placeParts, seePart } from '../model/progress';
 import { createScenes, type Scenes } from './session/scenes';
 import type { Level, LevelId, Place, Placement } from '../model/level';
 import type { LevelState } from '../model/level-state';
+import type { Part } from '../model/parts';
 import type { SessionState } from '../model/session';
 import type { ProgressStore } from '../shell/progress';
 import type { SunView } from './place/Sun';
@@ -36,6 +37,7 @@ export interface Routes extends Omit<Scenes, 'sayGoodbye' | 'leaveParentArea'> {
   readonly closeParentArea: () => void;
   readonly openAnyLevel: (place: Place, level: Level) => void;
   readonly closeAnyLevel: () => void;
+  readonly seePart: (part: Part) => void;
   readonly keepParts: (level: Level, placement: Placement) => void;
   readonly finish: (level: Level) => void;
 }
@@ -115,6 +117,10 @@ export const createRoutes = (progress: ProgressStore, session: SessionController
     takesTouch: (startedAt) => startedAt - changedAt >= SECOND_TAP,
     openWorkshop: () => setScreen(WORKSHOP),
     openPlace,
+    seePart: (part) => {
+      changedAt = clock();
+      progress.change(seePart(progress.now(), part));
+    },
     openLevel: (place, level) => {
       isLastLevel = session.send('level-start').isLast;
       setScreen({ name: 'level', place, level, openedBy: 'child', isLast: isLastLevel });

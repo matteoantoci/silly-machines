@@ -220,10 +220,50 @@ describe('the tub', () => {
     expect(played.positionsAt(played.seconds)['ball']!.x).toBeCloseTo(300, 0);
   });
 
+  test('does not splash when a ball hits its side from outside', () => {
+    const { splashes, positionsAt, seconds } = run(
+      {
+        ...sampleLevel,
+        pieces: [
+          { kind: 'ramp', from: { x: 200, y: 270 }, to: { x: 300, y: 338 } },
+          { kind: 'ball', id: 'ball', x: 215, y: 260, radius: 11, isHeld: true },
+          { kind: 'tub', id: 'tub', left: 380, right: 480, base: 338 },
+          { kind: 'target', id: 'bell', x: 700, y: 20, width: 20, height: 20 },
+        ],
+      },
+      [null]
+    );
+
+    expect(positionsAt(seconds)['ball']!.x).toBeLessThan(380);
+    expect(splashes.size).toBe(0);
+  });
+
   test('splashes one time, also when the ball hits its side after that', () => {
     const { splashes } = run(castle4, ['cheese', null, null]);
 
     expect(splashes.get('tub')).toHaveLength(1);
+  });
+});
+
+describe('the wall', () => {
+  test.each<readonly [string, number, (x: number) => boolean]>([
+    ['stops a ball that rolls against it', 338, (x) => x < 390],
+    ['lets a ball roll through under it', 300, (x) => x > 430],
+  ])('%s', (_, base, isRight) => {
+    const played = run(
+      {
+        ...sampleLevel,
+        pieces: [
+          { kind: 'ramp', from: { x: 200, y: 270 }, to: { x: 300, y: 338 } },
+          { kind: 'ball', id: 'ball', x: 215, y: 260, radius: 11, isHeld: true },
+          { kind: 'wall', left: 390, right: 420, top: 200, base },
+          { kind: 'target', id: 'bell', x: 700, y: 20, width: 20, height: 20 },
+        ],
+      },
+      [null]
+    );
+
+    expect(played.positionsAt(played.seconds)['ball']!.x).toSatisfy(isRight);
   });
 });
 
@@ -255,6 +295,24 @@ describe('a failed run', () => {
 
     expect(cues.at(-1)).toEqual({ at: seconds, sound: 'whistle' });
     expect(soundsOf(run(castle3, ['cushion', 'cheese', 'fan']))).not.toContain('whistle');
+  });
+
+  test.each([
+    [470, 1],
+    [500, 0],
+  ])('with a ball that rolls to 480 stops after a gap that needs it beyond %i at gap %i', (beyond, stop) => {
+    const level: Level = {
+      ...sampleLevel,
+      gaps: [sampleGap({ x: 250, passed: { mover: 'ball', beyond }, alive: ['ball'] }), sampleGap({ x: 600 })],
+      pieces: [
+        { kind: 'ramp', from: { x: 300, y: 270 }, to: { x: 400, y: 338 } },
+        { kind: 'ball', id: 'ball', x: 315, y: 260, radius: 11, isHeld: true },
+        { kind: 'wall', left: 491, right: 500, top: 200, base: 338 },
+        { kind: 'target', id: 'bell', x: 700, y: 20, width: 20, height: 20 },
+      ],
+    };
+
+    expect(run(level, [null, null]).stoppedAt).toBe(stop);
   });
 
   test('waits only for the movers that can still continue the chain', () => {

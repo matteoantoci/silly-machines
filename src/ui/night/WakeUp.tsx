@@ -1,4 +1,5 @@
 import { createSignal } from 'solid-js';
+import { Sign } from '../workshop/Sign';
 import { DarkWorkshop } from './DarkWorkshop';
 import { after } from './moments';
 import type { StageHandle } from '../stage/Stage';
@@ -19,7 +20,7 @@ export const WakeUp = (props: WakeUpProps): JSX.Element => {
   return (
     <div class="workshop-wake-up">
       <DarkWorkshop stage={props.stage} light="rises" isAsleep={isAsleep()}>
-        <div class="sign">Silly Machines</div>
+        <Sign />
       </DarkWorkshop>
     </div>
   );

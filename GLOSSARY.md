@@ -96,6 +96,10 @@ _Avoid_: Help, tip, clue
 The short scene at the start of a level where the character shows its wish.
 _Avoid_: Intro, cutscene
 
+**New-part scene**:
+The short scene before a level where Professor Fluff pulls a new part out of his pocket and shows its job. It shows once for each part.
+_Avoid_: Tutorial, demo
+
 **Ending**:
 The short clip of the character that gets its wish.
 _Avoid_: Reward, cutscene

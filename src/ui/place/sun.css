@@ -1,13 +1,13 @@
 .sky {
   --day: 6px;
   --afternoon: 34px;
-  --sunset: 68px;
+  --sunset: 80px;
 
   position: absolute;
   left: 640px;
   top: 0;
   width: 157px;
-  height: 106px;
+  height: 130px;
   overflow: hidden;
 }
 

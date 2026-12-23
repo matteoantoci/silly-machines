@@ -63,6 +63,17 @@ test('each change of the screen ignores a second tap', () => {
   });
 });
 
+test('the end of a new-part scene keeps the part and ignores a second tap', () => {
+  const { routes, at: moveTo, progress } = openGame();
+  routes.openPlace('castle');
+  routes.openLevel('castle', castle3);
+  moveTo(9000);
+  routes.seePart('fan');
+  expect(progress.now().seenParts).toEqual(['fan']);
+  expect(routes.takesTouch(9250)).toBe(false);
+  expect(routes.takesTouch(9450)).toBe(true);
+});
+
 describe('the play time', () => {
   test('counts on the place screen and in a level, and not in the workshop or the parent area', () => {
     const { routes, session, page } = openGame();

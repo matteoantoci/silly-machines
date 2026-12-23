@@ -1,7 +1,9 @@
 import { createSignal, Match, Show, Switch } from 'solid-js';
 import { levelButtons } from '../model/level-buttons';
 import { LEVELS } from '../model/levels';
+import { newParts } from '../model/progress';
 import { LevelRoute } from './level/LevelRoute';
+import { NewParts } from './new-part/NewParts';
 import { LastLevelCue } from './night/LastLevelCue';
 import { ParentArea } from './parent/ParentArea';
 import { PlaceScreen } from './place/PlaceScreen';
@@ -65,19 +67,21 @@ const ChildLevel = (props: ScreenProps<'level'>): JSX.Element => {
   const [isCueShown, setIsCueShown] = createSignal(isLast);
   return (
     <Show when={!isCueShown()} fallback={<LastLevelCue stage={props.stage} onDone={() => setIsCueShown(false)} />}>
-      <LevelRoute
-        level={level}
-        placement={progress.now().placements[level.id] ?? []}
-        isLast={isLast}
-        stage={props.stage}
-        onCue={props.onCue}
-        onPlacement={(placement) => routes.keepParts(level, placement)}
-        onPhase={routes.changePhase}
-        onPress={routes.press}
-        onRunning={props.music.setRunning}
-        onWin={() => routes.finish(level)}
-        onLeave={() => go(() => routes.leaveLevel(place))}
-      />
+      <NewParts parts={newParts(level, progress.now())} stage={props.stage} onCue={props.onCue} onSeen={routes.seePart}>
+        <LevelRoute
+          level={level}
+          placement={progress.now().placements[level.id] ?? []}
+          isLast={isLast}
+          stage={props.stage}
+          onCue={props.onCue}
+          onPlacement={(placement) => routes.keepParts(level, placement)}
+          onPhase={routes.changePhase}
+          onPress={routes.press}
+          onRunning={props.music.setRunning}
+          onWin={() => routes.finish(level)}
+          onLeave={() => go(() => routes.leaveLevel(place))}
+        />
+      </NewParts>
     </Show>
   );
 };

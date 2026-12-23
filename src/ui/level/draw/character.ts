@@ -4,29 +4,16 @@ import { lookOf } from '../../look/look';
 import { OPENINGS, openingId } from '../../look/openings';
 import { clamp, fillDisc, shade, stand, within, type Brush } from './brush';
 import { drawTickle, openingTime, poseAt } from './opening';
+import { drawPupils } from './pupils';
 import { drawSoap } from './soap';
 import type { Point } from '../../../model/level';
 import type { Clip } from '../../art';
 import type { ClipLook } from '../../look/clips';
 import type { Scene } from './scene';
 
-const PUPIL = '#1d1a1a';
 const BUBBLE_SECONDS = 4;
 const GLOW = { up: 58, radius: 105, fade: 0.2 } as const;
 const SHRINK = 0.012;
-
-const drawPupils = (brush: Brush, look: CharacterLook, focus: Point | null): void => {
-  const { eyes, width, height, pupil } = look;
-  for (const eye of eyes) {
-    const x = (eye.x - 0.5) * width;
-    const y = (eye.y - 1) * height;
-    const right = (focus?.x ?? x) - x;
-    const down = (focus?.y ?? y) - y;
-    const far = Math.hypot(right, down) || 1;
-    const reach = pupil.reach / far;
-    fillDisc(brush, { x: x + right * reach, y: y + down * reach * 0.8, radius: pupil.radius }, PUPIL);
-  }
-};
 
 const liftAt = ({ lift }: ClipLook, seconds: number): number => {
   if (!lift) {
