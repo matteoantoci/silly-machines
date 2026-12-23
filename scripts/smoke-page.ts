@@ -42,6 +42,21 @@ export const tap = async (page: Page, points: readonly Point[]): Promise<void> =
   await tap(page, others);
 };
 
+export const tapOn = async (page: Page, selector: string): Promise<void> => {
+  const { x, y } = await page.$eval(selector, (element) => {
+    element.scrollIntoView({ block: 'center' });
+    const box = element.getBoundingClientRect();
+    return { x: box.left + box.width / 2, y: box.top + box.height / 2 };
+  });
+  await page.touchscreen.tap(x, y);
+};
+
+export const press = async (page: Page, { x, y }: Point, time: number): Promise<void> => {
+  const finger = await page.touchscreen.touchStart(x, y);
+  await wait(time);
+  await finger.end();
+};
+
 export const read = async (page: Page, name: string): Promise<string> =>
   page.$eval('.level', (canvas, key) => canvas.getAttribute(`data-${key}`) ?? 'missing', name);
 

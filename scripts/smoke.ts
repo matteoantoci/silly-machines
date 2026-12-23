@@ -2,10 +2,11 @@ import { withPage } from './chrome.ts';
 import { withServer } from './server.ts';
 import { recordAudio } from './smoke-audio.ts';
 import { levelChecks } from './smoke-level.ts';
+import { offlineStateChecks } from './smoke-offline-state.ts';
 import { offlineChecks } from './smoke-offline.ts';
 import { check, report } from './smoke-page.ts';
+import { parentChecks, parentUprightChecks } from './smoke-parent.ts';
 import { openCastle3, progressChecks, workshopChecks } from './smoke-progress.ts';
-import { readoutChecks } from './smoke-readout.ts';
 import { uprightChecks } from './smoke-upright.ts';
 import type { Page } from 'puppeteer-core';
 
@@ -29,7 +30,9 @@ const smoke = async (page: Page, url: string): Promise<void> => {
 await withServer('smoke', async (url) => {
   await withPage(SHARPNESS, async (page) => smoke(page, url));
   await withPage(SHARPNESS, async (page) => uprightChecks(page, url));
-  await withPage(SHARPNESS, async (page) => readoutChecks(page, url));
+  await withPage(SHARPNESS, async (page) => parentChecks(page, url));
+  await withPage(SHARPNESS, async (page) => parentUprightChecks(page, url));
 });
 await offlineChecks();
+await offlineStateChecks();
 report();

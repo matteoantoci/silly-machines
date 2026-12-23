@@ -24,7 +24,7 @@ const openUntilStored = async (page: Page, url: string): Promise<void> => {
   );
 };
 
-const showsVersion = async (page: Page, version: number): Promise<boolean> => {
+export const showsVersion = async (page: Page, version: number): Promise<boolean> => {
   try {
     await page.waitForSelector(`html[data-version="${version}"] .workshop`, { timeout: LONGEST_WAIT });
     return true;
@@ -48,7 +48,7 @@ const playOffline = async (page: Page, site: Site): Promise<void> => {
   await shoot(page, 'offline');
 };
 
-const publish = async (page: Page, site: Site, version: number): Promise<void> => {
+export const publish = async (page: Page, site: Site, version: number): Promise<void> => {
   site.publish(version);
   await page.waitForFunction(
     async (next) => {
@@ -122,7 +122,7 @@ const updateTheGame = async (page: Page, site: Site): Promise<void> => {
   await updateBeforeTheFirstTouch(page, site, session);
 };
 
-const withSite = async (play: (page: Page, site: Site) => Promise<void>): Promise<void> => {
+export const withSite = async (play: (page: Page, site: Site) => Promise<void>): Promise<void> => {
   const site = await openSite();
   try {
     await withPage(SHARPNESS, async (page) => play(page, site));

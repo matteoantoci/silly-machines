@@ -3,6 +3,7 @@ import { openUpdateWindow } from '../../shell/update';
 import { Face } from '../buttons/Face';
 import { lookOf } from '../look/look';
 import { PLACES } from '../look/places';
+import { ParentEntry } from '../parent/ParentEntry';
 import { Points } from '../stage/Points';
 import { Room } from './Room';
 import type { Place } from '../../model/level';
@@ -15,6 +16,7 @@ interface WorkshopProps {
   readonly places: readonly Place[];
   readonly stage: StageHandle;
   readonly onOpen: (place: Place) => void;
+  readonly onParent: () => void;
 }
 
 export const Workshop = (props: WorkshopProps): JSX.Element => {
@@ -23,7 +25,6 @@ export const Workshop = (props: WorkshopProps): JSX.Element => {
     <div class="workshop">
       <Points stage={props.stage}>
         <Room />
-        <div class="sign">Silly Machines</div>
         <div class="doors">
           <For each={props.places}>
             {(place) => (
@@ -41,6 +42,7 @@ export const Workshop = (props: WorkshopProps): JSX.Element => {
           </For>
         </div>
       </Points>
+      <ParentEntry stage={props.stage} onPass={props.onParent} />
     </div>
   );
 };
