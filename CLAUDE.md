@@ -34,10 +34,20 @@ Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/ag
 - A sound: its file in `public/sounds/`, its loudness in `src/sound/cues.ts`, its source in `src/credits.json`.
 - A loop: its file `public/music/<place>.m4a`, its loop points in `src/sound/loops.ts`, its source in `src/credits.json`. The file holds 0.5 s of the loop before its start and after its end, so that the join has no click.
 
+## Stored data
+
+These values are on the phone of the child and in save codes. A change deletes her progress without a message.
+
+- Storage keys: `silly-machines:` with `progress`, `session`, `session-settings`, `music` and `sounds`.
+- Part names and level ids: add new ones, never rename one.
+- `VERSION` of a record (`src/model/progress.ts`, `src/model/session/stored.ts`, `src/shell/switches.ts`): a record with another version is dropped. Raise it only with code that reads the old version. A new field needs no new version when the reader has a default for it.
+- Save code: the mark `silly-machines-` and the format `deflate`.
+- `OFF` in `src/shell/switches.ts` compares text, so the keys of that record keep their order.
+
 ## On the iPhone
 
 - A hold of 3 s on the sign in the workshop opens the parent check, and the answer opens the parent area. Its switch "Speed over the game" shows the speed readout until the app starts again. Low Power Mode limits the game to 30 frames per second.
-- An update loads in the background and applies only in the workshop before a touch. When the child touches at once, the next open or the way back to the workshop applies it.
+- An update loads in the background. The game asks for it only in the workshop before a touch, else at the next open or on the way back to the workshop. When a touch comes between the request and the new version, the game still reloads: all state is stored, and old code on the new files would miss pictures.
 
 ## Repository rules
 
