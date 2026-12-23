@@ -1,11 +1,10 @@
 import { createSignal, For, onSettled } from 'solid-js';
 import { openUpdateWindow } from '../../shell/update';
-import { PICTURE_FILES } from '../art/files';
-import { lookOf } from '../look/look';
-import { PLACES } from '../look/places';
-import { doorAt } from '../look/workshop';
+import { doorAt, PROFESSOR_FOOT } from '../look/workshop';
 import { ParentEntry } from '../parent/ParentEntry';
+import { STANDING, type Pose } from '../professor/pose';
 import { Points } from '../stage/Points';
+import { DoorPicture } from './Doors';
 import { Room } from './Room';
 import type { Place, Point } from '../../model/level';
 import type { StageHandle } from '../stage/Stage';
@@ -29,15 +28,19 @@ export const Workshop = (props: WorkshopProps): JSX.Element => {
   const watch = (touch: PointerEvent): void => {
     setFocus(props.stage.pointOf(touch));
   };
+  const pose = (): Pose => ({
+    ...STANDING,
+    focus: { x: focus().x - PROFESSOR_FOOT.x, y: focus().y - PROFESSOR_FOOT.y },
+  });
   return (
     <div class="workshop" onPointerDown={watch} onPointerMove={watch}>
       <Points stage={props.stage}>
-        <Room focus={focus()} />
+        <Room pose={pose()} />
         <div class="doors">
           <For each={props.places}>
             {(place) => (
               <button type="button" class="door" data-place={place} onPointerDown={() => props.onOpen(place)}>
-                <img src={lookOf(PICTURE_FILES, lookOf(PLACES, place).door)} alt="" decoding="sync" draggable="false" />
+                <DoorPicture place={place} />
               </button>
             )}
           </For>

@@ -1,7 +1,8 @@
 import { within, shade, type Brush } from '../level/draw/brush';
 import { drawJob, drawStanding } from '../level/draw/job';
 import { drawPupils } from '../level/draw/pupils';
-import { ELBOW, PALM, POCKET, PROFESSOR } from '../look/professor';
+import { fromTheFoot, PROFESSOR } from '../look/professor';
+import { angleOf, elbow, handOf, palm, pocket, RAISED, widthOf } from '../professor/arm';
 import { showAt } from './show';
 import type { Point } from '../../model/level';
 import type { Part } from '../../model/parts';
@@ -14,27 +15,12 @@ const PROFESSOR_SCALE = 2.2;
 export const PART_SCALE = 2.6;
 const IN_THE_POCKET = 0.1;
 const ON_THE_PALM = 0.44;
-const SLIM_IN_THE_POCKET = 0.24;
 const FLIGHT = 70;
 const FAR = 1000;
 
 const { width, height } = PROFESSOR;
 
-const fromTheFoot = ({ x, y }: Point): Point => ({ x: (x - 0.5) * width, y: (y - 1) * height });
-
-const elbow = fromTheFoot(ELBOW);
-const palm = fromTheFoot(PALM);
-const pocket = fromTheFoot(POCKET);
-const RAISED = Math.atan2(palm.y - elbow.y, palm.x - elbow.x);
-const REACH = Math.hypot(palm.x - elbow.x, palm.y - elbow.y);
-const INTO_THE_POCKET = Math.PI / 2 - RAISED;
-
 const onStage = ({ x, y }: Point): Point => ({ x: FOOT.x + x * PROFESSOR_SCALE, y: FOOT.y + y * PROFESSOR_SCALE });
-
-const handOf = ({ turn, length }: Show['arm']): Point => {
-  const angle = RAISED + turn * INTO_THE_POCKET;
-  return { x: elbow.x + Math.cos(angle) * REACH * length, y: elbow.y + Math.sin(angle) * REACH * length };
-};
 
 const flightOf = (landed: number): { spot: Point; scale: number } => {
   const from = onStage(palm);
@@ -62,18 +48,14 @@ const clipAtTheRim = ({ c }: Brush): void => {
   c.clip();
 };
 
-const drawForearm = (brush: Brush, { turn, length }: Show['arm']): void => {
+const drawForearm = (brush: Brush, pose: Show['arm']): void => {
   const { picture, left, top, ...share } = PROFESSOR.arm;
   const corner = fromTheFoot({ x: left, y: top });
-  within(
-    brush,
-    { ...elbow, angle: RAISED + turn * INTO_THE_POCKET, scale: [length, 1 - SLIM_IN_THE_POCKET * turn] },
-    () => {
-      brush.c.rotate(-RAISED);
-      brush.c.translate(corner.x - elbow.x, corner.y - elbow.y);
-      brush.c.drawImage(brush.sprites.picture(picture), 0, 0, share.width * width, share.height * height);
-    }
-  );
+  within(brush, { ...elbow, angle: RAISED + angleOf(pose), scale: [pose.length, widthOf(pose)] }, () => {
+    brush.c.rotate(-RAISED);
+    brush.c.translate(corner.x - elbow.x, corner.y - elbow.y);
+    brush.c.drawImage(brush.sprites.picture(picture), 0, 0, share.width * width, share.height * height);
+  });
 };
 
 const drawArm = (brush: Brush, part: Part, { arm, inHand }: Show): void => {

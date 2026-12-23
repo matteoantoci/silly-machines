@@ -5,6 +5,7 @@
 @import './parent/parent.css';
 @import './place/place.css';
 @import './place/sun.css';
+@import './professor/professor.css';
 @import './workshop/workshop.css';
 
 html {

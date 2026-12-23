@@ -1,25 +1,62 @@
+import { createMemo } from 'solid-js';
+import { Professor } from '../professor/Professor';
 import { Points } from '../stage/Points';
-import { after } from './moments';
+import { playScene } from './scene';
+import { SUNSET_SECONDS, sunsetAt } from './sunset-motion';
 import type { StageHandle } from '../stage/Stage';
 import type { JSX } from '@solidjs/web';
 
-const CUE_SECONDS = 3.2;
+const SINKS = 92;
 
 interface LastLevelCueProps {
   readonly stage: StageHandle;
   readonly onDone: () => void;
 }
 
+const Sun = (): JSX.Element => (
+  <>
+    <radialGradient id="glow">
+      <stop offset="0.35" stop-color="#ffe2a6" stop-opacity="0.9" />
+      <stop offset="0.6" stop-color="#ffd79a" stop-opacity="0.45" />
+      <stop offset="0.85" stop-color="#ffd08f" stop-opacity="0.08" />
+      <stop offset="1" stop-color="#ffd08f" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="disc" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffb24d" />
+      <stop offset="1" stop-color="#ff7a45" />
+    </linearGradient>
+    <circle cx="500" cy="150" r="230" fill="url(#glow)" />
+    <circle cx="500" cy="150" r="84" fill="url(#disc)" />
+  </>
+);
+
+const Hills = (): JSX.Element => (
+  <>
+    <linearGradient id="near-hill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8fa05c" />
+      <stop offset="0.12" stop-color="#76894c" />
+    </linearGradient>
+    <path d="M-1000 1400 V270 Q-300 210 60 248 T560 226 T1000 238 T1844 250 V1400 Z" fill="#d9a873" />
+    <path d="M-1000 1400 V290 Q-200 240 180 280 T760 262 T1844 280 V1400 Z" fill="#b3a065" />
+    <path d="M-1000 1400 V350 Q-200 330 212 318 Q520 312 844 344 T1844 350 V1400 Z" fill="url(#near-hill)" />
+  </>
+);
+
 export const LastLevelCue = (props: LastLevelCueProps): JSX.Element => {
-  after(CUE_SECONDS, () => props.onDone());
+  const time = playScene({ seconds: SUNSET_SECONDS, onDone: props.onDone });
+  const sunset = createMemo(() => sunsetAt(time()));
   return (
     <div class="last-level-cue">
       <Points stage={props.stage}>
         <svg class="sunset" viewBox="0 0 844 390">
-          <circle cx="422" cy="236" r="138" fill="#ffd9a0" opacity="0.5" />
-          <circle cx="422" cy="236" r="104" fill="#ff8a4c" />
-          <path d="M-1000 1400 V300 Q-300 250 0 280 Q422 220 844 280 Q1200 250 1844 300 V1400 Z" fill="#7f9b58" />
+          <g transform={`translate(0 ${SINKS * sunset().sunk})`}>
+            <Sun />
+          </g>
+          <Hills />
         </svg>
+        <div class="on-the-hill">
+          <Professor pose={sunset().pose} />
+        </div>
       </Points>
     </div>
   );

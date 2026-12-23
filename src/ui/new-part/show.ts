@@ -1,40 +1,23 @@
+import { ease } from '../ease';
 import { JOBS } from '../level/draw/job';
+import { DEEP_AT, FOUND_AT, IN_AT, OUT_AT, pullAt, RAISED_AT, type ArmPose } from '../professor/arm';
 import type { Cue } from '../../model/cue';
 import type { Part } from '../../model/parts';
 
-const REACH_AT = 0.2;
-const IN_AT = 0.5;
-const DEEP_AT = 0.65;
-const FOUND_AT = 0.95;
-const OUT_AT = 1.1;
-const RAISED_AT = 1.4;
 const LANDED_AT = 1.75;
 const JOB_AT = 1.85;
 const LAST_LOOK = 0.15;
 
-const SHORT_ARM = 0.68;
 const LEAN = 0.02;
 
 interface Show {
-  readonly arm: { readonly turn: number; readonly length: number; readonly isInPocket: boolean };
+  readonly arm: ArmPose;
   readonly lean: number;
   readonly inHand: number | null;
   readonly landed: number | null;
   readonly squash: number;
   readonly job: number | null;
 }
-
-const ease = (t: number, from: number, until: number): number => {
-  const u = Math.min(1, Math.max(0, (t - from) / (until - from)));
-  return u * u * (3 - 2 * u);
-};
-
-const armAt = (t: number): Show['arm'] => {
-  const turn = ease(t, REACH_AT, IN_AT) - ease(t, OUT_AT, RAISED_AT);
-  const isInPocket = t >= IN_AT && t < OUT_AT;
-  const deep = ease(t, IN_AT, DEEP_AT) - ease(t, FOUND_AT, OUT_AT);
-  return { turn, length: 1 - (1 - SHORT_ARM) * (isInPocket ? 1 - deep : turn), isInPocket };
-};
 
 const searchAt = (t: number): number =>
   t > IN_AT && t < OUT_AT ? LEAN * Math.sin(((t - IN_AT) / (OUT_AT - IN_AT)) * 4 * Math.PI) : 0;
@@ -52,7 +35,7 @@ export const showSeconds = (part: Part): number => {
 };
 
 export const showAt = (part: Part, t: number): Show => ({
-  arm: armAt(t),
+  arm: pullAt(t),
   lean: searchAt(t),
   inHand: t >= DEEP_AT && t < RAISED_AT ? ease(t, DEEP_AT, RAISED_AT) : null,
   landed: t >= RAISED_AT ? Math.min(1, (t - RAISED_AT) / (LANDED_AT - RAISED_AT)) : null,

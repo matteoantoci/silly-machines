@@ -1,8 +1,59 @@
 .sky {
-  --day: 6px;
-  --afternoon: 34px;
-  --sunset: 80px;
+  position: absolute;
+  inset: 0;
+}
 
+.sky[data-sun='day'] {
+  --height: 6px;
+  --colour: #ffd24a;
+  --warmth: 0;
+}
+
+.sky[data-sun='afternoon'] {
+  --height: 34px;
+  --colour: #ffb347;
+  --warmth: 0.45;
+}
+
+.sky[data-sun='sunset'] {
+  --height: 80px;
+  --colour: #ff8a4c;
+  --warmth: 1;
+}
+
+.sky.from-day {
+  --height-before: 6px;
+  --colour-before: #ffd24a;
+  --warmth-before: 0;
+}
+
+.sky.from-afternoon {
+  --height-before: 34px;
+  --colour-before: #ffb347;
+  --warmth-before: 0.45;
+}
+
+.sky.from-sunset {
+  --height-before: 80px;
+  --colour-before: #ff8a4c;
+  --warmth-before: 1;
+}
+
+.evening {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 844px;
+  height: 130px;
+  background: linear-gradient(rgba(240, 150, 130, 0.62), rgba(255, 196, 120, 0.72));
+  opacity: var(--warmth);
+}
+
+.evening.sinks {
+  animation: evening-comes 2.6s ease-in-out 0.5s backwards;
+}
+
+.over-the-wall {
   position: absolute;
   left: 640px;
   top: 0;
@@ -11,59 +62,39 @@
   overflow: hidden;
 }
 
-.sky[data-sun='day'] {
-  --height: var(--day);
-}
-
-.sky[data-sun='afternoon'] {
-  --height: var(--afternoon);
-}
-
-.sky[data-sun='sunset'] {
-  --height: var(--sunset);
-}
-
-.sky.from-day {
-  --start: var(--day);
-}
-
-.sky.from-afternoon {
-  --start: var(--afternoon);
-}
-
-.sky.from-sunset {
-  --start: var(--sunset);
-}
-
 .sun {
   position: absolute;
   left: 46px;
   width: 64px;
   height: 64px;
   border-radius: 50%;
-  background-color: #ffd24a;
+  background-color: var(--colour);
   box-shadow: 0 0 0 8px rgba(255, 210, 74, 0.3);
   transform: translateY(var(--height));
-}
-
-.sky[data-sun='afternoon'] .sun {
-  background-color: #ffb347;
-}
-
-.sky[data-sun='sunset'] .sun {
-  background-color: #ff8a4c;
 }
 
 .sun.sinks {
   animation: sun-sinks 2.6s ease-in-out 0.5s backwards;
 }
 
-@keyframes sun-sinks {
+@keyframes evening-comes {
   0% {
-    transform: translateY(var(--start));
+    opacity: var(--warmth-before);
   }
 
   100% {
+    opacity: var(--warmth);
+  }
+}
+
+@keyframes sun-sinks {
+  0% {
+    background-color: var(--colour-before);
+    transform: translateY(var(--height-before));
+  }
+
+  100% {
+    background-color: var(--colour);
     transform: translateY(var(--height));
   }
 }
