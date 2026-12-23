@@ -1,4 +1,4 @@
-import { startLastLevel } from './last-level';
+import { isGranted } from './grant';
 import { sessionAfter } from './session';
 import { todayIn } from './time';
 import {
@@ -71,7 +71,7 @@ const lastLevelOf = (value: unknown): LastLevel | null | undefined => {
     return null;
   }
   const startedAt = fieldsOf(value)?.get('startedAt');
-  return isTime(startedAt) ? startLastLevel(startedAt) : undefined;
+  return isTime(startedAt) ? { startedAt } : undefined;
 };
 
 const progressOf = (fields: Fields): Pick<Open, 'limitMs' | 'usedMs' | 'byParent' | 'shownStage'> | null => {
@@ -90,7 +90,7 @@ const openOf = (fields: Fields, today: Today): Open | null => {
   const hiddenAt = fields.get('hiddenAt');
   const lastLevel = lastLevelOf(fields.get('lastLevel'));
   return settings && progress && (hiddenAt === null || isTime(hiddenAt)) && lastLevel !== undefined
-    ? { kind: 'open', settings, ...progress, countingSince: null, hiddenAt, lastLevel, today }
+    ? { kind: 'open', settings, ...progress, countingSince: null, hiddenAt, level: null, lastLevel, today }
     : null;
 };
 
@@ -133,7 +133,9 @@ export const restoreSession = (stored: unknown, now: number, day: PlayDay): Sess
     return restoreOpen(state, now, day);
   }
   const today = todayIn(state.today, day);
-  return state.kind === 'awake' ? { ...state, today } : { ...state, until: Math.min(state.until, now + DAY_MS), today };
+  return state.kind === 'awake'
+    ? { ...state, today, byParent: isGranted(state, day) }
+    : { ...state, until: Math.min(state.until, now + DAY_MS), today };
 };
 
 export const storedSettings = (settings: SessionSettings): Stored<SessionSettings> => ({

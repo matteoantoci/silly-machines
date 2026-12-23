@@ -1,4 +1,4 @@
-export { isLastLevelOver } from './last-level';
+export { isLevelOver } from './level-end';
 export { isReadyToWake, sessionAfter } from './session';
 export { parentStatus } from './status';
 export { restoreSession, restoreSettings, storedSession, storedSettings } from './stored';

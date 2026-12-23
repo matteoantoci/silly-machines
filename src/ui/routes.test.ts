@@ -43,7 +43,7 @@ const usedToday = (state: SessionState): number => state.today.usedMs;
 
 test('the workshop takes the first touch at once', () => {
   const { routes } = openGame();
-  expect(routes.takesTouch(5000)).toBe(true);
+  expect(routes.takesTouch()).toBe(true);
 });
 
 test('each change of the screen ignores a second tap', () => {
@@ -58,8 +58,10 @@ test('each change of the screen ignores a second tap', () => {
     const time = 10_000 * (i + 1);
     moveTo(time);
     change();
-    expect(routes.takesTouch(time + 250)).toBe(false);
-    expect(routes.takesTouch(time + 450)).toBe(true);
+    moveTo(time + 250);
+    expect(routes.takesTouch()).toBe(false);
+    moveTo(time + 450);
+    expect(routes.takesTouch()).toBe(true);
   });
 });
 
@@ -70,8 +72,10 @@ test('the end of a new-part scene keeps the part and ignores a second tap', () =
   moveTo(9000);
   routes.seePart('fan');
   expect(progress.now().seenParts).toEqual(['fan']);
-  expect(routes.takesTouch(9250)).toBe(false);
-  expect(routes.takesTouch(9450)).toBe(true);
+  moveTo(9250);
+  expect(routes.takesTouch()).toBe(false);
+  moveTo(9450);
+  expect(routes.takesTouch()).toBe(true);
 });
 
 describe('the play time', () => {
@@ -186,18 +190,48 @@ describe('the last level', () => {
 
     expect(routes.scene()).toBe('goodbye');
   });
+});
 
-  test('leaves a level that is not the last one open for any time', () => {
-    const { routes, page } = openGame();
-    routes.openPlace('castle');
-    routes.openLevel('castle', castle3);
-    routes.changePhase('run');
-    page.advance(30 * MIN);
-    routes.changePhase('ended');
+const openEarlyLevel = () => {
+  const game = openGame();
+  game.routes.openPlace('castle');
+  game.page.advance(9 * MIN);
+  game.routes.openLevel('castle', castle3);
+  expect(game.routes.screen()).toMatchObject({ isLast: false });
+  return game;
+};
+
+describe('a level with no end that is not the last one', () => {
+  test('gives the goodbye after the first run past the limit and the level allowance, and never in a run', () => {
+    const { routes, session, page } = openEarlyLevel();
     page.advance(10 * MIN);
-
+    routes.press();
+    routes.changePhase('run');
+    page.advance(4 * MIN);
     expect(routes.screen().name).toBe('level');
+    routes.changePhase('ended');
+
+    expect(routes.scene()).toBe('goodbye');
+    expect(routes.screen().name).toBe('workshop');
+    expect(session.state().kind).toBe('asleep');
+  });
+
+  test('gives the goodbye when she presses nothing past the limit and the level allowance', () => {
+    const { routes, page } = openEarlyLevel();
+    page.advance(12 * MIN - 1);
+    expect(routes.scene()).toBeNull();
+    page.advance(1);
+
+    expect(routes.scene()).toBe('goodbye');
+  });
+
+  test('has no goodbye after she left it in time', () => {
+    const { routes, page } = openEarlyLevel();
+    page.advance(10 * MIN);
     routes.leaveLevel('castle');
+    page.advance(20 * MIN);
+
+    expect(routes.scene()).toBeNull();
     expect(routes.screen()).toMatchObject({ name: 'place', sun: { stage: 'sunset' } });
   });
 });

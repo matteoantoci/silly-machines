@@ -155,7 +155,7 @@ _Avoid_: Final level
 The full-screen sunset before the last level.
 
 **Level allowance**:
-The 5 minutes that one level can take. A last level that goes on longer ends after its next run, or after 60 s with no press.
+The 5 minutes that one level can take. A last level that goes on longer ends after its next run, or after 60 s with no press. Each other level ends in the same way when it goes on longer than this past the time limit of the session or the stop time.
 _Avoid_: Level limit, timeout
 
 **Goodbye scene**:

@@ -1,4 +1,5 @@
-import { lastLevelAfter, startLastLevel } from './last-level';
+import { isGranted } from './grant';
+import { levelAfter, startLastLevel, startOtherLevel } from './level-end';
 import { budgetLeft, counted, lastStartOf, nextStage, stageOf, todayIn } from './time';
 import {
   LEVEL_ALLOWANCE_MS,
@@ -6,7 +7,7 @@ import {
   type Asleep,
   type Awake,
   type CountEvent,
-  type LastLevelEvent,
+  type LevelEvent,
   type Open,
   type PlayDay,
   type SessionAnswer,
@@ -60,7 +61,7 @@ const answer = (state: SessionState): SessionAnswer => ({ state, step: null, isL
 const listOpened = (open: Open, now: number, day: PlayDay): SessionAnswer => {
   const stage = nextStage(open, now, day);
   return {
-    state: { ...open, shownStage: stage, countingSince: open.countingSince ?? now },
+    state: { ...open, shownStage: stage, countingSince: open.countingSince ?? now, level: null },
     step: stage === open.shownStage ? null : { from: open.shownStage, to: stage },
     isLast: false,
   };
@@ -68,11 +69,17 @@ const listOpened = (open: Open, now: number, day: PlayDay): SessionAnswer => {
 
 const levelStarted = (open: Open, now: number, day: PlayDay): SessionAnswer => {
   const isLast = open.shownStage === 'sunset' || open.usedMs >= open.limitMs || (!open.byParent && now >= day.stop);
-  return { state: isLast ? { ...open, lastLevel: startLastLevel(now) } : open, step: null, isLast };
+  return {
+    state: isLast
+      ? { ...open, level: startLastLevel(open), lastLevel: { startedAt: now } }
+      : { ...open, level: startOtherLevel(open, day) },
+    step: null,
+    isLast,
+  };
 };
 
-const inLastLevel = (open: Open, event: LastLevelEvent): Open =>
-  open.lastLevel ? { ...open, lastLevel: lastLevelAfter(open.lastLevel, event) } : open;
+const inLevel = (open: Open, event: LevelEvent): Open =>
+  open.level ? { ...open, level: levelAfter(open.level, event, open.usedMs) } : open;
 
 type ScreenEvent = Exclude<SessionEvent, CountEvent>;
 
@@ -97,7 +104,7 @@ const screenAfter = (open: Open, event: ScreenEvent): SessionAnswer => {
     return answer(endOf(open, event.now, event.day));
   }
   const isForTheNight = event.type === 'open-now' || event.type === 'wake-tap' || event.type === 'title-show';
-  return answer(isForTheNight ? open : inLastLevel(open, event));
+  return answer(isForTheNight ? open : inLevel(open, event));
 };
 
 const openAfter = (open: Open, event: SessionEvent): SessionAnswer =>
@@ -108,7 +115,7 @@ const awakeAfter = (awake: Awake, event: SessionEvent): SessionState => {
     return awake;
   }
   const { now, day, settings } = event;
-  const { byParent } = awake;
+  const byParent = isGranted(awake, day);
   const today = todayIn(awake.today, day);
   const left = budgetLeft(today, settings);
   if (!byParent && (left <= 0 || now > lastStartOf(day, settings))) {
@@ -127,6 +134,7 @@ const awakeAfter = (awake: Awake, event: SessionEvent): SessionState => {
     shownStage: 'day',
     countingSince: now,
     hiddenAt: null,
+    level: null,
     lastLevel: null,
     today,
   };

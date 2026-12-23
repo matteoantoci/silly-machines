@@ -39,12 +39,16 @@ export interface SunStep {
   readonly to: SunStage;
 }
 
+export interface LevelTime {
+  readonly endsAtUsedMs: number;
+  readonly endsAt: number | null;
+  readonly quietMs: number;
+  readonly isRunning: boolean;
+  readonly hasRunInOvertime: boolean;
+}
+
 export interface LastLevel {
   readonly startedAt: number;
-  readonly playedMs: number;
-  readonly playedAtPressMs: number;
-  readonly isRunning: boolean;
-  readonly hasRunPastAllowance: boolean;
 }
 
 export interface Open {
@@ -56,6 +60,7 @@ export interface Open {
   readonly shownStage: SunStage;
   readonly countingSince: number | null;
   readonly hiddenAt: number | null;
+  readonly level: LevelTime | null;
   readonly lastLevel: LastLevel | null;
   readonly today: Today;
 }
@@ -88,11 +93,11 @@ type WithSettings<Type extends string> = InPlayDay<Type> & { readonly settings: 
 
 export type CountEvent = Timed<'count-start' | 'count-stop' | 'tick' | 'hide'> | InPlayDay<'show'>;
 
-export type LastLevelEvent = Timed<'press' | 'run-start' | 'run-end'>;
+export type LevelEvent = Timed<'press' | 'run-start' | 'run-end'>;
 
 export type SessionEvent =
   | CountEvent
-  | LastLevelEvent
+  | LevelEvent
   | WithSettings<'list-open' | 'title-show'>
   | InPlayDay<'level-start' | 'goodbye' | 'open-now' | 'wake-tap'>;
 
