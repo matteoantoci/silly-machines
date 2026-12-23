@@ -2,6 +2,7 @@ import { withPage } from './chrome.ts';
 import { withServer } from './server.ts';
 import { castle3Checks } from './smoke-castle-3.ts';
 import { runGroups, type Group } from './smoke-groups.ts';
+import { harderLevelChecks } from './smoke-harder.ts';
 import { lastLevelChecks, noEndChecks } from './smoke-last-level.ts';
 import { newPartChecks, newPartUprightChecks } from './smoke-new-parts.ts';
 import { completeOfflineChecks, completeUpdateChecks, offlineStateChecks } from './smoke-offline-state.ts';
@@ -32,6 +33,7 @@ const onPage =
 const GROUPS: Readonly<Record<string, Group>> = {
   'castle-3': onPage(castle3Checks),
   'second-wishes': onPage(secondWishChecks),
+  'harder-levels': onPage(harderLevelChecks),
   'first-levels': onPage(firstLevelChecks),
   parent: onPage(parentChecks),
   'no-end': onPage(noEndChecks),

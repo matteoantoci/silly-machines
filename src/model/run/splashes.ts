@@ -14,13 +14,20 @@ export interface Splashes {
   readonly splash: (tub: Thing, swimmer: Thing, contact: Contact) => void;
 }
 
+const isInside = ({ plan }: Thing, { body }: Thing): boolean => {
+  const x = body.translation().x * UNIT;
+  const sides = plan.shapes.flatMap((shape) => (shape.form === 'block' ? [shape.x] : []));
+  return x > Math.min(...sides) && x < Math.max(...sides);
+};
+
 export const createSplashes = (play: (cue: Cue) => void): Splashes => {
   const splashes = new Map<string, readonly Splash[]>();
   const swimmers = new Set<Thing>();
   return {
     splashes,
-    splash: ({ plan }, swimmer, { at, speed }) => {
-      if (!plan.material.isWet || speed <= SOFT_TOUCH || swimmers.has(swimmer)) {
+    splash: (tub, swimmer, { at, speed }) => {
+      const { plan } = tub;
+      if (!plan.material.isWet || speed <= SOFT_TOUCH || swimmers.has(swimmer) || !isInside(tub, swimmer)) {
         return;
       }
       swimmers.add(swimmer);
