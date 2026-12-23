@@ -131,7 +131,10 @@ export const sessionChecks = async (page: Page, url: string): Promise<void> => {
   await page.goto(url, { waitUntil: 'networkidle2' });
   await changeALimit(page);
   await keepTheLimits(page);
-  await page.evaluate(() => localStorage.clear());
+};
+
+export const nightChecks = async (page: Page, url: string): Promise<void> => {
+  await finishFirstLevels(page);
   await wakeTheProfessor(page, url);
   await parentAtNight(page, url);
   await openASessionNow(page);

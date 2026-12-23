@@ -1,47 +1,50 @@
 import { withPage } from './chrome.ts';
 import { withServer } from './server.ts';
-import { recordAudio } from './smoke-audio.ts';
+import { castle3Checks } from './smoke-castle-3.ts';
+import { runGroups, type Group } from './smoke-groups.ts';
 import { lastLevelChecks, noEndChecks } from './smoke-last-level.ts';
-import { levelChecks } from './smoke-level.ts';
-import { offlineStateChecks } from './smoke-offline-state.ts';
-import { offlineChecks } from './smoke-offline.ts';
-import { check, report } from './smoke-page.ts';
-import { parentChecks, parentUprightChecks } from './smoke-parent.ts';
-import { firstLevelChecks, openCastle3, progressChecks, workshopChecks } from './smoke-progress.ts';
+import { completeOfflineChecks, completeUpdateChecks, offlineStateChecks } from './smoke-offline-state.ts';
+import { offlineChecks, updateChecks } from './smoke-offline.ts';
+import { watchErrors } from './smoke-page.ts';
+import { parentChecks, parentUprightChecks, resetChecks } from './smoke-parent.ts';
+import { firstLevelChecks } from './smoke-progress.ts';
 import { saveCodeChecks } from './smoke-save-code.ts';
-import { nightUpdateChecks, sessionChecks } from './smoke-sessions.ts';
+import { nightChecks, nightUpdateChecks, sessionChecks } from './smoke-sessions.ts';
 import { uprightChecks } from './smoke-upright.ts';
 import type { Page } from 'puppeteer-core';
 
 const SHARPNESS = 3;
 const INSETS = { top: 0, bottom: 21, left: 47, right: 47 } as const;
 
-const smoke = async (page: Page, url: string): Promise<void> => {
-  const errors: string[] = [];
-  page.on('pageerror', (error) => errors.push(String(error)));
-  const session = await page.createCDPSession();
-  await session.send('Emulation.setSafeAreaInsetsOverride', { insets: INSETS });
-  const audio = await recordAudio(session);
-  await page.goto(url, { waitUntil: 'networkidle2' });
-  await workshopChecks(page);
-  await firstLevelChecks(page);
-  await openCastle3(page);
-  await levelChecks(page, audio);
-  await progressChecks(page);
-  check('the page has no error', errors.length === 0, errors.join('; '));
+const onPage =
+  (play: (page: Page, url: string) => Promise<void>): Group =>
+  async (url) =>
+    withPage(SHARPNESS, async (page) => {
+      const checkErrors = watchErrors(page);
+      const session = await page.createCDPSession();
+      await session.send('Emulation.setSafeAreaInsetsOverride', { insets: INSETS });
+      await play(page, url);
+      checkErrors();
+    });
+
+const GROUPS: Readonly<Record<string, Group>> = {
+  'castle-3': onPage(castle3Checks),
+  'first-levels': onPage(firstLevelChecks),
+  parent: onPage(parentChecks),
+  'no-end': onPage(noEndChecks),
+  'last-level': onPage(lastLevelChecks),
+  'save-code': onPage(saveCodeChecks),
+  reset: onPage(resetChecks),
+  night: onPage(nightChecks),
+  sessions: onPage(sessionChecks),
+  upright: onPage(uprightChecks),
+  'parent-upright': onPage(parentUprightChecks),
+  offline: offlineChecks,
+  update: updateChecks,
+  'offline-state': offlineStateChecks,
+  'offline-complete': completeOfflineChecks,
+  'offline-updated': completeUpdateChecks,
+  'night-update': nightUpdateChecks,
 };
 
-await withServer('smoke', async (url) => {
-  await withPage(SHARPNESS, async (page) => smoke(page, url));
-  await withPage(SHARPNESS, async (page) => uprightChecks(page, url));
-  await withPage(SHARPNESS, async (page) => parentChecks(page, url));
-  await withPage(SHARPNESS, async (page) => parentUprightChecks(page, url));
-  await withPage(SHARPNESS, async (page) => saveCodeChecks(page, url));
-  await withPage(SHARPNESS, async (page) => sessionChecks(page, url));
-  await withPage(SHARPNESS, async (page) => lastLevelChecks(page, url));
-  await withPage(SHARPNESS, async (page) => noEndChecks(page, url));
-});
-await offlineChecks();
-await offlineStateChecks();
-await nightUpdateChecks();
-report();
+await withServer('smoke', async (url) => runGroups(GROUPS, process.argv.slice(2), url));

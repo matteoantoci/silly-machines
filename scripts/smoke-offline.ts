@@ -134,5 +134,8 @@ export const withSite = async (play: (page: Page, site: Site) => Promise<void>):
 
 export const offlineChecks = async (): Promise<void> => {
   await withSite(playOffline);
+};
+
+export const updateChecks = async (): Promise<void> => {
   await withSite(updateTheGame);
 };

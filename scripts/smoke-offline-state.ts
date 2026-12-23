@@ -88,6 +88,12 @@ const updateTheFiles = async (page: Page, site: Site): Promise<void> => {
 
 export const offlineStateChecks = async (): Promise<void> => {
   await withSite(watchTheState);
+};
+
+export const completeOfflineChecks = async (): Promise<void> => {
   await withSite(startOffline);
+};
+
+export const completeUpdateChecks = async (): Promise<void> => {
   await withSite(updateTheFiles);
 };
