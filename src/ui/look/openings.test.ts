@@ -4,7 +4,6 @@ import { LEVELS } from '../../model/levels';
 import { GAP_BOX, STAGE } from '../../model/stage';
 import { bubbleAt, PUFFS } from './bubble';
 import { CART } from './index';
-import { lookOf } from './look';
 import { OPENINGS, openingId } from './openings';
 import { PART_LOOKS } from './parts';
 import { WISHES } from './wishes';
@@ -42,7 +41,9 @@ const AREAS: { readonly [Kind in Piece['kind']]: (piece: Extract<Piece, { kind: 
     Array.from({ length: count }, (_, i) => standing(first + i * step, base, DOMINO)),
   cart: ({ x, base }) => [standing(x, base, CART)],
   tower: ({ x, base, top, left, right }) => [{ left: x + left, right: x + right, top, bottom: base }],
-  box: ({ id, x, base }) => [standing(x, base, lookOf(WISHES, id))],
+  wish: ({ id, x, base }) => [standing(x, base, WISHES[id])],
+  tub: ({ left, right, base }) => [{ left, right, top: base - 42, bottom: base }],
+  mat: ({ x, base, width }) => [standing(x, base, { width, height: 3 })],
   part: ({ part, x, base }) => [standing(x, base, PART_LOOKS[part])],
   character: () => [],
   target: () => [],

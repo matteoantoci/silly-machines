@@ -1,5 +1,6 @@
 import { winCastle3 } from './smoke-level.ts';
 import { check, reaches, read, shoot, shows, tap, toScreen } from './smoke-page.ts';
+import { finishFirstLevels } from './smoke-progress.ts';
 import type { Page } from 'puppeteer-core';
 
 const UPRIGHT = { width: 390, height: 844, isMobile: true, hasTouch: true, deviceScaleFactor: 3 } as const;
@@ -50,6 +51,7 @@ export const uprightChecks = async (page: Page, url: string): Promise<void> => {
   await page.setViewport(UPRIGHT);
   const session = await page.createCDPSession();
   await session.send('Emulation.setSafeAreaInsetsOverride', { insets: UPRIGHT_INSETS });
+  await finishFirstLevels(page);
   await page.goto(url, { waitUntil: 'networkidle2' });
   await openLevelUpright(page);
   await checkPicture(page);

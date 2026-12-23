@@ -1,13 +1,14 @@
 import type { Cue } from './cue';
 import type { Shape } from './run/shape';
 
-export type Part = 'cushion' | 'cheese' | 'fan';
+export type Part = 'cushion' | 'cheese' | 'fan' | 'boot';
 export type Start = 'touch' | 'power';
 
 export interface Reaction {
   readonly cues: readonly Cue[];
   readonly isBlowing: boolean;
   readonly hop: { readonly speed: number; readonly spin: number } | null;
+  readonly kick: { readonly speed: number; readonly up: number; readonly heel: number } | null;
 }
 
 interface PartPlan {
@@ -20,9 +21,15 @@ export const WIND_SECONDS = 2.6;
 export const WIRE_SECONDS = 0.5;
 
 const POP: Cue = { at: 0, sound: 'pop' };
-const BLOW: Reaction = { cues: [{ at: 0, sound: 'fan', seconds: WIND_SECONDS }], isBlowing: true, hop: null };
+const BLOW: Reaction = {
+  cues: [{ at: 0, sound: 'fan', seconds: WIND_SECONDS }],
+  isBlowing: true,
+  hop: null,
+  kick: null,
+};
+const KICK = { speed: 380, up: 240, heel: -34 } as const;
 
-export const SPARK: Reaction = { cues: [POP], isBlowing: false, hop: null };
+export const SPARK: Reaction = { cues: [POP], isBlowing: false, hop: null, kick: null };
 
 export const PARTS: Readonly<Record<Part, PartPlan>> = {
   cushion: {
@@ -54,5 +61,35 @@ export const PARTS: Readonly<Record<Part, PartPlan>> = {
     ],
     movesOn: ['touch', 'power'],
     reactions: { touch: BLOW, power: BLOW },
+  },
+  boot: {
+    shapes: [
+      {
+        form: 'outline',
+        points: [
+          { x: -40, y: 0 },
+          { x: -38, y: -62 },
+          { x: -4, y: -62 },
+          { x: 8, y: -32 },
+          { x: 8, y: 0 },
+        ],
+      },
+      {
+        form: 'outline',
+        points: [
+          { x: 0, y: 0 },
+          { x: 0, y: -34 },
+          { x: 12, y: -31 },
+          { x: 36, y: -23 },
+          { x: 41, y: -12 },
+          { x: 41, y: 0 },
+        ],
+      },
+    ],
+    movesOn: ['power'],
+    reactions: {
+      touch: { ...SPARK, cues: [{ at: 0, sound: 'squeak', rate: 1.4 }], kick: KICK },
+      power: { ...SPARK, hop: { speed: 200, spin: -0.2 }, kick: KICK },
+    },
   },
 };

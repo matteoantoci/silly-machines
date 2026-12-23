@@ -1,7 +1,7 @@
 import { winCastle3 } from './smoke-level.ts';
 import { check, reaches, read, shoot, shows, tap, tapOn } from './smoke-page.ts';
 import { closeParentArea, holdReset, HOLD_FOR_THE_RESET, openParentArea, storageOf, textOf } from './smoke-parent.ts';
-import { openCastle3 } from './smoke-progress.ts';
+import { finishFirstLevels, openCastle3 } from './smoke-progress.ts';
 import type { Page } from 'puppeteer-core';
 
 const BACK = { x: 70, y: 25 } as const;
@@ -95,7 +95,7 @@ const restore = async (page: Page, code: string, finished: string): Promise<void
   const question = await textOf(page, '.code-question p');
   check(
     'save code: the question shows the levels in the code and on this phone',
-    question.includes('The code has 1 finished level.') && question.includes('This phone has 0 finished levels.'),
+    question.includes('The code has 3 finished levels.') && question.includes('This phone has 0 finished levels.'),
     question
   );
   await shoot(page, 'save-code-question');
@@ -107,7 +107,7 @@ const restore = async (page: Page, code: string, finished: string): Promise<void
   await tapOn(page, '.code-replace');
   check(
     'save code: the restore says what is back',
-    await appears(page, '.restore-code [role="status"]', 'The progress is restored: 1 finished level.')
+    await appears(page, '.restore-code [role="status"]', 'The progress is restored: 3 finished levels.')
   );
   check('save code: the stored progress is the same as before the reset', (await storageOf(page)) === finished);
 };
@@ -121,6 +121,7 @@ const findProgress = async (page: Page): Promise<void> => {
 };
 
 export const saveCodeChecks = async (page: Page, url: string): Promise<void> => {
+  await finishFirstLevels(page);
   await page.goto(url, { waitUntil: 'networkidle2' });
   await openCastle3(page);
   await winCastle3(page);

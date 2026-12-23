@@ -8,6 +8,7 @@ import type { Positions } from '../../../model/run';
 interface Work {
   readonly spin: number;
   readonly wind: number;
+  readonly swing: number;
 }
 
 interface PlacedPart {
@@ -16,10 +17,16 @@ interface PlacedPart {
   readonly base: number;
 }
 
-const REST: Work = { spin: 0, wind: 0 };
+export const REST: Work = { spin: 0, wind: 0, swing: 0 };
 
-export const drawPart = (brush: Brush, part: Part, { spin, wind }: Work = REST): void => {
-  stand(brush, PART_LOOKS[part]);
+const ANKLE = { x: -20, y: -58 } as const;
+const KICK = { reach: 0.7, out: 0.07, back: 0.35 } as const;
+
+export const swingAt = (since: number): number =>
+  since < 0 ? 0 : KICK.reach * clamp(since / KICK.out) * (1 - clamp((since - KICK.out) / KICK.back)) ** 2;
+
+export const drawPart = (brush: Brush, part: Part, { spin, wind, swing }: Work = REST): void => {
+  within(brush, { ...ANKLE, angle: -swing }, () => stand(brush, PART_LOOKS[part], { x: -ANKLE.x, y: -ANKLE.y }));
   if (part === 'fan') {
     drawFanAtWork(brush, spin, wind);
   }
@@ -27,9 +34,12 @@ export const drawPart = (brush: Brush, part: Part, { spin, wind }: Work = REST):
 
 const workOf = (id: string, { run, t }: Moment): Work => {
   const blowing = t - (run.windAt.get(id) ?? Infinity);
+  const kick = run.kicksAt.get(id)?.findLast((at) => at <= t);
+  const swing = kick === undefined ? 0 : swingAt(t - kick);
   return blowing <= 0
-    ? REST
+    ? { ...REST, swing }
     : {
+        swing,
         spin: clamp(blowing / 0.4) * blowing * 22,
         wind: clamp(blowing * 4) * clamp((WIND_SECONDS - blowing) * 3),
       };

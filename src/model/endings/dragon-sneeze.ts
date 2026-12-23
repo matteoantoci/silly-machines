@@ -21,6 +21,7 @@ export const dragonSneeze: Ending = {
     { at: BLOW + 1.4, sound: 'pop', rate: 1.45 },
     { at: BLOW + 1.7, sound: 'pop', rate: 1.6 },
   ],
+  rest: null,
   ride: {
     lean: { angle: 0.32, at: 34 },
     toss: { frame: BLOW_FRAME, speed: 600, landing: -2 },

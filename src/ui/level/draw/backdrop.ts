@@ -1,15 +1,22 @@
 import { backgroundOf } from '../../look';
-import { CHARACTERS } from '../../look/characters';
-import { lookOf } from '../../look/look';
 import { fillBox, fillDisc, line, shade, style, type Brush } from './brush';
-import { DARK_WOOD, LIGHT_WOOD, METAL, WOOD_SHADOW } from './colours';
+import { DARK_WOOD, LIGHT_WOOD, MAT_RED, METAL, POWER, WOOD_SHADOW } from './colours';
 import { drawPlank } from './plank';
+import { drawWater } from './tub';
 import { drawWire, type Wire } from './wire';
 import type { Level, Piece } from '../../../model/level';
 import type { View } from '../../stage/fit';
 
 type Ramp = Extract<Piece, { kind: 'ramp' }>;
 
+type Mat = Extract<Piece, { kind: 'mat' }>;
+
+const THREADS = [
+  [-1, -1.5],
+  [-1, 1.5],
+  [1, -1.5],
+  [1, 1.5],
+] as const;
 const PINS = [0.25, 0.82] as const;
 
 const drawBackground = ({ c, sprites }: Brush, level: Level, view: View): void => {
@@ -41,15 +48,34 @@ const drawRamp = (brush: Brush, { from, to }: Ramp): void => {
   }
 };
 
-const drawStill = (brush: Brush, piece: Piece, { character }: Level): void => {
+const drawMat = (brush: Brush, { x, base, width }: Mat): void => {
+  shade(brush, { x, y: base + 2, width: width * 1.08 }, 0.12);
+  for (const [side, thread] of THREADS) {
+    const end = x + (side * width) / 2;
+    line(
+      brush,
+      [
+        [end - side * 3, base + thread],
+        [end + side * 6, base + thread + 0.5],
+      ],
+      { strokeStyle: LIGHT_WOOD, lineWidth: 2 }
+    );
+  }
+  fillBox(brush, { x: x - width / 2, y: base - 4, width, height: 8, round: 4 }, MAT_RED);
+  fillBox(brush, { x: x - width / 2 + 8, y: base - 1.5, width: width - 16, height: 3, round: 1.5 }, POWER);
+};
+
+const drawStill = (brush: Brush, piece: Piece): void => {
   if (piece.kind === 'shelf') {
     drawPlank(brush, piece);
   } else if (piece.kind === 'ramp') {
     drawRamp(brush, piece);
+  } else if (piece.kind === 'tub') {
+    drawWater(brush, piece);
+  } else if (piece.kind === 'mat') {
+    drawMat(brush, piece);
   } else if (piece.kind === 'button') {
     fillBox(brush, { x: piece.x, y: piece.base - 28, width: 10, height: 28, round: 3 }, METAL);
-  } else if (piece.kind === 'character') {
-    shade(brush, { x: piece.x, y: piece.base - 1, width: lookOf(CHARACTERS, character).shadow }, 0.2);
   }
 };
 
@@ -60,7 +86,7 @@ export const drawBackdrop = (
 ): void => {
   drawBackground(brush, level, view);
   for (const piece of level.pieces) {
-    drawStill(brush, piece, level);
+    drawStill(brush, piece);
   }
   for (const wire of wires) {
     drawWire(brush, wire);

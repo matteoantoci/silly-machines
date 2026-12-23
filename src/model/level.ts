@@ -1,5 +1,6 @@
 import type { Ending } from './ending';
 import type { Part, Start } from './parts';
+import type { Wish } from './wishes';
 
 export const PLACES = ['castle', 'farm', 'kitchen', 'sea', 'space'] as const;
 
@@ -54,7 +55,15 @@ export type Piece =
       readonly right: number;
       readonly tilt: number;
     }
-  | { readonly kind: 'box'; readonly id: string; readonly x: number; readonly base: number }
+  | { readonly kind: 'wish'; readonly id: Wish; readonly x: number; readonly base: number }
+  | { readonly kind: 'tub'; readonly id: string; readonly left: number; readonly right: number; readonly base: number }
+  | {
+      readonly kind: 'mat';
+      readonly id: string;
+      readonly x: number;
+      readonly base: number;
+      readonly width: number;
+    }
   | {
       readonly kind: 'part';
       readonly id: string;
@@ -89,7 +98,7 @@ export type Placement = readonly (Part | null)[];
 export interface Level {
   readonly id: LevelId;
   readonly character: string;
-  readonly wish: string;
+  readonly wish: Wish;
   readonly ending: Ending;
   readonly menu: readonly Part[];
   readonly gaps: readonly Gap[];

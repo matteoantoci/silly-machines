@@ -1,7 +1,15 @@
 import type { Ending } from '../ending';
 import type { Gap, Level } from '../level';
 
-export const shortEnding: Ending = { clip: 'sample', delay: 0, seconds: 0.5, frames: [0], cues: [], ride: null };
+export const shortEnding: Ending = {
+  clip: 'sample',
+  delay: 0,
+  seconds: 0.5,
+  frames: [0],
+  cues: [],
+  ride: null,
+  rest: null,
+};
 
 export const sampleGap = (gap: Partial<Gap>): Gap => ({
   x: 420,

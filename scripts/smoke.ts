@@ -6,7 +6,7 @@ import { offlineStateChecks } from './smoke-offline-state.ts';
 import { offlineChecks } from './smoke-offline.ts';
 import { check, report } from './smoke-page.ts';
 import { parentChecks, parentUprightChecks } from './smoke-parent.ts';
-import { openCastle3, progressChecks, workshopChecks } from './smoke-progress.ts';
+import { firstLevelChecks, openCastle3, progressChecks, workshopChecks } from './smoke-progress.ts';
 import { saveCodeChecks } from './smoke-save-code.ts';
 import { uprightChecks } from './smoke-upright.ts';
 import type { Page } from 'puppeteer-core';
@@ -22,6 +22,7 @@ const smoke = async (page: Page, url: string): Promise<void> => {
   const audio = await recordAudio(session);
   await page.goto(url, { waitUntil: 'networkidle2' });
   await workshopChecks(page);
+  await firstLevelChecks(page);
   await openCastle3(page);
   await levelChecks(page, audio);
   await progressChecks(page);
