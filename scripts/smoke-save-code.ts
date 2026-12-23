@@ -109,7 +109,13 @@ const restore = async (page: Page, code: string, finished: string): Promise<void
     'save code: the restore says what is back',
     await appears(page, '.restore-code [role="status"]', 'The progress is restored: 3 finished levels.')
   );
-  check('save code: the stored progress is the same as before the reset', (await storageOf(page)) === finished);
+  const restored = await storageOf(page);
+  check('save code: the stored progress is the same as before the reset', restored === finished);
+  check(
+    'save code: the reset and the restore keep the limits and the minutes used',
+    restored.includes('\\"minutes\\":25') && /usedMs\\":[1-9]/u.test(restored),
+    restored
+  );
 };
 
 const findProgress = async (page: Page): Promise<void> => {
@@ -127,6 +133,7 @@ export const saveCodeChecks = async (page: Page, url: string): Promise<void> => 
   await winCastle3(page);
   await page.reload({ waitUntil: 'networkidle2' });
   await openParentArea(page);
+  await tapOn(page, '[aria-label="Minutes per session"] [data-value="25"]');
   const finished = await storageOf(page);
   const code = await makeCode(page);
   await copyCode(page, code);

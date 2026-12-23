@@ -41,7 +41,7 @@ const answerWith = async (page: Page, change: number): Promise<void> => {
 };
 
 export const openParentArea = async (page: Page): Promise<boolean> => {
-  await shows(page, '.workshop');
+  await shows(page, '.workshop, .night-title');
   await holdSign(page, HOLD_FOR_THE_CHECK);
   await shows(page, '.parent-check');
   await answerWith(page, 0);
