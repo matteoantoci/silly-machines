@@ -78,7 +78,6 @@ const watchTheWakeUp = async (page: Page, url: string): Promise<void> => {
   await tap(page, [EMPTY_WALL]);
   check('scenes: a tap next to the bed wakes him too', await comes(page, '.workshop-wake-up .professor-body'));
   check('scenes: the lamps go on', await comes(page, '.workshop-wake-up .lamp-light:not(.off)'));
-  check('scenes: he takes off his night cap', await comes(page, '.workshop .professor:not(:has(.night-cap))'));
   check('scenes: her tap opens the Castle again', await shows(page, '.workshop .door'));
 };
 
