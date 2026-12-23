@@ -1,0 +1,69 @@
+import { For, Show } from 'solid-js';
+import { PICTURE_FILES } from '../art/files';
+import { ArrowButton } from '../buttons/ArrowButton';
+import { Face } from '../buttons/Face';
+import { lookOf } from '../look/look';
+import { PLACES } from '../look/places';
+import { Points } from '../stage/Points';
+import type { Level, LevelId, Place } from '../../model/level';
+import type { LevelButton } from '../../model/level-buttons';
+import type { StageHandle } from '../stage/Stage';
+import type { JSX } from '@solidjs/web';
+
+const FACE_SIZE = 108;
+
+interface NumberButtonProps {
+  readonly button: LevelButton;
+  readonly isNew: boolean;
+  readonly onOpen: (level: Level) => void;
+}
+
+const NumberButton = (props: NumberButtonProps): JSX.Element => {
+  const open = (): void => {
+    const { level, state } = props.button;
+    if (level && state !== 'locked') {
+      props.onOpen(level);
+    }
+  };
+  const finished = (): Level | null => (props.button.state === 'finished' ? props.button.level : null);
+  return (
+    <button
+      type="button"
+      class={{ number: true, [props.button.state]: true, next: props.button.isNext, new: props.isNew }}
+      data-number={props.button.number}
+      onPointerDown={open}
+    >
+      <Show when={finished()}>{(level) => <Face character={level().character} size={FACE_SIZE} />}</Show>
+      <b>{props.button.number}</b>
+    </button>
+  );
+};
+
+interface PlaceScreenProps {
+  readonly place: Place;
+  readonly buttons: readonly LevelButton[];
+  readonly newFace: LevelId | null;
+  readonly stage: StageHandle;
+  readonly onOpen: (level: Level) => void;
+  readonly onBack: () => void;
+}
+
+export const PlaceScreen = (props: PlaceScreenProps): JSX.Element => (
+  <div class="place" data-place={props.place}>
+    <img class="backdrop" src={lookOf(PICTURE_FILES, lookOf(PLACES, props.place).background)} alt="" />
+    <Points stage={props.stage}>
+      <ArrowButton kind="back" onPress={props.onBack} />
+      <div class="numbers">
+        <For each={props.buttons}>
+          {(button) => (
+            <NumberButton
+              button={button}
+              isNew={button.level !== null && button.level.id === props.newFace}
+              onOpen={props.onOpen}
+            />
+          )}
+        </For>
+      </div>
+    </Points>
+  </div>
+);

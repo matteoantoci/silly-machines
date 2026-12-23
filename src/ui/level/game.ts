@@ -1,4 +1,4 @@
-import { openLevel, tapLevel, tickLevel, type LevelState, type Step } from '../../model/level-state';
+import { hasWon, openLevel, tapLevel, tickLevel, type LevelState, type Step } from '../../model/level-state';
 import { startClock } from './clock';
 import { createPainter } from './draw/scene';
 import { createSurface } from './surface';
@@ -10,6 +10,8 @@ import type { View } from '../stage/fit';
 export interface LevelEvents {
   readonly onCue: (cue: Cue) => void;
   readonly onPlacement: (placement: Placement) => void;
+  readonly onPhase: (phase: LevelState['phase']['kind']) => void;
+  readonly onWin: () => void;
 }
 
 export interface Game {
@@ -40,9 +42,11 @@ const hasNews = (before: LevelState, after: LevelState): boolean =>
   before.stop !== after.stop ||
   before.menu !== after.menu;
 
-export const startGame = ({ canvas, level, placement, onCue, onPlacement }: Start, art: Art): Game => {
+export const startGame = (start: Start, art: Art): Game => {
+  const { canvas, level, placement, onCue, onPlacement, onPhase, onWin } = start;
   const surface = createSurface(canvas, art, createPainter(level, art.clip));
   let state = openLevel(level, placement);
+  let isWon = false;
   const take = (step: Step): void => {
     const before = state;
     ({ state } = step);
@@ -53,10 +57,17 @@ export const startGame = ({ canvas, level, placement, onCue, onPlacement }: Star
     if (state.placement !== before.placement) {
       onPlacement(state.placement);
     }
+    if (state.phase.kind !== before.phase.kind) {
+      onPhase(state.phase.kind);
+    }
   };
   describeState(canvas, state);
   const clock = startClock((now) => {
     take(tickLevel(state, now));
+    if (!isWon && hasWon(state, now)) {
+      isWon = true;
+      onWin();
+    }
     surface.draw(state, now);
   });
   return {

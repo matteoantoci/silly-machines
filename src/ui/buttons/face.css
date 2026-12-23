@@ -1,0 +1,21 @@
+.face {
+  position: relative;
+  display: block;
+  overflow: hidden;
+}
+
+.face .whole {
+  position: absolute;
+}
+
+.face img {
+  width: 100%;
+  height: 100%;
+}
+
+.face i {
+  position: absolute;
+  border-radius: 50%;
+  background-color: #1d1a1a;
+  transform: translate(-50%, -50%);
+}

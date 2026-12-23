@@ -1,9 +1,15 @@
+@import './buttons/arrow.css';
+@import './buttons/face.css';
+@import './place/place.css';
+@import './workshop/workshop.css';
+
 html {
   background-color: #f1e8d4;
 }
 
 body {
   margin: 0;
+  font-family: ui-rounded, system-ui, sans-serif;
   overflow: hidden;
   overscroll-behavior: none;
   -webkit-user-select: none;
@@ -25,4 +31,52 @@ body {
   inset: 0;
   width: 100%;
   height: 100%;
+}
+
+.points {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 844px;
+  height: 390px;
+  transform-origin: 0 0;
+  pointer-events: none;
+}
+
+button {
+  margin: 0;
+  border: 0;
+  padding: 0;
+  background: none;
+  font:
+    800 16px ui-rounded,
+    system-ui,
+    sans-serif;
+  pointer-events: auto;
+  touch-action: none;
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+
+  50% {
+    transform: scale(1.07);
+  }
+}
+
+@keyframes pop-in {
+  0% {
+    transform: scale(0);
+  }
+
+  70% {
+    transform: scale(1.12);
+  }
+
+  100% {
+    transform: scale(1);
+  }
 }

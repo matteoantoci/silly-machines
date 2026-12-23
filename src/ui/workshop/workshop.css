@@ -1,0 +1,68 @@
+.workshop .room {
+  position: absolute;
+  width: 844px;
+  height: 390px;
+  overflow: visible;
+}
+
+.sign {
+  position: absolute;
+  left: 296px;
+  top: 45px;
+  width: 244px;
+  height: 94px;
+  border-radius: 12px;
+  color: #7a4f22;
+  background-color: #e2b680;
+  box-shadow:
+    inset 0 -6px 0 #c99a63,
+    0 4px 8px rgba(80, 55, 30, 0.2);
+  font-size: 31px;
+  font-weight: 800;
+  line-height: 88px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.doors {
+  position: absolute;
+  left: 274px;
+  top: 151px;
+  display: grid;
+  grid-template-columns: repeat(5, 88px);
+  gap: 16px;
+}
+
+.door {
+  position: relative;
+  height: 152px;
+  border-radius: 12px 12px 0 0;
+  background-color: #b9b3aa;
+  box-shadow: 0 4px 8px rgba(80, 55, 30, 0.2);
+}
+
+.door .leaf {
+  position: absolute;
+  inset: 26px 14px 0;
+  border-radius: 30px 30px 0 0;
+  background-color: #a8693a;
+  box-shadow: inset 0 0 0 3px #8a5229;
+}
+
+.door .leaf::after {
+  position: absolute;
+  right: 7px;
+  top: 72px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: #ffc83a;
+  content: '';
+}
+
+.door .face {
+  left: 5px;
+  top: 14px;
+  border-radius: 50%;
+  background-color: #f6e3bd;
+}

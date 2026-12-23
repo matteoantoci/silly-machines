@@ -1,10 +1,9 @@
+import { LEVELS_PER_PLACE, type Gap, type Level } from '../level';
 import { GAP_BOX, GO, NO_TOUCH, STAGE } from '../stage';
 import { gapCentre } from '../touch';
 import { findingIf, type Finding } from './fault';
-import type { Gap, Level } from '../level';
 
 const TOUCH_DISTANCE = 120;
-const LEVELS_PER_PLACE = 12;
 
 interface Difficulty {
   readonly upTo: number;

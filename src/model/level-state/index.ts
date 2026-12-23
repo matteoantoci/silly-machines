@@ -40,6 +40,11 @@ export const tickLevel = (state: LevelState, now: number): Step => {
 export const momentNow = ({ phase, run: current }: LevelState, now: number): Moment | null =>
   phase.kind === 'run' || phase.kind === 'ended' ? { run: current, t: now - phase.startedAt } : null;
 
+export const hasWon = (state: LevelState, now: number): boolean => {
+  const moment = momentNow(state, now);
+  return moment !== null && moment.run.wonAt !== null && moment.t >= moment.run.wonAt;
+};
+
 export const positionsNow = (state: LevelState, now: number): Positions => {
   const { phase, start } = state;
   if (phase.kind === 'reset') {

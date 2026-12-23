@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, test } from 'vitest';
 import { castle3 } from '../levels/castle-3';
 import { startPhysics } from '../run';
-import { openLevel, positionsNow, tapLevel, tickLevel, type LevelState } from './index';
+import { hasWon, openLevel, positionsNow, tapLevel, tickLevel, type LevelState } from './index';
 import type { Placement, Point } from '../level';
 
 const GO = { x: 98, y: 308 };
@@ -100,6 +100,17 @@ describe('a failed run', () => {
 });
 
 describe('the correct run', () => {
+  test('is won when the wish arrives, before the ending is over', () => {
+    const running = started(WIN);
+    const { wonAt, seconds } = running.run;
+
+    expect(hasWon(running, wonAt! - 0.1)).toBe(false);
+    expect(hasWon(running, wonAt! + 0.1)).toBe(true);
+    expect(seconds).toBeGreaterThan(wonAt! + 1);
+    expect(hasWon(started(['cushion', 'fan', null]), 100)).toBe(false);
+    expect(hasWon(openLevel(castle3, WIN), 100)).toBe(false);
+  });
+
   test('gives each sound once and rests after the ending', () => {
     const running = started(WIN);
     const { state, sounds } = pass(running, 0, running.run.seconds + 3);
