@@ -3,6 +3,7 @@ import type { Level, Placement } from '../level';
 import type { Positions, Run } from '../run';
 
 export type Phase =
+  | { readonly kind: 'opening'; readonly startedAt: number }
   | { readonly kind: 'build' }
   | { readonly kind: 'run'; readonly startedAt: number; readonly heardUntil: number }
   | { readonly kind: 'ended'; readonly startedAt: number }
@@ -13,12 +14,19 @@ export type Phase =
       readonly runsAgain: boolean;
     };
 
+interface LastRun {
+  readonly placement: Placement;
+  readonly stop: number | null;
+}
+
 export interface LevelState {
   readonly level: Level;
   readonly placement: Placement;
   readonly run: Run;
   readonly start: Positions;
+  readonly lastRun: LastRun | null;
   readonly stop: number | null;
+  readonly quietSince: number;
   readonly menu: { readonly gap: number; readonly openedAt: number } | null;
   readonly phase: Phase;
 }

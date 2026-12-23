@@ -58,7 +58,7 @@ describe('building', () => {
     const { state } = tapLevel(open, point, 1);
 
     expect(open.menu?.gap).toBe(2);
-    expect(state).toEqual({ ...open, menu: null });
+    expect(state).toEqual({ ...open, menu: null, quietSince: 1 });
   });
 
   test('a tap in a no-touch zone does nothing', () => {

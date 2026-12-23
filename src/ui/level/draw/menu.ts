@@ -2,15 +2,22 @@ import { PLATE, STAGE } from '../../../model/stage';
 import { menuAt } from '../../../model/touch';
 import { box, clamp, fillBox, style, within, type Brush } from './brush';
 import { HINT } from './colours';
-import { drawEmptyGap } from './gap';
+import { drawGap } from './gap';
 import { drawJob } from './job';
 import { drawPart } from './part';
-import type { LevelState } from '../../../model/level-state';
+import { gapPulse, swell } from './pulse';
+import type { Hint, LevelState } from '../../../model/level-state';
 
 const FRAME = 6;
 const CREAM = '#fffaf0';
 const POP_SECONDS = 0.18;
 const BEYOND = 2000;
+
+interface OpenMenu {
+  readonly state: LevelState;
+  readonly hint: Hint | null;
+  readonly now: number;
+}
 
 const drawPlate = (brush: Brush, spot: { left: number; top: number }, isCurrent: boolean): void => {
   const { size } = PLATE;
@@ -24,15 +31,16 @@ const drawPlate = (brush: Brush, spot: { left: number; top: number }, isCurrent:
   brush.c.stroke();
 };
 
-const drawOpenGap = (brush: Brush, state: LevelState, now: number): void => {
+const drawOpenGap = (brush: Brush, { state, hint, now }: OpenMenu): void => {
   const index = state.menu?.gap ?? -1;
   const gap = state.level.gaps[index];
   const part = state.placement[index];
+  drawGap(brush, index, { state, hint, now });
   if (gap && part) {
-    within(brush, { x: gap.x, y: gap.base }, () => drawPart(brush, part));
-    return;
+    swell(brush, { x: gap.x, y: gap.base, pulse: gapPulse(hint, index, now) }, () =>
+      within(brush, { x: gap.x, y: gap.base }, () => drawPart(brush, part))
+    );
   }
-  drawEmptyGap(brush, index, { state, now });
 };
 
 const drawPointer = ({ c }: Brush, x: number, edge: { y: number; tip: number }): void => {
@@ -44,7 +52,8 @@ const drawPointer = ({ c }: Brush, x: number, edge: { y: number; tip: number }):
   c.fill();
 };
 
-export const drawMenu = (brush: Brush, state: LevelState, now: number): void => {
+export const drawMenu = (brush: Brush, open: OpenMenu): void => {
+  const { state, now } = open;
   const { level, placement, menu } = state;
   const gap = menu && level.gaps[menu.gap];
   if (!gap) {
@@ -57,7 +66,7 @@ export const drawMenu = (brush: Brush, state: LevelState, now: number): void => 
   const edge = isBelow ? top - FRAME + 1 : top + PLATE.size + FRAME - 1;
   style(brush.c, { fillStyle: 'rgba(80,55,30,.2)' });
   brush.c.fillRect(-BEYOND, -BEYOND, STAGE.width + 2 * BEYOND, STAGE.height + 2 * BEYOND);
-  drawOpenGap(brush, state, now);
+  drawOpenGap(brush, open);
   within(brush, { x: gap.x, y: edge, scale: [pop, pop] }, () => {
     brush.c.translate(-gap.x, -edge);
     drawPointer(brush, gap.x, { y: edge, tip: edge + (isBelow ? -9 : 9) });

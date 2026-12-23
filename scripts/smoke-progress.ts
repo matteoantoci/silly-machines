@@ -53,7 +53,7 @@ const playAgain = async (page: Page): Promise<void> => {
   await tap(page, [LEVEL_3, BACK]);
   check('the way back works before the level is ready', await shows(page, '.place'));
   await tap(page, [LEVEL_3]);
-  await page.waitForSelector('.level[data-phase]');
+  await reaches(page, 'build');
   check('a finished level opens again with its parts', (await read(page, 'placement')) === WIN);
   check('the arrow waits for the ending', (await count(page, '.arrow.onward')) === 0);
   await tap(page, [GO]);
@@ -68,7 +68,7 @@ const playAgain = async (page: Page): Promise<void> => {
 
 const reloadInALevel = async (page: Page): Promise<void> => {
   await tap(page, [LEVEL_3]);
-  await page.waitForSelector('.level[data-phase]');
+  await reaches(page, 'build');
   await tap(page, [FIRST_GAP, FAN_AT_THE_FIRST_GAP]);
   const placement = await read(page, 'placement');
   await page.reload({ waitUntil: 'networkidle2' });

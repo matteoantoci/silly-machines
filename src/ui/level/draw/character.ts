@@ -1,7 +1,9 @@
 import { frameAt } from '../../../model/ending';
 import { CHARACTERS, type CharacterLook } from '../../look/characters';
 import { lookOf } from '../../look/look';
+import { OPENINGS, openingId } from '../../look/openings';
 import { clamp, fillDisc, stand, within, type Brush } from './brush';
+import { drawTickle, openingTime, poseAt } from './opening';
 import { drawSoap } from './soap';
 import type { Point } from '../../../model/level';
 import type { Clip } from '../../art';
@@ -35,13 +37,20 @@ const drawNoseBubble = (brush: Brush, { noseBubble, width, height }: CharacterLo
 const drawStillPose = (brush: Brush, scene: Scene, foot: Point): void => {
   const { state, focus, now, ending } = scene;
   const look = lookOf(CHARACTERS, state.level.character);
-  const isIdle = state.phase.kind === 'build';
-  const isStaring = ending === null ? isIdle && Math.sin(now * 0.7) <= 0.6 : ending > 0;
-  within(brush, { ...foot, scale: [1, 1 + 0.008 * Math.sin(now * 2)] }, () => {
+  const { poses, tickle } = lookOf(OPENINGS, openingId(state.level));
+  const t = openingTime(state, now);
+  const { angle, stretch, right, up } = poseAt(t === null ? [] : poses, t ?? 0);
+  const isIdle = state.phase.kind === 'build' || t !== null;
+  const isStaring = ending === null ? isIdle && t === null && Math.sin(now * 0.7) <= 0.6 : ending > 0;
+  const scale = [1, stretch * (1 + 0.008 * Math.sin(now * 2))] as const;
+  within(brush, { x: foot.x + right, y: foot.y - up, angle, scale }, () => {
     stand(brush, look);
     drawPupils(brush, look, isStaring ? null : { x: focus.x - foot.x, y: focus.y - foot.y });
     if (isIdle) {
       drawNoseBubble(brush, look, now);
+    }
+    if (t !== null && tickle) {
+      drawTickle(brush, tickle, { look, t });
     }
   });
 };

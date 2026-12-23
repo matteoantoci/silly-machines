@@ -1,23 +1,28 @@
 import { GAP_BOX } from '../../../model/stage';
-import { box, line, style, type Brush } from './brush';
+import { gapCentre } from '../../../model/touch';
+import { PART_LOOKS } from '../../look/parts';
+import { box, line, style, type Box, type Brush } from './brush';
 import { GAP_EDGE, HINT } from './colours';
+import { drawRing, gapPulse, swell } from './pulse';
 import type { Gap } from '../../../model/level';
-import type { LevelState } from '../../../model/level-state';
+import type { Hint, LevelState } from '../../../model/level-state';
+import type { Part } from '../../../model/parts';
 
-interface GapLook {
-  readonly isActive: boolean;
-  readonly pulse: number;
-}
+const ROUND = 14;
 
-const drawBox = (brush: Brush, { x, base }: Gap, { isActive, pulse }: GapLook): void => {
+const boxOf = ({ x, base }: Gap, part: Part | null): Box => {
+  const width = Math.max(GAP_BOX.width, part ? PART_LOOKS[part].width : 0);
+  const height = Math.max(GAP_BOX.height, part ? PART_LOOKS[part].height : 0);
+  return { x: x - width / 2, y: base - GAP_BOX.foot - height, width, height, round: ROUND };
+};
+
+const drawEmptyBox = (brush: Brush, gap: Gap, isActive: boolean): void => {
   const { c } = brush;
-  const { width, height, foot } = GAP_BOX;
-  const grow = pulse * (isActive ? 4 : 2);
+  const { x, base } = gap;
   const colour = isActive ? HINT : GAP_EDGE;
-  const top = base - foot - height;
-  style(c, { fillStyle: `rgba(255,255,255,${0.5 + 0.2 * pulse})`, strokeStyle: colour, lineWidth: isActive ? 4 : 3 });
+  style(c, { fillStyle: 'rgba(255,255,255,.6)', strokeStyle: colour, lineWidth: isActive ? 4 : 3 });
   c.setLineDash([8, 6]);
-  box(brush, { x: x - width / 2 - grow, y: top - grow, width: width + grow * 2, height: height + grow, round: 14 });
+  box(brush, boxOf(gap, null));
   c.fill();
   c.stroke();
   c.setLineDash([]);
@@ -41,12 +46,20 @@ const drawBox = (brush: Brush, { x, base }: Gap, { isActive, pulse }: GapLook): 
   );
 };
 
-export const drawEmptyGap = (brush: Brush, index: number, { state, now }: { state: LevelState; now: number }): void => {
+export const drawGap = (
+  brush: Brush,
+  index: number,
+  { state, hint, now }: { state: LevelState; hint: Hint | null; now: number }
+): void => {
   const gap = state.level.gaps[index];
-  if (!gap || state.placement[index] !== null) {
+  if (!gap) {
     return;
   }
-  const isActive = state.stop === index || state.menu?.gap === index;
-  const pulse = state.phase.kind === 'build' ? 0.5 + 0.5 * Math.sin(now * (isActive ? 6 : 2.4) + index) : 0;
-  drawBox(brush, gap, { isActive, pulse });
+  const part = state.placement[index] ?? null;
+  const pulse = gapPulse(hint, index, now);
+  drawRing(brush, boxOf(gap, part), pulse);
+  if (part === null) {
+    const isActive = state.stop === index || state.menu?.gap === index || pulse !== null;
+    swell(brush, { ...gapCentre(gap), pulse }, () => drawEmptyBox(brush, gap, isActive));
+  }
 };

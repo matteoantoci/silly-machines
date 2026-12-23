@@ -1,4 +1,14 @@
-import { hasWon, openLevel, tapLevel, tickLevel, type LevelState, type Step } from '../../model/level-state';
+import {
+  hasWon,
+  hintNow,
+  openLevel,
+  showWish,
+  tapLevel,
+  tickLevel,
+  type Hint,
+  type LevelState,
+  type Step,
+} from '../../model/level-state';
 import { startClock } from './clock';
 import { createPainter } from './draw/scene';
 import { createSurface } from './surface';
@@ -36,6 +46,13 @@ const describeState = ({ dataset }: HTMLCanvasElement, { phase, placement, stop,
   });
 };
 
+const describeHint = ({ dataset }: HTMLCanvasElement, hint: Hint | null): void => {
+  const name = hint?.kind === 'gap' ? `gap-${hint.gap}` : (hint?.kind ?? '');
+  if (dataset['hint'] !== name) {
+    Object.assign(dataset, { hint: name });
+  }
+};
+
 const hasNews = (before: LevelState, after: LevelState): boolean =>
   before.phase.kind !== after.phase.kind ||
   before.placement !== after.placement ||
@@ -45,7 +62,7 @@ const hasNews = (before: LevelState, after: LevelState): boolean =>
 export const startGame = (start: Start, art: Art): Game => {
   const { canvas, level, placement, onCue, onPlacement, onPhase, onWin } = start;
   const surface = createSurface(canvas, art, createPainter(level, art.clip));
-  let state = openLevel(level, placement);
+  let state = showWish(openLevel(level, placement), 0);
   let isWon = false;
   const take = (step: Step): void => {
     const before = state;
@@ -69,6 +86,7 @@ export const startGame = (start: Start, art: Art): Game => {
       onWin();
     }
     surface.draw(state, now);
+    describeHint(canvas, hintNow(state, now));
   });
   return {
     tap: (point) => take(tapLevel(state, point, clock.now())),
