@@ -30,7 +30,7 @@ Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/ag
 ## On the iPhone
 
 - A hold of 3 s at the top centre opens the speed readout, and a second hold closes it. Low Power Mode limits the game to 30 frames per second.
-- An update loads in the background and applies only before the first touch of the first screen. When the child touches at once, the next open applies it.
+- An update loads in the background and applies only in the workshop before a touch. When the child touches at once, the next open or the way back to the workshop applies it.
 
 ## Repository rules
 

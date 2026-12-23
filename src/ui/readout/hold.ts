@@ -3,7 +3,7 @@ import type { Point } from '../../model/level';
 import type { StageHandle } from '../stage/Stage';
 
 const HOLD = 3000;
-const TOP_CENTRE = { halfWidth: 100, height: 60 } as const;
+const TOP_CENTRE = { halfWidth: 100, height: 44 } as const;
 
 const isAtTopCentre = ({ x, y }: Point): boolean =>
   Math.abs(x - STAGE.width / 2) <= TOP_CENTRE.halfWidth && y <= TOP_CENTRE.height;

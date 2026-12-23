@@ -19,8 +19,8 @@ export const LevelScreen = (props: LevelScreenProps): JSX.Element => {
 
   createEffect(art, {
     effect: (ready) => {
-      const { level, placement, stage, onCue, onPlacement } = props;
-      const started = startGame({ canvas, level, placement, onCue, onPlacement }, ready);
+      const { level, placement, stage, onCue, onPlacement, onPhase, onWin } = props;
+      const started = startGame({ canvas, level, placement, onCue, onPlacement, onPhase, onWin }, ready);
       started.fit(stage.view());
       game = started;
       return () => started.stop();

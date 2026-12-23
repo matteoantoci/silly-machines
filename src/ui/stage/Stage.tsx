@@ -18,11 +18,21 @@ const placeStage = ({ width, height, isTurned }: View): JSX.CSSProperties => ({
   transform: isTurned ? `translateX(${height}px) rotate(90deg)` : 'none',
 });
 
-export const Stage = (props: { readonly children: (stage: StageHandle) => JSX.Element }): JSX.Element => {
+interface StageProps {
+  readonly takesTouch: (startedAt: number) => boolean;
+  readonly children: (stage: StageHandle) => JSX.Element;
+}
+
+export const Stage = (props: StageProps): JSX.Element => {
   const [view, setView] = createSignal(fitStage(window.innerWidth, window.innerHeight), { equals: isSameView });
   const stage: StageHandle = {
     view,
     pointOf: ({ clientX, clientY }) => toStage(view(), { x: clientX, y: clientY }),
+  };
+  const ignoreEarlyTouch = (touch: PointerEvent): void => {
+    if (!props.takesTouch(touch.timeStamp)) {
+      touch.stopPropagation();
+    }
   };
   const observer = new ResizeObserver(([screen]) => {
     if (screen) {
@@ -30,8 +40,12 @@ export const Stage = (props: { readonly children: (stage: StageHandle) => JSX.El
     }
   });
   onCleanup(() => observer.disconnect());
+  const prepare = (screen: HTMLElement): void => {
+    observer.observe(screen);
+    screen.addEventListener('pointerdown', ignoreEarlyTouch, { capture: true, passive: true });
+  };
   return (
-    <div class="screen" ref={(screen) => observer.observe(screen)}>
+    <div class="screen" ref={prepare}>
       <div class="stage" style={placeStage(view())}>
         {props.children(stage)}
       </div>

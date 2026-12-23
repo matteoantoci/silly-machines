@@ -1,10 +1,8 @@
-import { placeOf, type Level, type Placement } from '../level';
+import { LEVELS_PER_PLACE, placeOf, type Level, type Placement } from '../level';
 import { checkLayout } from './layout';
 import { play } from './motion';
 import { checkSolutions } from './solutions';
 import type { Fault } from './fault';
-
-const LEVELS_PER_PLACE = 12;
 
 const placementsOf = ({ menu, gaps }: Level): readonly Placement[] => {
   let placements: readonly Placement[] = [[]];

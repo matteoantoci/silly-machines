@@ -1,5 +1,6 @@
 import { setTimeout as wait } from 'node:timers/promises';
 import { check, reaches, read, shoot } from './smoke-page.ts';
+import { openCastle3 } from './smoke-progress.ts';
 import type { Page } from 'puppeteer-core';
 
 const TOP_CENTRE = { x: 422, y: 20 } as const;
@@ -18,6 +19,7 @@ const readoutOf = async (page: Page): Promise<string> =>
 
 export const readoutChecks = async (page: Page, url: string): Promise<void> => {
   await page.goto(url);
+  await openCastle3(page);
   await reaches(page, 'build');
   await press(page, RESTING_THUMB);
   await wait(HOLD);

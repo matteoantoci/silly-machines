@@ -1,4 +1,5 @@
 import { setTimeout as wait } from 'node:timers/promises';
+import { goChecks, openingChecks, stopChecks } from './smoke-hints.ts';
 import { check, reaches, read, shoot, tap, type Point } from './smoke-page.ts';
 import type { AudioRecord } from './smoke-audio.ts';
 import type { Page } from 'puppeteer-core';
@@ -37,11 +38,13 @@ const playWrongPart = async (page: Page, audio: AudioRecord): Promise<void> => {
   check('the parts stay after a failed run', (await read(page, 'placement')) === 'cushion fan -');
   check('the run plays its sounds', audio.sources() > 3, `${audio.sources()} sources`);
   await shoot(page, 'stop');
+  await stopChecks(page);
 };
 
 const win = async (page: Page): Promise<void> => {
   await tap(page, [GAPS.second, PLATES.second.cheese, GAPS.third, PLATES.third.fan]);
   check('two taps change a part', (await read(page, 'placement')) === 'cushion cheese fan');
+  await goChecks(page);
   await tap(page, [GO]);
   await wait(THE_SNEEZE);
   await shoot(page, 'ending');
@@ -59,6 +62,7 @@ export const winCastle3 = async (page: Page): Promise<boolean> => {
 };
 
 export const levelChecks = async (page: Page, audio: AudioRecord): Promise<void> => {
+  await openingChecks(page);
   check('the level opens', await reaches(page, 'build'));
   await shoot(page, 'level');
   await useMenu(page);

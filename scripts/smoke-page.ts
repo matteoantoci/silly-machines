@@ -1,5 +1,6 @@
 import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
+import { setTimeout as wait } from 'node:timers/promises';
 import type { Page } from 'puppeteer-core';
 
 export interface Point {
@@ -9,6 +10,8 @@ export interface Point {
 
 const SHOTS = process.env['SMOKE_SHOTS'];
 const LONGEST_RUN = 25_000;
+const LONGEST_CHANGE = 15_000;
+const SECOND_TAP = 450;
 const failures: string[] = [];
 
 export const check = (name: string, isRight: boolean, detail = ''): void => {
@@ -45,6 +48,16 @@ export const read = async (page: Page, name: string): Promise<string> =>
 export const reaches = async (page: Page, phase: string): Promise<boolean> => {
   try {
     await page.waitForSelector(`.level[data-phase="${phase}"]`, { timeout: LONGEST_RUN });
+    return true;
+  } catch {
+    return false;
+  }
+};
+
+export const shows = async (page: Page, selector: string): Promise<boolean> => {
+  try {
+    await page.waitForSelector(selector, { timeout: LONGEST_CHANGE });
+    await wait(SECOND_TAP);
     return true;
   } catch {
     return false;

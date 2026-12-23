@@ -1,0 +1,73 @@
+.place .backdrop {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.82;
+}
+
+.numbers {
+  position: absolute;
+  left: 53px;
+  top: 112px;
+  display: grid;
+  grid-template-columns: repeat(6, 108px);
+  gap: 18px;
+}
+
+.number {
+  position: relative;
+  height: 108px;
+  border-radius: 28px;
+  color: #7a4f22;
+  background-color: #ffe9b8;
+  box-shadow:
+    0 5px 0 #d9ac66,
+    0 8px 12px rgba(80, 55, 30, 0.18);
+}
+
+.number b {
+  font-size: 56px;
+  line-height: 1;
+}
+
+.number.locked {
+  color: rgba(122, 90, 60, 0.3);
+  background-color: rgba(255, 250, 238, 0.5);
+  box-shadow: none;
+}
+
+.number.next {
+  background-color: #ffc83a;
+  box-shadow:
+    0 5px 0 #d99a1c,
+    0 8px 12px rgba(80, 55, 30, 0.25);
+  animation: pulse 1.2s ease-in-out infinite;
+}
+
+.number.finished {
+  background-color: #fff8e6;
+}
+
+.number .face {
+  position: absolute;
+  left: 0;
+  top: 0;
+  border-radius: 28px;
+}
+
+.number.finished b {
+  position: absolute;
+  right: -6px;
+  bottom: -8px;
+  min-width: 26px;
+  padding: 5px 6px;
+  border-radius: 19px;
+  font-size: 26px;
+  background-color: #ffe9b8;
+  box-shadow: 0 2px 4px rgba(80, 55, 30, 0.25);
+}
+
+.number.new .face {
+  animation: pop-in 0.7s ease-out 0.3s backwards;
+}

@@ -4,6 +4,7 @@ import { recordAudio } from './smoke-audio.ts';
 import { levelChecks } from './smoke-level.ts';
 import { offlineChecks } from './smoke-offline.ts';
 import { check, report } from './smoke-page.ts';
+import { openCastle3, progressChecks, workshopChecks } from './smoke-progress.ts';
 import { readoutChecks } from './smoke-readout.ts';
 import { uprightChecks } from './smoke-upright.ts';
 import type { Page } from 'puppeteer-core';
@@ -18,7 +19,10 @@ const smoke = async (page: Page, url: string): Promise<void> => {
   await session.send('Emulation.setSafeAreaInsetsOverride', { insets: INSETS });
   const audio = await recordAudio(session);
   await page.goto(url, { waitUntil: 'networkidle2' });
+  await workshopChecks(page);
+  await openCastle3(page);
   await levelChecks(page, audio);
+  await progressChecks(page);
   check('the page has no error', errors.length === 0, errors.join('; '));
 };
 

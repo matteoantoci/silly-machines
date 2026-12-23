@@ -1,7 +1,13 @@
 import type { Ending } from './ending';
 import type { Part, Start } from './parts';
 
-export type Place = 'castle' | 'farm' | 'kitchen' | 'sea' | 'space';
+export const PLACES = ['castle', 'farm', 'kitchen', 'sea', 'space'] as const;
+
+export type Place = (typeof PLACES)[number];
+
+export type LevelId = `${Place}-${number}`;
+
+export const LEVELS_PER_PLACE = 12;
 
 export interface Point {
   readonly x: number;
@@ -81,7 +87,7 @@ export interface Link {
 export type Placement = readonly (Part | null)[];
 
 export interface Level {
-  readonly id: `${Place}-${number}`;
+  readonly id: LevelId;
   readonly character: string;
   readonly wish: string;
   readonly ending: Ending;

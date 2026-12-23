@@ -1,4 +1,6 @@
-import { gapUnder, isOnGo, menuAt, partUnder } from '../touch';
+import { gapUnder, isOnCharacter, isOnGo, menuAt, partUnder } from '../touch';
+import { stopIn } from './hint';
+import { showWish } from './opening';
 import { planRun } from './plan';
 import { startReset } from './reset';
 import { startRun } from './running';
@@ -16,7 +18,8 @@ const choose = (state: LevelState, gap: number, part: Part): LevelState => {
     return state;
   }
   const placement = state.placement.with(gap, part);
-  return { ...state, ...planRun(state.level, placement), stop: state.stop === gap ? null : state.stop };
+  const changed = { ...state, ...planRun(state.level, placement) };
+  return { ...changed, stop: stopIn(changed) };
 };
 
 export const tapMenu = (state: LevelState, gap: number, point: Point): Step => {
@@ -33,7 +36,9 @@ export const tapMachine = (state: LevelState, point: Point, now: number): Step =
   }
   const gap = gapUnder(state.level.gaps, point);
   if (gap === null) {
-    return { state, cues: [] };
+    return !hasEnded && isOnCharacter(state.level, point)
+      ? { state: showWish(state, now), cues: [OPENED] }
+      : { state, cues: [] };
   }
   const machine = hasEnded ? startReset(state, now, false) : state;
   return { state: { ...machine, menu: { gap, openedAt: now } }, cues: [OPENED] };
