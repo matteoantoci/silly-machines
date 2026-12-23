@@ -1,5 +1,4 @@
 {
   "$schema": "./node_modules/knip/schema.json",
-  "entry": ["scripts/pictures/page.ts", "scripts/pictures/vite.config.ts"],
-  "ignoreBinaries": ["portless"]
+  "entry": ["scripts/pictures/page.ts", "scripts/pictures/vite.config.ts"]
 }

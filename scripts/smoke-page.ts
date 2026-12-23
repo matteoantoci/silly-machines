@@ -23,12 +23,18 @@ export const report = (): void => {
   }
 };
 
+export const toScreen = (page: Page, { x, y }: Point): Point => {
+  const { width, height } = page.viewport() ?? { width: 0, height: 0 };
+  return height > width ? { x: width - y, y: x } : { x, y };
+};
+
 export const tap = async (page: Page, points: readonly Point[]): Promise<void> => {
   const [point, ...others] = points;
   if (!point) {
     return;
   }
-  await page.touchscreen.tap(point.x, point.y);
+  const { x, y } = toScreen(page, point);
+  await page.touchscreen.tap(x, y);
   await tap(page, others);
 };
 

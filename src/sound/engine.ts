@@ -1,4 +1,4 @@
-import { inBackground } from './background';
+import { inBackground } from '../background';
 
 export interface AudioHost {
   readonly page: EventTarget & { readonly visibilityState: DocumentVisibilityState };

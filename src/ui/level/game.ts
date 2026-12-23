@@ -1,4 +1,5 @@
 import { openLevel, tapLevel, tickLevel, type LevelState, type Step } from '../../model/level-state';
+import { recordRunTime } from '../readout/run-time';
 import { startClock } from './clock';
 import { createPainter } from './draw/scene';
 import { createSurface } from './surface';
@@ -42,7 +43,9 @@ const hasNews = (before: LevelState, after: LevelState): boolean =>
 
 export const startGame = ({ canvas, level, placement, onCue, onPlacement }: Start, art: Art): Game => {
   const surface = createSurface(canvas, art, createPainter(level, art.clip));
+  const opened = performance.now();
   let state = openLevel(level, placement);
+  recordRunTime(opened);
   const take = (step: Step): void => {
     const before = state;
     ({ state } = step);
@@ -59,8 +62,16 @@ export const startGame = ({ canvas, level, placement, onCue, onPlacement }: Star
     take(tickLevel(state, now));
     surface.draw(state, now);
   });
+  const tap = (point: Point): void => {
+    const start = performance.now();
+    const step = tapLevel(state, point, clock.now());
+    if (step.state.run !== state.run) {
+      recordRunTime(start);
+    }
+    take(step);
+  };
   return {
-    tap: (point) => take(tapLevel(state, point, clock.now())),
+    tap,
     fit: surface.fit,
     stop: () => {
       clock.stop();

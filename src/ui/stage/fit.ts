@@ -7,9 +7,13 @@ export interface View {
   readonly scale: number;
   readonly left: number;
   readonly top: number;
+  readonly isTurned: boolean;
 }
 
-export const fitStage = (width: number, height: number): View => {
+export const fitStage = (screenWidth: number, screenHeight: number): View => {
+  const isTurned = screenHeight > screenWidth;
+  const width = Math.max(screenWidth, screenHeight);
+  const height = Math.min(screenWidth, screenHeight);
   const scale = Math.min(width / STAGE.width, height / STAGE.height);
   return {
     width,
@@ -17,10 +21,14 @@ export const fitStage = (width: number, height: number): View => {
     scale,
     left: (width - STAGE.width * scale) / 2,
     top: (height - STAGE.height * scale) / 2,
+    isTurned,
   };
 };
 
-export const toStage = ({ scale, left, top }: View, { x, y }: Point): Point => ({
-  x: (x - left) / scale,
-  y: (y - top) / scale,
-});
+const turnBack = ({ isTurned, height }: View, { x, y }: Point): Point =>
+  isTurned ? { x: y, y: height - x } : { x, y };
+
+export const toStage = (view: View, touch: Point): Point => {
+  const { x, y } = turnBack(view, touch);
+  return { x: (x - view.left) / view.scale, y: (y - view.top) / view.scale };
+};

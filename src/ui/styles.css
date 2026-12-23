@@ -12,12 +12,20 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 
-.stage {
+.screen {
   position: fixed;
   inset: 0;
   overflow: hidden;
   background-color: #f1e8d4;
   touch-action: none;
+}
+
+.stage {
+  position: absolute;
+  top: 0;
+  left: 0;
+  overflow: hidden;
+  transform-origin: 0 0;
 }
 
 .level {

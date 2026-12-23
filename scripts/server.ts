@@ -43,7 +43,8 @@ const stop = async (child: ChildProcess): Promise<void> => {
 export const withServer = async (site: Site, use: (url: string) => Promise<void>): Promise<void> => {
   const name = `silly-machines-${site}-${process.pid}`;
   const command = `echo "server-port=$PORT"; exec node_modules/.bin/${SERVE[site]} --host 127.0.0.1 --port "$PORT" --strictPort`;
-  const child = spawn('portless', [name, 'sh', '-c', command], {
+  const [tool, ...start] = process.env['PORT'] === undefined ? ['portless', name, 'sh'] : ['sh'];
+  const child = spawn(tool, [...start, '-c', command], {
     stdio: ['ignore', 'pipe', 'inherit'],
     detached: true,
   });

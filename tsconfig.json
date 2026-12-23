@@ -9,6 +9,7 @@
     "jsxImportSource": "@solidjs/web",
     "types": ["vite/client", "vite-plugin-pwa/client"],
     "noEmit": true,
+    "allowImportingTsExtensions": true,
     "skipLibCheck": true,
 
     "strict": true,

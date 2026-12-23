@@ -1,4 +1,4 @@
-import { inBackground } from './background';
+import { inBackground } from '../background';
 import { createCuePlayer, SOUND_FILES } from './cues';
 import { createEngine, type AudioHost } from './engine';
 import type { Cue } from '../model/cue';
