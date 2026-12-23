@@ -60,7 +60,7 @@ export const ParentCheck = (props: ParentCheckProps): JSX.Element => {
   return (
     <div ref={waitForFirstTouch} class="parent-check" role="dialog" aria-modal="true" aria-labelledby="parent-question">
       <div class="parent-question">
-        <h2 id="parent-question">For grown-ups</h2>
+        <h2 id="parent-question">For parents</h2>
         <p>Give the answer to open the parent area.</p>
         <p class="parent-problem">
           {problem.left} × {problem.right} = <output>{answer() === '' ? '?' : answer()}</output>

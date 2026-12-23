@@ -9,6 +9,9 @@ const describe = (state: OfflineState): string => {
   if (state.kind === 'no-list') {
     return 'Not complete: the list of files cannot be read. Connect to a network.';
   }
+  if (state.kind === 'not-readable') {
+    return 'Not complete: the files on this phone cannot be read. The game tries again.';
+  }
   if (state.kind === 'not-complete') {
     return `Not complete: ${state.missing} of ${state.files} files are missing. Keep the game open with a network.`;
   }

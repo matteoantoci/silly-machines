@@ -1,9 +1,10 @@
-import { inBackground } from '../background';
+import { inBackground, toTheConsole } from '../background';
 import { STORED_FILES } from '../stored-files';
 
 export type OfflineState =
   | { readonly kind: 'not-stored' }
   | { readonly kind: 'no-list' }
+  | { readonly kind: 'not-readable' }
   | { readonly kind: 'not-complete'; readonly missing: number; readonly files: number }
   | { readonly kind: 'complete'; readonly files: number };
 
@@ -67,23 +68,36 @@ const thisPhone: Phone = {
   },
 };
 
-export const watchOfflineState = (onState: (state: OfflineState) => void): (() => void) => {
+const readOrReport = async (phone: Phone, report: typeof toTheConsole): Promise<OfflineState> => {
+  try {
+    return await readOfflineState(phone);
+  } catch (error) {
+    report(error);
+    return { kind: 'not-readable' };
+  }
+};
+
+export const watchOfflineState = (
+  onState: (state: OfflineState) => void,
+  phone = thisPhone,
+  report = toTheConsole
+): (() => void) => {
   let isWatching = true;
-  let timer = 0;
+  let timer: ReturnType<typeof setTimeout> | undefined;
   const check = async (): Promise<void> => {
-    const state = await readOfflineState(thisPhone);
+    const state = await readOrReport(phone, report);
     if (!isWatching) {
       return;
     }
     onState(state);
     if (state.kind !== 'complete') {
-      timer = window.setTimeout(() => inBackground(check), CHECK_AGAIN);
+      timer = setTimeout(() => inBackground(check), CHECK_AGAIN);
     }
   };
   inBackground(check);
   return () => {
     isWatching = false;
-    window.clearTimeout(timer);
+    clearTimeout(timer);
   };
 };
 
