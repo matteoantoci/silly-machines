@@ -3,14 +3,14 @@ import { PICTURE_FILES } from '../art/files';
 import { ArrowButton } from '../buttons/ArrowButton';
 import { Face } from '../buttons/Face';
 import { lookOf } from '../look/look';
-import { PLACES } from '../look/places';
+import { PLACES, type PlaceLook } from '../look/places';
 import { Points } from '../stage/Points';
 import type { Level, LevelId, Place } from '../../model/level';
 import type { LevelButton } from '../../model/level-buttons';
 import type { StageHandle } from '../stage/Stage';
 import type { JSX } from '@solidjs/web';
 
-const FACE_SIZE = 108;
+const FACE_SIZE = 104;
 
 interface NumberButtonProps {
   readonly button: LevelButton;
@@ -39,6 +39,15 @@ const NumberButton = (props: NumberButtonProps): JSX.Element => {
   );
 };
 
+const Outside = (props: { readonly place: Place; readonly layer: keyof PlaceLook['outside'] }): JSX.Element => (
+  <img
+    class={`outside ${props.layer}`}
+    src={lookOf(PICTURE_FILES, lookOf(PLACES, props.place).outside[props.layer])}
+    alt=""
+    decoding="sync"
+  />
+);
+
 interface PlaceScreenProps {
   readonly place: Place;
   readonly buttons: readonly LevelButton[];
@@ -50,8 +59,9 @@ interface PlaceScreenProps {
 
 export const PlaceScreen = (props: PlaceScreenProps): JSX.Element => (
   <div class="place" data-place={props.place}>
-    <img class="backdrop" src={lookOf(PICTURE_FILES, lookOf(PLACES, props.place).background)} alt="" />
     <Points stage={props.stage}>
+      <Outside place={props.place} layer="sky" />
+      <Outside place={props.place} layer="wall" />
       <ArrowButton kind="back" onPress={props.onBack} />
       <div class="numbers">
         <For each={props.buttons}>

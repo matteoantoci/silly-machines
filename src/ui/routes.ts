@@ -1,6 +1,7 @@
 import { createSignal } from 'solid-js';
-import { finishLevel, placeParts } from '../model/progress';
+import { finishLevel, placeParts, seePart } from '../model/progress';
 import type { Level, LevelId, Place, Placement } from '../model/level';
+import type { Part } from '../model/parts';
 import type { ProgressStore } from '../shell/progress';
 import type { Accessor } from 'solid-js';
 
@@ -21,6 +22,7 @@ export interface Routes {
   readonly openParentArea: () => void;
   readonly openAnyLevel: (place: Place, level: Level) => void;
   readonly closeAnyLevel: () => void;
+  readonly seePart: (part: Part) => void;
   readonly keepParts: (level: Level, placement: Placement) => void;
   readonly finish: (level: Level) => void;
 }
@@ -45,6 +47,10 @@ export const createRoutes = ({ now, change }: ProgressStore, clock: () => number
     openParentArea: () => setScreen({ name: 'parent', startsAtLevels: false }),
     openAnyLevel: (place, level) => setScreen({ name: 'level', place, level, openedBy: 'parent' }),
     closeAnyLevel: () => setScreen({ name: 'parent', startsAtLevels: true }),
+    seePart: (part) => {
+      changedAt = clock();
+      change(seePart(now(), part));
+    },
     keepParts: ({ id }, placement) => change(placeParts(now(), id, placement)),
     finish: ({ id }) => {
       if (!now().finished.includes(id)) {

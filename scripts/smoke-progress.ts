@@ -75,8 +75,9 @@ export const finishFirstLevels = async (page: Page): Promise<void> => {
   await page.evaluateOnNewDocument(() => {
     const key = 'silly-machines:progress';
     const finished = ['castle-1', 'castle-2'];
+    const seenParts = ['cheese', 'cushion', 'boot', 'fan'];
     if (localStorage.getItem(key) === null) {
-      localStorage.setItem(key, JSON.stringify({ version: 1, finished, placements: {}, seenParts: [] }));
+      localStorage.setItem(key, JSON.stringify({ version: 1, finished, placements: {}, seenParts }));
     }
   });
 };

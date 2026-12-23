@@ -32,7 +32,7 @@ export const createHold = (time: number, onHold: () => void): Hold => {
 
 type OnTouch = (touch: PointerEvent & { readonly currentTarget: Element }) => void;
 
-interface HeldElement {
+export interface HeldElement {
   readonly isHeld: Accessor<boolean>;
   readonly touches: {
     readonly onPointerDown: OnTouch;

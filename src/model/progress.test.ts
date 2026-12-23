@@ -1,6 +1,16 @@
 import { describe, expect, test } from 'vitest';
 import { sampleGap, sampleLevel } from './check/sample-level';
-import { finishLevel, FRESH_PROGRESS, placeParts, readProgress, storedProgress, type Progress } from './progress';
+import { LEVELS as GAME } from './levels';
+import {
+  finishLevel,
+  FRESH_PROGRESS,
+  newParts,
+  placeParts,
+  readProgress,
+  seePart,
+  storedProgress,
+  type Progress,
+} from './progress';
 import type { Level } from './level';
 
 const LEVELS: readonly Level[] = [
@@ -30,6 +40,34 @@ describe('the progress', () => {
 
     expect(both.placements).toEqual({ 'castle-1': ['cheese'], 'castle-2': ['fan', null] });
     expect(placeParts(both, 'castle-1', ['cushion']).placements['castle-1']).toEqual(['cushion']);
+  });
+});
+
+describe('a new part', () => {
+  test('is a part of the menu that she did not see yet', () => {
+    const seen = seePart(FRESH_PROGRESS, 'cheese');
+
+    expect(newParts(sampleLevel, FRESH_PROGRESS)).toEqual(['cushion', 'cheese']);
+    expect(newParts(sampleLevel, seen)).toEqual(['cushion']);
+    expect(newParts(sampleLevel, seePart(seen, 'cushion'))).toEqual([]);
+  });
+
+  test('is seen once, and stays seen after a reload', () => {
+    const twice = seePart(seePart(FRESH_PROGRESS, 'fan'), 'fan');
+
+    expect(twice.seenParts).toEqual(['fan']);
+    expect(readAgain(storedProgress(twice))?.seenParts).toEqual(['fan']);
+  });
+
+  test('comes in the first four levels of the Castle', () => {
+    let progress = FRESH_PROGRESS;
+    const shown = GAME.slice(0, 4).map((level) => {
+      const parts = newParts(level, progress);
+      progress = parts.reduce(seePart, progress);
+      return parts.toSorted();
+    });
+
+    expect(shown).toEqual([['cheese', 'cushion'], ['boot'], ['fan'], []]);
   });
 });
 

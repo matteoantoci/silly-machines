@@ -5,7 +5,7 @@ import { drawFanAtWork } from './fan';
 import type { Moment } from '../../../model/level-state';
 import type { Positions } from '../../../model/run';
 
-interface Work {
+export interface Work {
   readonly spin: number;
   readonly wind: number;
   readonly swing: number;

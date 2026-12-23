@@ -1,7 +1,9 @@
 import { createSignal, Match, Show, Switch } from 'solid-js';
 import { levelButtons, placesOf } from '../model/level-buttons';
 import { LEVELS } from '../model/levels';
+import { newParts } from '../model/progress';
 import { LevelRoute } from './level/LevelRoute';
+import { NewParts } from './new-part/NewParts';
 import { ParentArea } from './parent/ParentArea';
 import { PlaceScreen } from './place/PlaceScreen';
 import { SpeedReadout } from './readout/SpeedReadout';
@@ -54,16 +56,19 @@ const PlaceRoute = (props: ScreenProps<'place'>): JSX.Element => {
 const ChildLevel = (props: ScreenProps<'level'>): JSX.Element => {
   const { routes, progress, screen, go } = props;
   const { place, level } = screen;
+  const parts = newParts(level, progress.now());
   return (
-    <LevelRoute
-      level={level}
-      placement={progress.now().placements[level.id] ?? []}
-      stage={props.stage}
-      onCue={props.onCue}
-      onPlacement={(placement) => routes.keepParts(level, placement)}
-      onWin={() => routes.finish(level)}
-      onLeave={() => go(() => routes.openPlace(place))}
-    />
+    <NewParts parts={parts} stage={props.stage} onCue={props.onCue} onSeen={routes.seePart}>
+      <LevelRoute
+        level={level}
+        placement={progress.now().placements[level.id] ?? []}
+        stage={props.stage}
+        onCue={props.onCue}
+        onPlacement={(placement) => routes.keepParts(level, placement)}
+        onWin={() => routes.finish(level)}
+        onLeave={() => go(() => routes.openPlace(place))}
+      />
+    </NewParts>
   );
 };
 

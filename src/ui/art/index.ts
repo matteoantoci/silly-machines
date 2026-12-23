@@ -29,13 +29,13 @@ const loadClip = async (id: string): Promise<Clip> => {
   return { look, frames: cutClip(await loadImage(lookOf(CLIP_FILES, id)), look) };
 };
 
+export const loadSprites = async (names: readonly string[]): Promise<Sprites> =>
+  createSprites(
+    new Map(await Promise.all(names.map(async (name) => [name, await loadImage(lookOf(PICTURE_FILES, name))] as const)))
+  );
+
 export const loadArt = async (level: Level): Promise<Art> => {
-  const names = picturesOf(level);
-  const [clip, ...pictures] = await Promise.all([
-    loadClip(level.ending.clip),
-    ...names.map(async (name) => [name, await loadImage(lookOf(PICTURE_FILES, name))] as const),
-  ]);
-  const sprites = createSprites(new Map(pictures));
+  const [clip, sprites] = await Promise.all([loadClip(level.ending.clip), loadSprites(picturesOf(level))]);
   return {
     sprites,
     clip,

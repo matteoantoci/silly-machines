@@ -1,6 +1,7 @@
 import { createSignal, Show } from 'solid-js';
 import { holdElement } from '../hold';
 import { Points } from '../stage/Points';
+import { Sign } from '../workshop/Sign';
 import { ParentCheck } from './ParentCheck';
 import type { StageHandle } from '../stage/Stage';
 import type { JSX } from '@solidjs/web';
@@ -18,9 +19,7 @@ export const ParentEntry = (props: ParentEntryProps): JSX.Element => {
   return (
     <>
       <Points stage={props.stage}>
-        <div class="sign" {...sign.touches}>
-          Silly Machines
-        </div>
+        <Sign touches={sign.touches} />
       </Points>
       <Show when={isAsking()}>
         <ParentCheck onPass={props.onPass} onClose={() => setIsAsking(false)} />
