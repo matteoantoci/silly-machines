@@ -11,7 +11,7 @@ const ARROW = { x: 738, y: 58 } as const;
 const SHORT_OF_THE_CHECK = 2500;
 const HOLD_FOR_THE_CHECK = 3300;
 const SHORT_OF_THE_RESET = 7000;
-const HOLD_FOR_THE_RESET = 8400;
+export const HOLD_FOR_THE_RESET = 8400;
 const TWO_REPORTS = 2500;
 const A_SETTING = 'silly-machines:smoke-setting';
 const UPRIGHT = { width: 390, height: 844, isMobile: true, hasTouch: true, deviceScaleFactor: 3 } as const;
@@ -20,10 +20,10 @@ const SPEED = /^\d+ fps · \d+ slow of [1-9]\d* · longest \d+ ms\nrun [1-9]\d* 
 const count = async (page: Page, selector: string): Promise<number> =>
   page.$$eval(selector, (elements) => elements.length);
 
-const textOf = async (page: Page, selector: string): Promise<string> =>
+export const textOf = async (page: Page, selector: string): Promise<string> =>
   page.evaluate((path) => document.querySelector(path)?.textContent ?? '', selector);
 
-const storageOf = async (page: Page): Promise<string> =>
+export const storageOf = async (page: Page): Promise<string> =>
   page.evaluate(() =>
     JSON.stringify(Object.entries(localStorage).toSorted(([one], [other]) => one.localeCompare(other)))
   );
@@ -48,7 +48,7 @@ export const openParentArea = async (page: Page): Promise<boolean> => {
   return shows(page, '.parent-area');
 };
 
-const closeParentArea = async (page: Page): Promise<void> => {
+export const closeParentArea = async (page: Page): Promise<void> => {
   await tapOn(page, '.parent-done');
   await shows(page, '.workshop');
 };
@@ -129,7 +129,7 @@ const hideSpeed = async (page: Page): Promise<void> => {
   check('parent: the switch hides the speed again', (await count(page, '.speed-readout')) === 0);
 };
 
-const holdReset = async (page: Page, time: number): Promise<void> => {
+export const holdReset = async (page: Page, time: number): Promise<void> => {
   const place = await page.$eval('.parent-reset', (button) => {
     button.scrollIntoView({ block: 'center' });
     const box = button.getBoundingClientRect();

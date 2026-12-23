@@ -5,7 +5,7 @@ import { createRoutes } from './routes';
 
 const openGame = () => {
   let time = 5000;
-  const store = { now: () => FRESH_PROGRESS, change: () => undefined, save: () => undefined };
+  const store = { now: () => FRESH_PROGRESS, change: () => true, save: () => undefined };
   const routes = createRoutes(store, () => time);
   return {
     routes,
