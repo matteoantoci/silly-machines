@@ -12,7 +12,7 @@ export const browserTexts: Texts = {
 
 export interface ProgressStore {
   readonly now: () => Progress;
-  readonly change: (next: Progress) => void;
+  readonly change: (next: Progress) => boolean;
   readonly save: () => void;
 }
 
@@ -24,23 +24,25 @@ const read = (storage: Texts, levels: readonly Level[]): Progress => {
   }
 };
 
-const write = (storage: Texts, progress: Progress): void => {
+const write = (storage: Texts, progress: Progress): boolean => {
   try {
     storage.setItem(KEY, JSON.stringify(storedProgress(progress)));
+    return true;
   } catch {
-    return;
+    return false;
   }
 };
 
 export const openProgress = (storage: Texts, levels: readonly Level[]): ProgressStore => {
   let progress = read(storage, levels);
-  const save = (): void => write(storage, progress);
   return {
     now: () => progress,
     change: (next) => {
       progress = next;
-      save();
+      return write(storage, progress);
     },
-    save,
+    save: () => {
+      write(storage, progress);
+    },
   };
 };

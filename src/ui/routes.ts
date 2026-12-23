@@ -9,7 +9,8 @@ const SECOND_TAP = 400;
 export type Screen =
   | { readonly name: 'workshop' }
   | { readonly name: 'place'; readonly place: Place; readonly newFace: LevelId | null }
-  | { readonly name: 'level'; readonly place: Place; readonly level: Level };
+  | { readonly name: 'level'; readonly place: Place; readonly level: Level; readonly openedBy: 'child' | 'parent' }
+  | { readonly name: 'parent'; readonly startsAtLevels: boolean };
 
 export interface Routes {
   readonly screen: Accessor<Screen>;
@@ -17,6 +18,9 @@ export interface Routes {
   readonly openWorkshop: () => void;
   readonly openPlace: (place: Place) => void;
   readonly openLevel: (place: Place, level: Level) => void;
+  readonly openParentArea: () => void;
+  readonly openAnyLevel: (place: Place, level: Level) => void;
+  readonly closeAnyLevel: () => void;
   readonly keepParts: (level: Level, placement: Placement) => void;
   readonly finish: (level: Level) => void;
 }
@@ -37,7 +41,10 @@ export const createRoutes = ({ now, change }: ProgressStore, clock: () => number
       setScreen({ name: 'place', place, newFace });
       newFace = null;
     },
-    openLevel: (place, level) => setScreen({ name: 'level', place, level }),
+    openLevel: (place, level) => setScreen({ name: 'level', place, level, openedBy: 'child' }),
+    openParentArea: () => setScreen({ name: 'parent', startsAtLevels: false }),
+    openAnyLevel: (place, level) => setScreen({ name: 'level', place, level, openedBy: 'parent' }),
+    closeAnyLevel: () => setScreen({ name: 'parent', startsAtLevels: true }),
     keepParts: ({ id }, placement) => change(placeParts(now(), id, placement)),
     finish: ({ id }) => {
       if (!now().finished.includes(id)) {

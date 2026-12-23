@@ -121,6 +121,14 @@ _Avoid_: Parental gate, lock, PIN
 The adult screen with the time limits, the sound switches, the save code, the reset and the credits.
 _Avoid_: Settings, options, admin panel
 
+**Offline state**:
+The line in the parent area that tells if every file of the game is stored on the phone: complete, not complete, or not stored.
+_Avoid_: Cache status, sync
+
+**Speed readout**:
+The frames per second and the time of a run, over the game. The parent area shows and hides it.
+_Avoid_: Debug panel, FPS counter
+
 **Save code**:
 A text that holds all progress, so that the parent can copy it and restore it.
 _Avoid_: Backup, export, password

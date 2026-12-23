@@ -29,12 +29,12 @@ Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/ag
 
 ## On the iPhone
 
-- A hold of 3 s at the top centre opens the speed readout, and a second hold closes it. Low Power Mode limits the game to 30 frames per second.
+- A hold of 3 s on the sign in the workshop opens the parent check, and the answer opens the parent area. Its switch "Speed over the game" shows the speed readout until the app starts again. Low Power Mode limits the game to 30 frames per second.
 - An update loads in the background and applies only in the workshop before a touch. When the child touches at once, the next open or the way back to the workshop applies it.
 
 ## Repository rules
 
 - The repository can become public, and each push is permanent. Tracked files, history and commit messages hold no name of the child and no key.
 - The HeyGen catalog sounds `tada.m4a` and `music.m4a` in `.scratch/` never enter git, also not under another name, because their licence for a game is not checked.
-- A remote and each push need the parent's yes.
+- The parent gave a standing yes on 2026-12-23 for each push of this repository. Before each push, search the new commits for the name of the child, keys and the two HeyGen sounds.
 - `.scratch/` is git-ignored. Its one true copy is `/Users/mantoci/Personal/kid-games/silly-machines/.scratch/`. A checkout holds only a copy of it, so write ticket comments there.

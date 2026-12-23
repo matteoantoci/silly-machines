@@ -5,6 +5,10 @@
       "url": "https://creativecommons.org/publicdomain/zero/1.0/"
     }
   },
+  "pictures": {
+    "text": "Made for this game with Nano Banana 3 on fal (pictures) and HeyGen Video 1 (clips).",
+    "files": ["/src/ui/art/pictures/*", "/src/ui/art/clips/*", "/public/icon.png", "/public/splash/*"]
+  },
   "entries": [
     {
       "kind": "sound",
