@@ -37,7 +37,6 @@
   position: absolute;
   inset: 0;
   mix-blend-mode: multiply;
-  mask-repeat: no-repeat;
   pointer-events: none;
   transition: opacity 0.6s ease-out;
 }
@@ -52,6 +51,11 @@
 
 .night-title .darkness {
   transition-duration: 3s;
+}
+
+.workshop-wake-up .darkness,
+.workshop-wake-up .sign {
+  transition-duration: 1.4s;
 }
 
 .doors {

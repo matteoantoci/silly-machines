@@ -97,6 +97,25 @@ export const shows = async (page: Page, selector: string): Promise<boolean> => {
   return isShown;
 };
 
+export const missingPictures = async (page: Page, screen: string, open: () => Promise<void>): Promise<number> => {
+  await page.evaluate((selector) => {
+    const look = (): void => {
+      const shown = document.querySelector(selector);
+      if (!shown) {
+        requestAnimationFrame(look);
+        return;
+      }
+      const missing = Array.from(shown.querySelectorAll('img')).filter((image) => image.naturalWidth === 0);
+      document.body.setAttribute('data-missing-pictures', `${missing.length}`);
+    };
+    document.body.removeAttribute('data-missing-pictures');
+    requestAnimationFrame(look);
+  }, screen);
+  await open();
+  await comes(page, '[data-missing-pictures]');
+  return page.$eval('body', (body) => Number(body.getAttribute('data-missing-pictures')));
+};
+
 export const shoot = async (page: Page, name: string): Promise<void> => {
   if (SHOTS !== undefined) {
     await mkdir(SHOTS, { recursive: true });

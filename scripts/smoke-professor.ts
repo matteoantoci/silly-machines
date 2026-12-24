@@ -1,6 +1,6 @@
 import { withPage } from './chrome.ts';
 import { isNight } from './smoke-last-level.ts';
-import { check, comes, count, shoot, shows, tap } from './smoke-page.ts';
+import { check, comes, count, missingPictures, shoot, shows, tap } from './smoke-page.ts';
 import { BACK, CASTLE_DOOR, EMPTY_WALL, numberAt, PROFESSOR_IN_BED } from './smoke-points.ts';
 import { finishLevels } from './smoke-progress.ts';
 import { openTheLastLevel } from './smoke-scenes.ts';
@@ -39,9 +39,11 @@ export const professorChecks = async (page: Page, url: string): Promise<void> =>
   check('professor: he points again at a tap beside the door', await pointsWithin(page, AT_ONCE));
   await shoot(page, 'professor-points');
   check('professor: the idle comes back', await comes(page, IDLE));
-  await tap(page, [CASTLE_DOOR]);
+  const inThePlace = await missingPictures(page, '.place', async () => tap(page, [CASTLE_DOOR]));
+  check('professor: the place opens with all its pictures', inThePlace === 0, `${inThePlace} missing`);
   await shows(page, '.place');
-  await tap(page, [BACK]);
+  const inTheRoom = await missingPictures(page, '.workshop', async () => tap(page, [BACK]));
+  check('professor: the workshop comes back with all its pictures', inTheRoom === 0, `${inTheRoom} missing`);
   check('professor: he says hello again after a place', await comes(page, HELLO));
 };
 

@@ -68,7 +68,7 @@ export const NewPartScreen = (props: NewPartScreenProps): JSX.Element => {
   return (
     <div class="new-part" data-part={part} data-clip={isActing() ? 'pocket' : ''} onPointerDown={skip}>
       <Points stage={stage}>
-        <img class="near-the-professor" src={lookOf(PICTURE_FILES, ROOM.picture)} alt="" />
+        <img class="near-the-professor" src={lookOf(PICTURE_FILES, ROOM.picture)} alt="" decoding="sync" />
         <div class="professor-shadow" />
         <div class="still-professor" style={{ visibility: isActing() ? 'hidden' : 'visible' }}>
           <Professor pose={STANDING} />

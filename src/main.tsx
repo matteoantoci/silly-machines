@@ -10,6 +10,7 @@ import { browserTexts } from './shell/texts';
 import { watchUpdates } from './shell/update';
 import { installSound } from './sound';
 import { App } from './ui/App';
+import { keepPictures } from './ui/art/keep';
 import { playLoops } from './ui/loops';
 import { createRoutes } from './ui/routes';
 import { createSession } from './ui/session/controller';
@@ -39,3 +40,5 @@ render(() => {
     <App routes={routes} progress={progress} session={session} switches={switches} music={music} onCue={playCue} />
   );
 }, root);
+
+keepPictures();
