@@ -1,39 +1,25 @@
 import { knightPropeller } from '../endings/knight-propeller';
 import { onRamp, type Level } from '../level';
 
-const RAMP = { from: { x: 58, y: 66 }, to: { x: 142, y: 86 } } as const;
+const RAMP = { from: { x: 58, y: 70 }, to: { x: 146, y: 90 } } as const;
 const BALL = 11;
-const AFTER_WIND = ['marble', 'oil-can'] as const;
 
 export const castle4: Level = {
   id: 'castle-4',
   character: 'knight',
   wish: 'oil-can',
   ending: knightPropeller,
-  menu: ['fan', 'boot', 'cheese'],
-  gaps: [
-    {
-      x: 200,
-      base: 240,
-      starts: 'touch',
-      passed: { mover: 'ball', touches: 'button' },
-      alive: [...AFTER_WIND, 'gap-1'],
-    },
-    { x: 330, base: 165, starts: 'power', passed: { mover: 'marble', below: 160 }, alive: AFTER_WIND },
-    { x: 500, base: 285, starts: 'touch', passed: { mover: 'oil-can', touches: 'mat' }, alive: [] },
-  ],
+  menu: ['cushion', 'cheese'],
+  gaps: [{ x: 176, base: 180, starts: 'touch', passed: { mover: 'oil-can', touches: 'mat' }, alive: [] }],
   pieces: [
     { kind: 'ramp', ...RAMP },
-    { kind: 'shelf', left: 150, right: 250, y: 240 },
-    { kind: 'button', id: 'button', x: 264, base: 165 },
-    { kind: 'shelf', left: 256, right: 445, y: 165 },
-    { kind: 'shelf', left: 450, right: 548, y: 285 },
-    { kind: 'shelf', left: 636, right: 682, y: 245 },
+    { kind: 'shelf', left: 126, right: 262, y: 180 },
+    { kind: 'wall', left: 236, right: 262, top: 76, base: 152 },
+    { kind: 'ramp', from: { x: 306, y: 210 }, to: { x: 600, y: 256 } },
+    { kind: 'shelf', left: 596, right: 660, y: 256 },
     { kind: 'ball', id: 'ball', ...onRamp(RAMP, 15, BALL), radius: BALL, isHeld: true },
-    { kind: 'ball', id: 'marble', x: 405, y: 148, radius: 17, isHeld: false },
-    { kind: 'wish', id: 'oil-can', x: 662, base: 245 },
-    { kind: 'tub', id: 'tub', left: 272, right: 392, base: 338 },
-    { kind: 'tub', id: 'second-tub', left: 545, right: 640, base: 338 },
+    { kind: 'wish', id: 'oil-can', x: 640, base: 256 },
+    { kind: 'tub', id: 'tub', left: 250, right: 352, base: 338 },
     { kind: 'mat', id: 'mat', x: 690, base: 338, width: 70 },
     {
       kind: 'character',
@@ -45,8 +31,10 @@ export const castle4: Level = {
       ],
     },
   ],
-  links: [{ button: 'button', to: 'gap-1', wire: 'M273 168 C276 182 300 182 306 166' }],
-  watch: ['oil-can', 'marble', 'ball'],
+  links: [],
+  watch: ['oil-can', 'ball'],
   goal: { mover: 'oil-can', target: 'mat' },
-  solutions: [['boot', 'fan', 'boot']],
+  solutions: [['cheese']],
+  way: ['ball', 'oil-can'],
+  lesson: { teaches: 'cheese' },
 };

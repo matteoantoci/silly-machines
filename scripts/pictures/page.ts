@@ -1,4 +1,4 @@
-import { openingSeconds, openLevel, showWish, type LevelState } from '../../src/model/level-state';
+import { openLevel, showWish, WAY, type LevelState } from '../../src/model/level-state';
 import { startRun } from '../../src/model/level-state/running';
 import { LEVELS } from '../../src/model/levels';
 import { startPhysics } from '../../src/model/run';
@@ -63,7 +63,7 @@ const opening: Maker['opening'] = async (id, every) => {
   const surface = createSurface(canvas, art, createPainter(level, art.clip));
   surface.fit(fitStage(STAGE.width, STAGE.height));
   const state = showWish(openLevel(level, []), 0);
-  const count = Math.floor(openingSeconds(level) / every) + 1;
+  const count = Math.floor(WAY.seconds / every) + 1;
   const paper = createCanvas(STAGE.width * COLUMNS, STAGE.height * Math.ceil(count / COLUMNS));
   for (let i = 0; i < count; i += 1) {
     surface.draw(state, i * every);

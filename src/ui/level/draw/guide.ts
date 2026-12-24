@@ -18,11 +18,8 @@ interface Hop {
 
 const STILL: Hop = { up: 0, angle: 0, glow: 0 };
 
-const lessonTime = (state: LevelState, now: number): number | null =>
-  state.level.lesson ? openingTime(state, now) : null;
-
 export const wishHop = (state: LevelState, now: number): Hop => {
-  const t = lessonTime(state, now);
+  const t = openingTime(state, now);
   if (t === null || t < WISH.from || t > WISH.until) {
     return STILL;
   }
@@ -35,20 +32,20 @@ export const wishHop = (state: LevelState, now: number): Hop => {
 };
 
 export const ballHop = (state: LevelState, now: number): number => {
-  const t = lessonTime(state, now);
+  const t = openingTime(state, now);
   return t === null || t < WAY.ballWakes || t > WAY.from
     ? 0
     : BALL.height * Math.abs(Math.sin(((t - WAY.ballWakes) / (WAY.from - WAY.ballWakes)) * BALL.hops * Math.PI));
 };
 
 const shownDots = (state: LevelState, now: number): number => {
-  const t = lessonTime(state, now);
+  const t = openingTime(state, now);
   return Math.round((t === null ? 1 : ease(t, WAY.from, WAY.until)) * state.way.length);
 };
 
 export const leadOf = (state: LevelState, now: number): Point | null => {
   const shown = shownDots(state, now);
-  return lessonTime(state, now) !== null && shown > 0 && shown < state.way.length ? (state.way[shown] ?? null) : null;
+  return openingTime(state, now) !== null && shown > 0 && shown < state.way.length ? (state.way[shown] ?? null) : null;
 };
 
 export const drawWishGlow = (brush: Brush, { x, y }: Point, { glow }: Hop): void => {

@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, test } from 'vitest';
 import { sampleGap, sampleLevel } from '../check/sample-level';
-import { castle4 } from '../levels/castle-4';
-import { castle7 } from '../levels/castle-7';
+import { castle8 } from '../levels/castle-8';
+import { castle11 } from '../levels/castle-11';
 import { run, startPhysics, type Run } from './index';
 import type { Level, Piece } from '../level';
 import type { Part } from '../parts';
@@ -15,7 +15,7 @@ const seenAt = (played: Run, t: number): string | undefined => {
   return Object.entries(played.positionsAt(t)).find(([, spot]) => spot.x === x && spot.y === y)?.[0];
 };
 
-const powered = (part: Part): Run => run(castle7, ['cushion', 'cheese', part]);
+const powered = (part: Part): Run => run(castle11, ['cushion', 'cheese', part]);
 
 const secondsWith = (alive: readonly string[]): number => {
   const level: Level = {
@@ -35,7 +35,7 @@ describe('the recording of the correct run of Castle 3', () => {
   let won: Run;
 
   beforeAll(() => {
-    won = run(castle7, ['cushion', 'cheese', 'fan']);
+    won = run(castle11, ['cushion', 'cheese', 'fan']);
   });
 
   test('gives the times of the castle test for the button, the wire, the fan and the win', () => {
@@ -128,7 +128,7 @@ describe('a part with power', () => {
 
 describe('a part that something touches', () => {
   test('blows when it is a fan', () => {
-    const { windAt } = run(castle7, ['fan', null, null]);
+    const { windAt } = run(castle11, ['fan', null, null]);
 
     expect([...windAt.keys()]).toEqual(['gap-0']);
   });
@@ -239,7 +239,7 @@ describe('the tub', () => {
   });
 
   test('splashes one time, also when the ball hits its side after that', () => {
-    const { splashes } = run(castle4, ['cheese', null, null]);
+    const { splashes } = run(castle8, ['cheese', null, null]);
 
     expect(splashes.get('tub')).toHaveLength(1);
   });
@@ -268,7 +268,7 @@ describe('the wall', () => {
 });
 
 const settledPositions = (): readonly ReturnType<Run['positionsAt']>[] => {
-  const { endingAt, seconds, positionsAt } = run(castle4, castle4.solutions[0]!);
+  const { endingAt, seconds, positionsAt } = run(castle8, castle8.solutions[0]!);
   return [positionsAt(endingAt!), positionsAt(seconds)];
 };
 
@@ -291,10 +291,10 @@ describe('a wish that rests on the ground after the win', () => {
 
 describe('a failed run', () => {
   test('ends with a whistle, and only a failed run has one', () => {
-    const { cues, seconds } = run(castle7, ['cushion', 'fan', null]);
+    const { cues, seconds } = run(castle11, ['cushion', 'fan', null]);
 
     expect(cues.at(-1)).toEqual({ at: seconds, sound: 'whistle' });
-    expect(soundsOf(run(castle7, ['cushion', 'cheese', 'fan']))).not.toContain('whistle');
+    expect(soundsOf(run(castle11, ['cushion', 'cheese', 'fan']))).not.toContain('whistle');
   });
 
   test.each([

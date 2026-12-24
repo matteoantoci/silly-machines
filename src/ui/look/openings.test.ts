@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { OPENING_SECONDS } from '../../model/level-state';
+import { WISH_SECONDS } from '../../model/level-state';
 import { LEVELS } from '../../model/levels';
 import { BUTTON, DOMINO, MAT, PLANK, RAMP, TUB } from '../../model/piece-sizes';
 import { GAP_BOX, STAGE } from '../../model/stage';
@@ -90,7 +90,7 @@ describe.each(LEVELS)('the opening scene of $id', (level) => {
     expect(poses[0]).toEqual({ at: 0 });
     expect(Object.keys(poses.at(-1)!)).toEqual(['at']);
     expect(times).toEqual(times.toSorted((one, two) => one - two));
-    expect(times.at(-1)).toBeLessThanOrEqual(OPENING_SECONDS);
+    expect(times.at(-1)).toBeLessThanOrEqual(WISH_SECONDS);
   });
 
   test('never covers the machine with the large bubble, and keeps it on the screen', () => {

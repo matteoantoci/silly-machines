@@ -4,7 +4,7 @@ import { WISHES } from '../../look/wishes';
 import { drawBall } from './ball';
 import { fillBox, shade, stand, style, within, type Brush } from './brush';
 import { BLUE, BUTTON_RED, DARK_WOOD, DOMINOES, METAL, PINK, WOOD } from './colours';
-import { ballHop, drawWishGlow, wishHop } from './lesson';
+import { ballHop, drawWishGlow, wishHop } from './guide';
 import { drawPlacedPart } from './part';
 import { drawPlank } from './plank';
 import { drawTub } from './tub';

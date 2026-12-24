@@ -9,14 +9,14 @@ import type { Page } from 'puppeteer-core';
 
 const MENU_POP = 400;
 
-const SECOND_WISHES = [
+const LAST_LEVELS = [
   { number: 9, name: 'the king gets his bath' },
   { number: 10, name: 'the ghost gets its teddy bear' },
-  { number: 11, name: 'the dragon gets its marshmallow' },
+  { number: 11, name: 'the dragon gets its tissues' },
   { number: 12, name: 'the knight gets his sandwich' },
 ] as const;
 
-type SecondWish = (typeof SECOND_WISHES)[number];
+type LastLevel = (typeof LAST_LEVELS)[number];
 
 const shootMenus = async (page: Page, number: number, [gap, ...others]: readonly Point[]): Promise<void> => {
   if (!gap) {
@@ -29,7 +29,7 @@ const shootMenus = async (page: Page, number: number, [gap, ...others]: readonly
   await shootMenus(page, number, others);
 };
 
-const winLevel = async (page: Page, { number, name }: SecondWish): Promise<void> => {
+const winLevel = async (page: Page, { number, name }: LastLevel): Promise<void> => {
   const level = castleLevel(number);
   const parts = solutionOf(level);
   await tapOn(page, `.number.open[data-number="${number}"]`);
@@ -45,7 +45,7 @@ const winLevel = async (page: Page, { number, name }: SecondWish): Promise<void>
     level.gaps.map((_, index) => gapAt(level, index))
   );
   await tap(page, tapsFor(level, parts));
-  check(`Castle ${number}: taps on the four plates place the parts`, (await read(page, 'placement')) === nameOf(parts));
+  check(`Castle ${number}: taps on the plates place the parts`, (await read(page, 'placement')) === nameOf(parts));
   await tap(page, [GO]);
   check(`Castle ${number}: ${name}`, await reaches(page, 'ended'));
   await shows(page, '.arrow.onward');
@@ -54,18 +54,18 @@ const winLevel = async (page: Page, { number, name }: SecondWish): Promise<void>
   check(`Castle ${number}: its face shows`, await shows(page, `.number.finished[data-number="${number}"] .face`));
 };
 
-const winAll = async (page: Page, [level, ...others]: readonly SecondWish[]): Promise<void> => {
+const winAll = async (page: Page, [level, ...others]: readonly LastLevel[]): Promise<void> => {
   if (level) {
     await winLevel(page, level);
     await winAll(page, others);
   }
 };
 
-export const secondWishChecks = async (page: Page, url: string): Promise<void> => {
+export const finalLevelChecks = async (page: Page, url: string): Promise<void> => {
   await finishLevels(page, 8);
   await page.goto(url, { waitUntil: 'networkidle2' });
   await openCastle(page);
-  await winAll(page, SECOND_WISHES);
+  await winAll(page, LAST_LEVELS);
   await wait(LONGEST_POP);
   await shoot(page, 'second-faces');
 };

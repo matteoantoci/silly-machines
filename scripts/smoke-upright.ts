@@ -1,5 +1,5 @@
 import { GO } from '../src/model/stage.ts';
-import { winCastle7 } from './smoke-level.ts';
+import { winCastle11 } from './smoke-level.ts';
 import { check, reaches, read, shoot, shows, tap, toScreen, UPRIGHT } from './smoke-page.ts';
 import { CASTLE_DOOR, IN_THE_SIDE_ZONE, numberAt } from './smoke-points.ts';
 import { finishLevels } from './smoke-progress.ts';
@@ -27,7 +27,7 @@ const openLevelUpright = async (page: Page): Promise<void> => {
   await tap(page, [CASTLE_DOOR]);
   check('upright: the door opens the Castle', await shows(page, '.place'));
   await shoot(page, 'upright-place');
-  await tap(page, [numberAt(7)]);
+  await tap(page, [numberAt(11)]);
   await shows(page, '.level[data-phase]');
   await reaches(page, 'build');
   await shoot(page, 'upright');
@@ -48,13 +48,13 @@ export const uprightChecks = async (page: Page, url: string): Promise<void> => {
   await page.setViewport(UPRIGHT);
   const session = await page.createCDPSession();
   await session.send('Emulation.setSafeAreaInsetsOverride', { insets: UPRIGHT_INSETS });
-  await finishLevels(page, 6);
+  await finishLevels(page, 10);
   await page.goto(url, { waitUntil: 'networkidle2' });
   await openLevelUpright(page);
   await checkPicture(page);
   await tap(page, [IN_THE_SIDE_ZONE]);
   check('upright: a touch under the notch does nothing', (await read(page, 'phase')) === 'build');
-  check('upright: Castle 7 wins', await winCastle7(page));
+  check('upright: Castle 11 wins', await winCastle11(page));
   await shoot(page, 'upright-ended');
   await tap(page, [GO]);
   await reaches(page, 'run');

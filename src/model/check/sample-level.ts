@@ -35,4 +35,5 @@ export const sampleLevel: Level = {
   watch: ['ball'],
   goal: { mover: 'ball', target: 'bell' },
   solutions: [['cheese']],
+  way: ['ball'],
 };

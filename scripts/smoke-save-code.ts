@@ -1,8 +1,8 @@
-import { winCastle7 } from './smoke-level.ts';
+import { winCastle11 } from './smoke-level.ts';
 import { check, reaches, read, shoot, shows, tap, tapOn } from './smoke-page.ts';
 import { closeParentArea, holdReset, HOLD_FOR_THE_RESET, openParentArea, storageOf, textOf } from './smoke-parent.ts';
 import { BACK, WIN } from './smoke-points.ts';
-import { finishLevels, openCastle7 } from './smoke-progress.ts';
+import { finishLevels, openCastle11 } from './smoke-progress.ts';
 import type { Page } from 'puppeteer-core';
 
 const MADE = '.make-code textarea';
@@ -94,7 +94,7 @@ const restore = async (page: Page, code: string, finished: string): Promise<void
   const question = await textOf(page, '.code-question p');
   check(
     'save code: the question shows the levels in the code and on this phone',
-    question.includes('The code has 7 finished levels.') && question.includes('This phone has 0 finished levels.'),
+    question.includes('The code has 11 finished levels.') && question.includes('This phone has 0 finished levels.'),
     question
   );
   await shoot(page, 'save-code-question');
@@ -106,7 +106,7 @@ const restore = async (page: Page, code: string, finished: string): Promise<void
   await tapOn(page, '.code-replace');
   check(
     'save code: the restore says what is back',
-    await appears(page, '.restore-code [role="status"]', 'The progress is restored: 7 finished levels.')
+    await appears(page, '.restore-code [role="status"]', 'The progress is restored: 11 finished levels.')
   );
   const restored = await storageOf(page);
   check('save code: the stored progress is the same as before the reset', restored === finished);
@@ -118,18 +118,18 @@ const restore = async (page: Page, code: string, finished: string): Promise<void
 };
 
 const findProgress = async (page: Page): Promise<void> => {
-  await openCastle7(page);
+  await openCastle11(page);
   await reaches(page, 'build');
   check('save code: the parts are back', (await read(page, 'placement')) === WIN);
   await tap(page, [BACK]);
-  check('save code: the finished level is back', await shows(page, '.number.finished[data-number="7"]'));
+  check('save code: the finished level is back', await shows(page, '.number.finished[data-number="11"]'));
 };
 
 export const saveCodeChecks = async (page: Page, url: string): Promise<void> => {
-  await finishLevels(page, 6);
+  await finishLevels(page, 10);
   await page.goto(url, { waitUntil: 'networkidle2' });
-  await openCastle7(page);
-  await winCastle7(page);
+  await openCastle11(page);
+  await winCastle11(page);
   await page.reload({ waitUntil: 'networkidle2' });
   await openParentArea(page);
   await tapOn(page, '[aria-label="Minutes per session"] [data-value="25"]');

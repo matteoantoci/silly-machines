@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, test } from 'vitest';
-import { castle7 } from '../levels/castle-7';
+import { castle11 } from '../levels/castle-11';
 import { startPhysics } from '../run';
 import { hasWon, openLevel, positionsNow, tapLevel, tickLevel, type LevelState } from './index';
 import type { Placement, Point } from '../level';
@@ -29,11 +29,11 @@ const pass = (state: LevelState, from: number, seconds: number) => {
   return { state: current, sounds };
 };
 
-const started = (placement: Placement): LevelState => tapAll(openLevel(castle7, placement), [GO]);
+const started = (placement: Placement): LevelState => tapAll(openLevel(castle11, placement), [GO]);
 
 describe('building', () => {
   test('two taps put a part in a gap, and two more change it', () => {
-    const empty = openLevel(castle7, [null, null, null]);
+    const empty = openLevel(castle11, [null, null, null]);
     const withCheese = tapAll(empty, [GAPS[0], { x: 100, y: 300 }]);
 
     expect(withCheese.placement).toEqual(['cheese', null, null]);
@@ -42,7 +42,7 @@ describe('building', () => {
   });
 
   test('a part pops in the menu and bonks into its gap a moment later', () => {
-    const open = tapAll(openLevel(castle7, [null, null, null]), [GAPS[0]]);
+    const open = tapAll(openLevel(castle11, [null, null, null]), [GAPS[0]]);
     const { cues } = tapLevel(open, { x: 100, y: 300 }, 0);
 
     expect(cues.map(({ sound }) => sound)).toEqual(['tap', 'place']);
@@ -51,7 +51,7 @@ describe('building', () => {
   });
 
   test('a part that changes gives the run of the new placement before go', () => {
-    const almost = openLevel(castle7, ['cushion', 'cheese', null]);
+    const almost = openLevel(castle11, ['cushion', 'cheese', null]);
 
     expect(almost.run.stoppedAt).toBe(2);
     expect(tapAll(almost, [GAPS[2], { x: 560, y: 200 }]).run.stoppedAt).toBeNull();
@@ -63,7 +63,7 @@ describe('building', () => {
     ['another gap', GAPS[0]],
     ['the hidden green button', GO],
   ])('a tap on %s only closes the menu', (_, point) => {
-    const open = tapAll(openLevel(castle7, [null, null, null]), [GAPS[2]]);
+    const open = tapAll(openLevel(castle11, [null, null, null]), [GAPS[2]]);
     const { state } = tapLevel(open, point, 1);
 
     expect(open.menu?.gap).toBe(2);
@@ -71,7 +71,7 @@ describe('building', () => {
   });
 
   test('a tap in a no-touch zone does nothing', () => {
-    const state = openLevel(castle7, [null, null, null]);
+    const state = openLevel(castle11, [null, null, null]);
 
     expect(tapLevel(state, { x: 45, y: 308 }, 0).state).toBe(state);
     expect(tapLevel(state, { x: 98, y: 358 }, 0).state).toBe(state);
@@ -79,7 +79,7 @@ describe('building', () => {
   });
 
   test('a tap in a no-touch zone leaves an open menu open', () => {
-    const open = tapAll(openLevel(castle7, [null, null, null]), [GAPS[2]]);
+    const open = tapAll(openLevel(castle11, [null, null, null]), [GAPS[2]]);
 
     expect(tapLevel(open, { x: 45, y: 200 }, 1).state).toBe(open);
     expect(tapLevel(open, { x: 799, y: 200 }, 1).state).toBe(open);
@@ -125,7 +125,7 @@ describe('the correct run', () => {
     expect(hasWon(running, wonAt! + 0.1)).toBe(true);
     expect(seconds).toBeGreaterThan(wonAt! + 1);
     expect(hasWon(started(['cushion', 'fan', null]), 100)).toBe(false);
-    expect(hasWon(openLevel(castle7, WIN), 100)).toBe(false);
+    expect(hasWon(openLevel(castle11, WIN), 100)).toBe(false);
   });
 
   test('gives each sound once and rests after the ending', () => {
@@ -159,7 +159,7 @@ describe('the correct run', () => {
 });
 
 const endLastLevel = (): { state: LevelState; now: number } => {
-  const running = tapAll(openLevel(castle7, WIN, true), [GO]);
+  const running = tapAll(openLevel(castle11, WIN, true), [GO]);
   const now = running.run.seconds + 0.1;
   return { state: pass(running, 0, now).state, now };
 };
@@ -173,7 +173,7 @@ describe('the last level', () => {
   });
 
   test('can run again after a failed run', () => {
-    const running = tapAll(openLevel(castle7, ['cushion', 'fan', null], true), [GO]);
+    const running = tapAll(openLevel(castle11, ['cushion', 'fan', null], true), [GO]);
     const { state } = pass(running, 0, running.run.seconds + 1.1);
 
     expect(tapAll(state, [GO], running.run.seconds + 2).phase.kind).toBe('run');

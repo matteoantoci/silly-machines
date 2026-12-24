@@ -3,23 +3,21 @@ import { onRamp, type Level } from '../level';
 
 const RAMP = { from: { x: 58, y: 67 }, to: { x: 146, y: 87 } } as const;
 const BALL = 11;
-const AFTER_BUTTON = ['bath', 'gap-2'] as const;
 
 export const castle9: Level = {
   id: 'castle-9',
   character: 'king',
   wish: 'bath',
   ending: kingBath,
-  menu: ['cushion', 'fan', 'cheese', 'boot'],
+  menu: ['cushion', 'fan', 'cheese'],
   gaps: [
     {
       x: 205,
       base: 212,
       starts: 'touch',
       passed: { mover: 'marble', below: 231 },
-      alive: ['marble', ...AFTER_BUTTON],
+      alive: ['marble', 'bath', 'gap-1'],
     },
-    { x: 400, base: 307, starts: 'touch', passed: { mover: 'marble', touches: 'button' }, alive: AFTER_BUTTON },
     { x: 318, base: 141, starts: 'power', passed: { mover: 'bath', touches: 'mat' }, alive: [] },
   ],
   pieces: [
@@ -30,6 +28,7 @@ export const castle9: Level = {
     { kind: 'dominoes', id: 'domino', first: 334, step: 14, count: 3, base: 225 },
     { kind: 'ball', id: 'marble', x: 382, y: 216, radius: 9, isHeld: false },
     { kind: 'shelf', left: 352, right: 448, y: 307 },
+    { kind: 'part', id: 'fixed-boot', part: 'boot', x: 400, base: 307, starts: 'touch' },
     { kind: 'shelf', left: 478, right: 520, y: 247 },
     { kind: 'button', id: 'button', x: 492, base: 247 },
     { kind: 'shelf', left: 278, right: 452, y: 141 },
@@ -49,8 +48,9 @@ export const castle9: Level = {
       ],
     },
   ],
-  links: [{ button: 'button', to: 'gap-2', wire: 'M501 250 C512 198 420 178 318 145' }],
+  links: [{ button: 'button', to: 'gap-1', wire: 'M501 250 C512 198 420 178 318 145' }],
   watch: ['bath', 'marble', 'domino-2', 'ball'],
   goal: { mover: 'bath', target: 'mat' },
-  solutions: [['cheese', 'boot', 'fan']],
+  solutions: [['cheese', 'fan']],
+  way: ['ball', 'marble', { x: 484, y: 236 }, { x: 322, y: 94 }, 'bath'],
 };

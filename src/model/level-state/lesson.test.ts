@@ -1,10 +1,10 @@
 import { beforeAll, describe, expect, test } from 'vitest';
 import { LEVELS } from '../levels';
-import { castle7 } from '../levels/castle-7';
+import { castle11 } from '../levels/castle-11';
 import { startPhysics } from '../run';
 import { GO } from '../stage';
 import { gapCentre, menuAt } from '../touch';
-import { canGo, hintNow, openLevel, positionsNow, showWish, tapLevel, tickLevel, type LevelState } from './index';
+import { canGo, hintNow, openLevel, positionsNow, tapLevel, tickLevel, type LevelState } from './index';
 import type { Level, Point } from '../level';
 import type { Part } from '../parts';
 
@@ -34,10 +34,10 @@ const pass = (state: LevelState, from: number, seconds: number): LevelState => {
   return current;
 };
 
-test('the Castle starts with three lessons, and each one teaches another part', () => {
-  expect(LESSONS.map(({ id }) => id)).toEqual(['castle-1', 'castle-2', 'castle-3']);
-  expect(LESSONS.map(({ lesson }) => lesson?.teaches)).toEqual(['cushion', 'boot', 'fan']);
-  expect(LESSONS.map(({ solutions }) => solutions)).toEqual([[['cushion']], [['boot']], [['fan']]]);
+test('the Castle starts with four lessons, and each one teaches another part', () => {
+  expect(LESSONS.map(({ id }) => id)).toEqual(['castle-1', 'castle-2', 'castle-3', 'castle-4']);
+  expect(LESSONS.map(({ lesson }) => lesson?.teaches)).toEqual(['cushion', 'boot', 'fan', 'cheese']);
+  expect(LESSONS.map(({ solutions }) => solutions)).toEqual([[['cushion']], [['boot']], [['fan']], [['cheese']]]);
 });
 
 describe.each(LESSONS)('the lesson $id', (level) => {
@@ -75,30 +75,31 @@ describe.each(LESSONS)('the lesson $id', (level) => {
     expect(tapLevel(empty, GO, 0).state.phase.kind).toBe('build');
     expect(pass(tapLevel(won, GO, end).state, end, 0.6).phase.kind).toBe('run');
   });
+});
 
-  test('shows the empty gap at once after its opening scene', () => {
-    const opened = pass(showWish(openLevel(level, []), 0), 0, 5.7);
-
-    expect(opened.phase.kind).toBe('build');
-    expect(hintNow(opened, 5.7)).toMatchObject({ kind: 'gap', gap: 0 });
-  });
-
-  test('has a way from the ball over the gap to the character, with no hole', () => {
+describe.each(LEVELS)('the way of $id', (level) => {
+  test('goes from the ball over the gaps to the character, with no hole', () => {
     const { way } = openLevel(level, []);
-    const ball = level.pieces.find((piece) => piece.kind === 'ball')!;
+    const ball = openLevel(level, []).start['ball']!;
     const steps = way.slice(1).map((point, i) => Math.hypot(point.x - way[i]!.x, point.y - way[i]!.y));
-    const nearest = Math.min(...way.map(({ x, y }) => Math.hypot(x - gapOf(level).x, y - gapOf(level).y)));
+    const farthest = Math.max(
+      ...level.gaps.map(gapCentre).map((gap) => Math.min(...way.map(({ x, y }) => Math.hypot(x - gap.x, y - gap.y))))
+    );
 
     expect(Math.hypot(way[0]!.x - ball.x, way[0]!.y - ball.y)).toBeLessThan(10);
-    expect(nearest).toBeLessThan(60);
-    expect(way.at(-1)!.x).toBeGreaterThan(640);
+    expect(farthest).toBeLessThan(80);
+    expect(way.at(-1)!.x).toBeGreaterThan(600);
     expect(Math.max(...steps)).toBeLessThan(31);
+  });
+
+  test('goes only forward to the next thing that moves, and never follows a ball that did its job', () => {
+    const { way } = openLevel(level, []);
+    const back = Math.max(...way.map(({ x }, i) => Math.max(...way.slice(0, i + 1).map((each) => each.x)) - x));
+
+    expect(back).toBeLessThan(180);
   });
 });
 
-test('a later level has no way and keeps the green button', () => {
-  const later = openLevel(castle7, []);
-
-  expect(later.way).toEqual([]);
-  expect(canGo(later)).toBe(true);
+test('a level after the lessons keeps the green button', () => {
+  expect(canGo(openLevel(castle11, []))).toBe(true);
 });

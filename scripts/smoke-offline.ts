@@ -1,10 +1,10 @@
 import { setTimeout as wait } from 'node:timers/promises';
 import { withPage } from './chrome.ts';
 import { recordAudio } from './smoke-audio.ts';
-import { winCastle7 } from './smoke-level.ts';
+import { winCastle11 } from './smoke-level.ts';
 import { check, comes, reaches, read, shoot, shows, tap } from './smoke-page.ts';
-import { BACK, CASTLE_7, EMPTY_WALL, gapAt } from './smoke-points.ts';
-import { finishLevels, openCastle7 } from './smoke-progress.ts';
+import { BACK, CASTLE_11, EMPTY_WALL, gapAt } from './smoke-points.ts';
+import { finishLevels, openCastle11 } from './smoke-progress.ts';
 import { openSite, type Site } from './smoke-site.ts';
 import type { CDPSession, Page } from 'puppeteer-core';
 
@@ -15,7 +15,7 @@ const LONG_ENOUGH_TO_RELOAD = 1500;
 const RELEASE = 'send-the-request';
 
 const openUntilStored = async (page: Page, url: string): Promise<void> => {
-  await finishLevels(page, 6);
+  await finishLevels(page, 10);
   await page.goto(url);
   await page.waitForFunction(
     async () => (await navigator.serviceWorker.getRegistration())?.active?.state === 'activated',
@@ -36,9 +36,9 @@ const playOffline = async (page: Page, site: Site): Promise<void> => {
   await session.send('Network.clearBrowserCache');
   await page.reload();
   check('offline: the game starts after one open with a network', await shows(page, '.workshop'));
-  await openCastle7(page);
+  await openCastle11(page);
   audio.reset();
-  check('offline: Castle 7 wins', await winCastle7(page));
+  check('offline: Castle 11 wins', await winCastle11(page));
   check('offline: the run plays its sounds', audio.sources() > 3, `${audio.sources()} sources`);
   await shoot(page, 'offline');
 };
@@ -67,9 +67,9 @@ const finishOldWorker = async (session: CDPSession): Promise<void> => {
 };
 
 const openMenu = async (page: Page): Promise<void> => {
-  await openCastle7(page);
+  await openCastle11(page);
   await reaches(page, 'build');
-  await tap(page, [gapAt(CASTLE_7, 0)]);
+  await tap(page, [gapAt(CASTLE_11, 0)]);
 };
 
 const publishAndStore = async (page: Page, site: Site, version: number): Promise<void> => {

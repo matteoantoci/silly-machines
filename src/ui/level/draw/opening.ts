@@ -1,5 +1,5 @@
 import { ease } from '../../../model/ease';
-import { OPENING_SECONDS, type LevelState } from '../../../model/level-state';
+import { WISH_SECONDS, type LevelState } from '../../../model/level-state';
 import { clamp, line, within, type Brush } from './brush';
 import type { CharacterLook } from '../../look/characters';
 import type { OpeningPose, Tickle } from '../../look/openings';
@@ -25,7 +25,7 @@ export const poseAt = (poses: readonly OpeningPose[], t: number): Required<Omit<
 };
 
 export const wishGrowth = (t: number | null): number =>
-  t === null ? 0 : ease(t, GROW.from, GROW.until) * (1 - ease(t, OPENING_SECONDS - SHRINK_SECONDS, OPENING_SECONDS));
+  t === null ? 0 : ease(t, GROW.from, GROW.until) * (1 - ease(t, WISH_SECONDS - SHRINK_SECONDS, WISH_SECONDS));
 
 export const drawTickle = (
   brush: Brush,

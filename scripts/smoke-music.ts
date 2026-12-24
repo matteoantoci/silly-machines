@@ -1,11 +1,11 @@
 import { setTimeout as wait } from 'node:timers/promises';
 import { GO } from '../src/model/stage.ts';
-import { winCastle7 } from './smoke-level.ts';
+import { winCastle11 } from './smoke-level.ts';
 import { heardIn, hears, keepsDecoded, recordLoops, type Heard } from './smoke-loops.ts';
 import { check, count, reaches, shoot, shows, tap, tapOn } from './smoke-page.ts';
 import { openParentArea } from './smoke-parent.ts';
 import { BACK, CASTLE_DOOR, EMPTY_WALL, numberAt, SIGN } from './smoke-points.ts';
-import { finishLevels, openCastle7 } from './smoke-progress.ts';
+import { finishLevels, openCastle11 } from './smoke-progress.ts';
 import type { Page } from 'puppeteer-core';
 
 const DECODE_TIME = 2000;
@@ -37,7 +37,7 @@ const changePlaces = async (page: Page): Promise<void> => {
   check('music: the Castle has its own loop', isOther, `${workshop} s, then ${castle.loops} s`);
   await shows(page, '.place');
   check('music: only the loop of the Castle is in memory', await keepsDecoded(page, 1));
-  await tap(page, [numberAt(7)]);
+  await tap(page, [numberAt(11)]);
   await shows(page, '.level[data-phase]');
   await tap(page, [BACK]);
   await shows(page, '.place');
@@ -71,8 +71,8 @@ const turn = async (page: Page, name: 'music' | 'sounds'): Promise<void> => {
 const winFromTheWorkshop = async (page: Page): Promise<{ readonly isWon: boolean; readonly sounds: number }> => {
   await tapOn(page, '.parent-done');
   const { sounds } = await heardIn(page);
-  await openCastle7(page);
-  const isWon = await winCastle7(page);
+  await openCastle11(page);
+  const isWon = await winCastle11(page);
   const { sounds: after } = await heardIn(page);
   return { isWon, sounds: after - sounds };
 };
@@ -120,7 +120,7 @@ const switchOn = async (page: Page): Promise<void> => {
 
 const open = async (page: Page, url: string): Promise<void> => {
   await recordLoops(page);
-  await finishLevels(page, 6);
+  await finishLevels(page, 10);
   await page.goto(url, { waitUntil: 'networkidle2' });
 };
 

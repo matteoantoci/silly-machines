@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, test } from 'vitest';
-import { openingSeconds, openLevel, showWish, tapLevel, tickLevel, type LevelState } from '../../../model/level-state';
+import { openLevel, showWish, tapLevel, tickLevel, WAY, type LevelState } from '../../../model/level-state';
 import { LEVELS } from '../../../model/levels';
 import { startPhysics } from '../../../model/run';
 import { GO, PLATE } from '../../../model/stage';
@@ -65,7 +65,7 @@ describe.each(LEVELS)('the character of $id', (level) => {
   });
 
   test('goes from the opening scene to the building with no jump', () => {
-    const seconds = openingSeconds(level);
+    const seconds = WAY.seconds;
     const opening = showWish(openLevel(level, []), 0);
     const { state: building } = tickLevel(opening, seconds);
 

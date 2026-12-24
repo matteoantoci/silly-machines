@@ -7,7 +7,7 @@ import { check, comes, count, LONGEST_POP, reaches, read, shoot, shows, tap } fr
 import {
   ARROW,
   BACK,
-  CASTLE_7,
+  CASTLE_11,
   CASTLE_DOOR,
   castleLevel,
   EMPTY_WALL,
@@ -85,9 +85,9 @@ export const openCastle = async (page: Page): Promise<void> => {
   await shows(page, '.place');
 };
 
-export const openCastle7 = async (page: Page): Promise<void> => {
+export const openCastle11 = async (page: Page): Promise<void> => {
   await openCastle(page);
-  await tap(page, [numberAt(7)]);
+  await tap(page, [numberAt(11)]);
   await shows(page, '.level[data-phase]');
 };
 
@@ -134,11 +134,11 @@ export const finishedChecks = async (page: Page, url: string): Promise<void> => 
 };
 
 const playAgain = async (page: Page): Promise<void> => {
-  await tap(page, [numberAt(7)]);
+  await tap(page, [numberAt(11)]);
   await shows(page, '.arrow.back');
   await tap(page, [BACK]);
   check('the way back works in the opening scene', await shows(page, '.place'));
-  await tap(page, [numberAt(7)]);
+  await tap(page, [numberAt(11)]);
   await shows(page, '.level[data-phase]');
   await reaches(page, 'build');
   check('a finished level opens again with its parts', (await read(page, 'placement')) === WIN);
@@ -149,19 +149,19 @@ const playAgain = async (page: Page): Promise<void> => {
   await wait(LONGEST_POP);
   await shoot(page, 'arrow');
   await tap(page, [ARROW]);
-  check('the arrow goes to the place', await shows(page, '.number.finished[data-number="7"]'));
+  check('the arrow goes to the place', await shows(page, '.number.finished[data-number="11"]'));
   check('an old face does not appear again', (await count(page, '.number.new')) === 0);
 };
 
 const reloadInALevel = async (page: Page): Promise<void> => {
-  await tap(page, [numberAt(7)]);
+  await tap(page, [numberAt(11)]);
   await shows(page, '.level[data-phase]');
   await reaches(page, 'build');
-  await tap(page, [gapAt(CASTLE_7, 0), plateAt(CASTLE_7, 0, 'fan')]);
+  await tap(page, [gapAt(CASTLE_11, 0), plateAt(CASTLE_11, 0, 'fan')]);
   const placement = await read(page, 'placement');
   await page.reload({ waitUntil: 'networkidle2' });
   check('a reload opens the workshop', await shows(page, '.workshop'));
-  await openCastle7(page);
+  await openCastle11(page);
   check('a reload in a level keeps the parts', placement !== WIN && (await read(page, 'placement')) === placement);
   const keys = await page.evaluate(() => Object.keys(localStorage));
   check(
@@ -170,14 +170,14 @@ const reloadInALevel = async (page: Page): Promise<void> => {
     keys.join(' ')
   );
   await tap(page, [BACK]);
-  check('a reload keeps the finished level', await shows(page, '.number.finished[data-number="7"]'));
+  check('a reload keeps the finished level', await shows(page, '.number.finished[data-number="11"]'));
 };
 
 export const progressChecks = async (page: Page): Promise<void> => {
   check('the machine runs', (await read(page, 'phase')) === 'run');
   await tap(page, [BACK]);
   check('the way back works during a run', await shows(page, '.place'));
-  check('the new face appears', (await count(page, '.number.new.finished[data-number="7"] .face')) === 1);
+  check('the new face appears', (await count(page, '.number.new.finished[data-number="11"] .face')) === 1);
   await wait(LONGEST_POP);
   await shoot(page, 'new-face');
   check('a finished face blinks', await comes(page, BLINKING_FACE));

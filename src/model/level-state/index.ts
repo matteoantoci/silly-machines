@@ -3,7 +3,7 @@ import { wayOf } from '../way';
 import { tapMachine, tapMenu } from './build';
 import { canGo } from './go';
 import { hintNow, type Hint } from './hint';
-import { openingSeconds, OPENING_SECONDS, showWish, startBuilding, WAY } from './opening';
+import { showWish, startBuilding, WAY, WISH_SECONDS } from './opening';
 import { planRun } from './plan';
 import { mixPositions, RESET_SECONDS } from './reset';
 import { startRun, tickRun } from './running';
@@ -11,7 +11,7 @@ import type { Level, Placement, Point } from '../level';
 import type { Positions, Run } from '../run';
 import type { LevelState, Step } from './state';
 
-export { canGo, hintNow, openingSeconds, OPENING_SECONDS, showWish, WAY };
+export { canGo, hintNow, showWish, WAY, WISH_SECONDS };
 export type { Hint, LevelState, Step };
 
 export interface Moment {
@@ -59,7 +59,7 @@ export const tickLevel = (state: LevelState, now: number): Step => {
   if (phase.kind === 'run') {
     return tickRun(state, phase, now);
   }
-  if (phase.kind === 'opening' && now - phase.startedAt >= openingSeconds(state.level)) {
+  if (phase.kind === 'opening' && now - phase.startedAt >= WAY.seconds) {
     return { state: startBuilding(state, now), cues: [] };
   }
   if (phase.kind !== 'reset' || now - phase.startedAt < RESET_SECONDS) {

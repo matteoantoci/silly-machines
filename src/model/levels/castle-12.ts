@@ -10,7 +10,7 @@ export const castle12: Level = {
   character: 'clean-knight',
   wish: 'sandwich',
   ending: knightCube,
-  menu: ['cushion', 'cheese', 'boot', 'fan'],
+  menu: ['cushion', 'boot', 'fan'],
   gaps: [
     { x: 196, base: 162, starts: 'touch', passed: { mover: 'marble', below: 162 }, alive: ['marble', ...AFTER_WALL] },
     { x: 402, base: 290, starts: 'touch', passed: { mover: 'marble', touches: 'button' }, alive: AFTER_WALL },
@@ -48,4 +48,5 @@ export const castle12: Level = {
     ['fan', 'cushion', 'fan'],
     ['fan', 'boot', 'fan'],
   ],
+  way: ['ball', 'marble', 'sandwich'],
 };

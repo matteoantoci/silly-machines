@@ -11,17 +11,16 @@ interface Difficulty {
   readonly parts: readonly number[];
 }
 
-const LESSONS: Difficulty = { upTo: 3, gaps: [1], parts: [2] };
-const TWO_GAPS: Difficulty = { upTo: 1, gaps: [2], parts: [2] };
+const LESSONS: Difficulty = { upTo: 4, gaps: [1], parts: [2] };
 const LATER: readonly Difficulty[] = [
-  { upTo: 4, gaps: [2, 3], parts: [3] },
-  { upTo: 8, gaps: [2, 3], parts: [2, 3] },
-  { upTo: LEVELS_PER_PLACE, gaps: [3], parts: [4] },
+  { upTo: 8, gaps: [2], parts: [2] },
+  { upTo: 10, gaps: [2], parts: [3] },
+  { upTo: LEVELS_PER_PLACE, gaps: [3], parts: [3] },
 ];
 
 const difficultyOf = ({ id }: Level): Difficulty | undefined => {
   const [place, number] = id.split('-');
-  const table = place === 'castle' ? [LESSONS, ...LATER] : [TWO_GAPS, ...LATER];
+  const table = place === 'castle' ? [LESSONS, ...LATER] : LATER;
   return Number(number) >= 1 ? table.find(({ upTo }) => Number(number) <= upTo) : undefined;
 };
 

@@ -61,5 +61,5 @@ export const plateAt = (level: Level, index: number, part: Part): Point => {
 export const tapsFor = (level: Level, placement: Placement): readonly Point[] =>
   placement.flatMap((part, index) => (part ? [gapAt(level, index), plateAt(level, index, part)] : []));
 
-export const CASTLE_7 = castleLevel(7);
-export const WIN = nameOf(solutionOf(CASTLE_7));
+export const CASTLE_11 = castleLevel(11);
+export const WIN = nameOf(solutionOf(CASTLE_11));

@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, test } from 'vitest';
-import { castle7 } from '../levels/castle-7';
+import { castle11 } from '../levels/castle-11';
 import { startPhysics } from '../run';
 import { hintNow, openLevel, showWish, tapLevel, tickLevel, type LevelState } from './index';
 import type { Placement, Point } from '../level';
@@ -36,39 +36,34 @@ const pass = (state: LevelState, from: number, seconds: number): LevelState => {
 };
 
 const afterRun = (placement: Placement): { state: LevelState; now: number } => {
-  const running = tapAll(openLevel(castle7, placement), [GO]);
+  const running = tapAll(openLevel(castle11, placement), [GO]);
   const now = running.run.seconds + 1.1;
   return { state: pass(running, 0, now), now };
 };
 
-const opened = (placement: Placement): LevelState => showWish(openLevel(castle7, placement), 0);
+const opened = (placement: Placement): LevelState => showWish(openLevel(castle11, placement), 0);
 
 const pulsing = (state: LevelState, now: number): string | null => {
   const hint = hintNow(state, now);
   return hint?.kind === 'gap' ? `gap ${hint.gap}` : (hint?.kind ?? null);
 };
 
-describe('the hint after a quiet time', () => {
-  test('shows the first empty gap after 8 s', () => {
-    const state = openLevel(castle7, ['cushion', null, null]);
+describe('the hint of the next step', () => {
+  test('shows the first empty gap at once, and the next one after she fills it', () => {
+    const empty = openLevel(castle11, NOTHING);
+    const filled = tapAll(empty, [GAPS[0], PLATES.first.cheese]);
 
-    expect(pulsing(state, 7.9)).toBeNull();
-    expect(pulsing(state, 8)).toBe('gap 1');
+    expect(pulsing(empty, 0)).toBe('gap 0');
+    expect(filled.placement).toEqual(['cheese', null, null]);
+    expect(pulsing(filled, 0)).toBe('gap 1');
   });
 
-  test('waits 8 s again after each touch', () => {
-    const touched = tapAll(openLevel(castle7, NOTHING), [EMPTY_PLACE], 9);
-
-    expect(pulsing(touched, 16.9)).toBeNull();
-    expect(pulsing(touched, 17)).toBe('gap 0');
-  });
-
-  test('does not wait again for a hand in a no-touch zone', () => {
-    expect(pulsing(tapAll(openLevel(castle7, NOTHING), [SIDE_ZONE], 7), 8)).toBe('gap 0');
+  test('stays after a tap on an empty place', () => {
+    expect(pulsing(tapAll(openLevel(castle11, NOTHING), [EMPTY_PLACE], 9), 9)).toBe('gap 0');
   });
 
   test('stays away while a menu is open', () => {
-    const open = tapAll(openLevel(castle7, NOTHING), [GAPS[1]]);
+    const open = tapAll(openLevel(castle11, NOTHING), [GAPS[1]]);
 
     expect(pulsing(open, 20)).toBeNull();
   });
@@ -85,14 +80,14 @@ describe('the hint after a quiet time', () => {
 
 describe('go', () => {
   test('pulses at once when the last gap is filled', () => {
-    const almost = openLevel(castle7, ['cushion', 'cheese', null]);
+    const almost = openLevel(castle11, ['cushion', 'cheese', null]);
 
-    expect(pulsing(almost, 1)).toBeNull();
+    expect(pulsing(almost, 1)).toBe('gap 2');
     expect(pulsing(tapAll(almost, [GAPS[2], PLATES.third.fan], 1), 1)).toBe('go');
   });
 
   test('does not pulse while the machine runs', () => {
-    expect(pulsing(tapAll(openLevel(castle7, WIN), [GO]), 0.5)).toBeNull();
+    expect(pulsing(tapAll(openLevel(castle11, WIN), [GO]), 0.5)).toBeNull();
   });
 });
 
@@ -134,14 +129,13 @@ describe('the stop', () => {
 });
 
 describe('the opening scene', () => {
-  test('ends by itself in at most 3 s, and the quiet time starts after it', () => {
-    const during = pass(opened(NOTHING), 0, 1.5);
-    const after = pass(during, 1.5, 1.5);
+  test('ends by itself after the way is complete, and the first gap pulses at once', () => {
+    const during = pass(opened(NOTHING), 0, 5.4);
+    const after = pass(during, 5.4, 0.3);
 
     expect(during.phase.kind).toBe('opening');
     expect(after.phase.kind).toBe('build');
-    expect(pulsing(after, 9)).toBeNull();
-    expect(pulsing(after, 11)).toBe('gap 0');
+    expect(pulsing(after, 5.7)).toBe('gap 0');
   });
 
   test.each([
@@ -171,11 +165,11 @@ describe('the opening scene', () => {
     const again = tapAll(state, [DRAGON], now);
 
     expect(again.phase.kind).toBe('opening');
-    expect(pulsing(pass(again, now, 3), now + 3)).toBe('gap 1');
+    expect(pulsing(pass(again, now, 5.7), now + 5.7)).toBe('gap 1');
   });
 
   test('does not play when she taps the character in a run or after the ending', () => {
-    const running = tapAll(openLevel(castle7, WIN), [GO]);
+    const running = tapAll(openLevel(castle11, WIN), [GO]);
     const { state, now } = afterRun(WIN);
 
     expect(tapAll(running, [DRAGON], 0.5).phase.kind).toBe('run');

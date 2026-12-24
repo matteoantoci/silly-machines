@@ -9,7 +9,7 @@ export const castle5: Level = {
   character: 'king',
   wish: 'trousers',
   ending: kingBalloon,
-  menu: ['boot', 'cushion', 'cheese'],
+  menu: ['cushion', 'cheese'],
   gaps: [
     {
       x: 176,
@@ -18,8 +18,7 @@ export const castle5: Level = {
       passed: { mover: 'marble', below: 214 },
       alive: ['marble', 'trousers'],
     },
-    { x: 412, base: 338, starts: 'touch', passed: { mover: 'trousers', below: 264 }, alive: ['trousers'] },
-    { x: 542, base: 338, starts: 'touch', passed: { mover: 'trousers', touches: 'mat' }, alive: [] },
+    { x: 412, base: 338, starts: 'touch', passed: { mover: 'trousers', touches: 'mat' }, alive: [] },
   ],
   pieces: [
     { kind: 'ramp', ...RAMP },
@@ -33,6 +32,7 @@ export const castle5: Level = {
     { kind: 'wish', id: 'trousers', x: 508, base: 254 },
     { kind: 'tub', id: 'tub', left: 270, right: 372, base: 338 },
     { kind: 'tub', id: 'second-tub', left: 604, right: 650, base: 338 },
+    { kind: 'part', id: 'fixed-boot', part: 'boot', x: 542, base: 338, starts: 'touch' },
     { kind: 'mat', id: 'mat', x: 690, base: 338, width: 70 },
     {
       kind: 'character',
@@ -47,5 +47,6 @@ export const castle5: Level = {
   links: [],
   watch: ['trousers', 'marble', 'ball'],
   goal: { mover: 'trousers', target: 'mat' },
-  solutions: [['cheese', 'cushion', 'boot']],
+  solutions: [['cheese', 'cushion']],
+  way: ['ball', 'marble', 'trousers'],
 };

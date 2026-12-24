@@ -3,9 +3,9 @@ import { castle1 } from '../../model/levels/castle-1';
 import { castle2 } from '../../model/levels/castle-2';
 import { castle3 } from '../../model/levels/castle-3';
 import { castle4 } from '../../model/levels/castle-4';
+import { castle7 } from '../../model/levels/castle-7';
 import { castle9 } from '../../model/levels/castle-9';
 import { castle10 } from '../../model/levels/castle-10';
-import { castle11 } from '../../model/levels/castle-11';
 import { castle12 } from '../../model/levels/castle-12';
 import { run, startPhysics } from '../../model/run';
 import { endingNow } from './ending-now';
@@ -71,7 +71,7 @@ describe('the wish and the still picture before, in and after the ending', () =>
   });
 
   test.each([
-    ['the dragon ate the marshmallow', castle11],
+    ['the dragon ate the marshmallow', castle7],
     ['the knight ate the sandwich', castle12],
   ])('%s', (_, level) => {
     expect(looksAt(level, -0.1, 1, 4)).toEqual([

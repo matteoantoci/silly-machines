@@ -111,6 +111,7 @@ describe('the check of one level', () => {
   test.each<readonly [string, Partial<Level>]>([
     ['too many parts', { menu: ['cushion', 'cheese', 'fan'] }],
     ['too few gaps', { id: 'farm-1' }],
+    ['too few gaps after the lessons', { id: 'castle-5' }],
     ['a number that no place has', { id: 'castle-13' }],
   ])('reports a level outside the difficulty table: %s', (_, change) => {
     expect(rulesOf({ ...sampleLevel, ...change })).toContain('difficulty');

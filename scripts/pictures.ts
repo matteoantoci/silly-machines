@@ -8,11 +8,11 @@ import type { Page } from 'puppeteer-core';
 const FOLDER = join('.scratch', 'pictures');
 const SHARPNESS = 2;
 const USAGE = `pnpm pictures <level> [<parts>] [--every <seconds>] [--at <seconds>,<seconds>]
-  pnpm pictures castle-7                              the solutions, and each run with one other part
-  pnpm pictures castle-7 cushion,cheese,fan           one run
-  pnpm pictures castle-7 cushion,-,fan --at 1.5,2     single pictures at full size
+  pnpm pictures castle-11                             the solutions, and each run with one other part
+  pnpm pictures castle-11 cushion,cheese,fan          one run
+  pnpm pictures castle-11 cushion,-,fan --at 1.5,2    single pictures at full size
   pnpm pictures castle-1 --opening                    the opening scene
-  pnpm pictures castle-7 -- -,-,fan                   put "--" before parts that start with an empty gap`;
+  pnpm pictures castle-11 -- -,-,fan                  put "--" before parts that start with an empty gap`;
 
 interface Order {
   readonly level: string;

@@ -109,7 +109,6 @@ export const nameOf = (placement: Placement): string => placement.map((part) => 
 
 interface Lesson {
   readonly teaches: Part;
-  readonly way: readonly string[];
 }
 
 export interface Level {
@@ -124,6 +123,7 @@ export interface Level {
   readonly watch: readonly string[];
   readonly goal: { readonly mover: string; readonly target: string };
   readonly solutions: readonly Placement[];
+  readonly way: readonly (string | Point)[];
   readonly lesson?: Lesson;
 }
 

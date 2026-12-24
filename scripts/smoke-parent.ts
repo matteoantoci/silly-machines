@@ -1,8 +1,8 @@
 import { setTimeout as wait } from 'node:timers/promises';
-import { winCastle7 } from './smoke-level.ts';
+import { winCastle11 } from './smoke-level.ts';
 import { check, count, press, reaches, shoot, shows, tap, tapOn, toScreen, UPRIGHT } from './smoke-page.ts';
 import { ARROW, BACK, CASTLE_DOOR, SIGN } from './smoke-points.ts';
-import { finishLevels, openCastle7 } from './smoke-progress.ts';
+import { finishLevels, openCastle11 } from './smoke-progress.ts';
 import type { Page, TouchHandle } from 'puppeteer-core';
 
 const SHORT_OF_THE_CHECK = 2500;
@@ -84,15 +84,15 @@ const shootArea = async (page: Page, top: number): Promise<void> => {
 
 const openAnyLevel = async (page: Page): Promise<void> => {
   const before = await storageOf(page);
-  await tapOn(page, '[data-level="castle-7"]');
-  check('parent: "Open any level" opens the level', await shows(page, '.level[data-level="castle-7"]'));
-  check('parent: the level can be won', await winCastle7(page));
+  await tapOn(page, '[data-level="castle-11"]');
+  check('parent: "Open any level" opens the level', await shows(page, '.level[data-level="castle-11"]'));
+  check('parent: the level can be won', await winCastle11(page));
   await shows(page, '.arrow.onward');
   await tap(page, [ARROW]);
   check('parent: the arrow goes back to the parent area', await shows(page, '.parent-area'));
   const top = await page.$eval('.any-level', (section) => section.getBoundingClientRect().top);
   check('parent: the list of levels shows again', top >= 0 && top < 200, `${top} pt`);
-  await tapOn(page, '[data-level="castle-7"]');
+  await tapOn(page, '[data-level="castle-11"]');
   await shows(page, '.arrow.back');
   await tap(page, [BACK]);
   check('parent: the way back goes to the parent area', await shows(page, '.parent-area'));
@@ -103,7 +103,7 @@ const openAnyLevel = async (page: Page): Promise<void> => {
 const showSpeed = async (page: Page): Promise<void> => {
   await tapOn(page, '.speed-switch');
   await closeParentArea(page);
-  await openCastle7(page);
+  await openCastle11(page);
   await reaches(page, 'build');
   await wait(TWO_REPORTS);
   const text = await textOf(page, '.speed-readout');
@@ -163,18 +163,18 @@ const resetProgress = async (page: Page): Promise<void> => {
 };
 
 export const parentChecks = async (page: Page, url: string): Promise<void> => {
-  await finishLevels(page, 6);
+  await finishLevels(page, 10);
   await page.goto(url, { waitUntil: 'networkidle2' });
   await passTheCheck(page);
   await shootArea(page, 0);
   await openAnyLevel(page);
   await showSpeed(page);
-  await winCastle7(page);
+  await winCastle11(page);
   await hideSpeed(page);
 };
 
 export const resetChecks = async (page: Page, url: string): Promise<void> => {
-  await finishLevels(page, 6);
+  await finishLevels(page, 10);
   await page.goto(url, { waitUntil: 'networkidle2' });
   await resetProgress(page);
 };

@@ -22,7 +22,7 @@ export const openTheLastLevel = async (page: Page, url: string): Promise<void> =
   await shows(page, '.workshop');
   await tap(page, [CASTLE_DOOR]);
   await shows(page, '.place [data-sun="sunset"]');
-  await tap(page, [numberAt(7)]);
+  await tap(page, [numberAt(11)]);
 };
 
 const watchTheSunset = async (page: Page): Promise<void> => {
@@ -80,7 +80,7 @@ const watchTheWakeUp = async (page: Page, url: string): Promise<void> => {
 };
 
 export const sceneChecks = async (page: Page, url: string): Promise<void> => {
-  await finishLevels(page, 6);
+  await finishLevels(page, 10);
   await openTheLastLevel(page, url);
   await watchTheSunset(page);
   await watchTheGoodbye(page);
@@ -90,7 +90,7 @@ export const sceneChecks = async (page: Page, url: string): Promise<void> => {
 
 export const sceneUprightChecks = async (page: Page, url: string): Promise<void> => {
   await page.setViewport(UPRIGHT);
-  await finishLevels(page, 6);
+  await finishLevels(page, 10);
   await startWith(page, url, READY_TO_WAKE);
   await shows(page, '.night-title.ready');
   await shoot(page, 'upright-dawn');

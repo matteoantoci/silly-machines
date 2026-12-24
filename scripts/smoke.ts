@@ -1,6 +1,7 @@
 import { withPage } from './chrome.ts';
 import { withServer } from './server.ts';
-import { castle7Checks } from './smoke-castle-7.ts';
+import { castle11Checks } from './smoke-castle-11.ts';
+import { finalLevelChecks } from './smoke-final-levels.ts';
 import { runGroups, type Group } from './smoke-groups.ts';
 import { harderLevelChecks } from './smoke-harder.ts';
 import { lastLevelChecks, noEndChecks } from './smoke-last-level.ts';
@@ -15,7 +16,6 @@ import { missingClipChecks, professorChecks } from './smoke-professor.ts';
 import { almostFinishedChecks, finishedChecks, firstLevelChecks } from './smoke-progress.ts';
 import { saveCodeChecks } from './smoke-save-code.ts';
 import { sceneChecks, sceneUprightChecks } from './smoke-scenes.ts';
-import { secondWishChecks } from './smoke-second-wishes.ts';
 import { nightChecks, nightUpdateChecks, sessionChecks } from './smoke-sessions.ts';
 import { uprightChecks } from './smoke-upright.ts';
 import type { Page } from 'puppeteer-core';
@@ -35,9 +35,9 @@ const onPage =
     });
 
 const GROUPS: Readonly<Record<string, Group>> = {
-  'castle-7': onPage(castle7Checks),
+  'castle-11': onPage(castle11Checks),
   'sound-switches': onPage(switchChecks),
-  'second-wishes': onPage(secondWishChecks),
+  'final-levels': onPage(finalLevelChecks),
   parent: onPage(parentChecks),
   'night-music': onPage(nightMusicChecks),
   'harder-levels': onPage(harderLevelChecks),

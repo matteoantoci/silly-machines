@@ -16,7 +16,7 @@ import { drawCharacter } from './character';
 import { drawEffects } from './effects';
 import { drawGap } from './gap';
 import { drawGo } from './go';
-import { drawWay, leadOf } from './lesson';
+import { drawWay, leadOf } from './guide';
 import { drawMenu } from './menu';
 import { openingTime, wishGrowth } from './opening';
 import { drawPlacedPart } from './part';

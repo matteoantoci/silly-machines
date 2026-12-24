@@ -9,11 +9,10 @@ export const castle10: Level = {
   character: 'ghost',
   wish: 'teddy',
   ending: ghostTrampoline,
-  menu: ['boot', 'cheese', 'cushion', 'fan'],
+  menu: ['cheese', 'cushion', 'fan'],
   gaps: [
     { x: 208, base: 239, starts: 'touch', passed: { mover: 'ball', beyond: 340 }, alive: ['ball', 'teddy', 'gap-1'] },
-    { x: 354, base: 225, starts: 'touch', passed: { mover: 'teddy', below: 235 }, alive: ['teddy'] },
-    { x: 546, base: 326, starts: 'touch', passed: { mover: 'teddy', touches: 'mat' }, alive: [] },
+    { x: 354, base: 225, starts: 'touch', passed: { mover: 'teddy', touches: 'mat' }, alive: [] },
   ],
   pieces: [
     { kind: 'ramp', ...RAMP },
@@ -22,6 +21,7 @@ export const castle10: Level = {
     { kind: 'shelf', left: 302, right: 511, y: 225 },
     { kind: 'wall', left: 302, right: 314, top: 234, base: 338 },
     { kind: 'shelf', left: 500, right: 592, y: 326 },
+    { kind: 'part', id: 'fixed-boot', part: 'boot', x: 546, base: 326, starts: 'touch' },
     { kind: 'wall', left: 648, right: 658, top: 270, base: 338 },
     { kind: 'ball', id: 'ball', ...onRamp(RAMP, 15, BALL), radius: BALL, isHeld: true },
     { kind: 'wish', id: 'teddy', x: 442, base: 225 },
@@ -42,7 +42,8 @@ export const castle10: Level = {
   watch: ['teddy', 'ball'],
   goal: { mover: 'teddy', target: 'mat' },
   solutions: [
-    ['cushion', 'fan', 'boot'],
-    ['cushion', 'cheese', 'boot'],
+    ['cushion', 'fan'],
+    ['cushion', 'cheese'],
   ],
+  way: ['ball', 'teddy'],
 };

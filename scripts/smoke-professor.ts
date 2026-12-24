@@ -76,7 +76,7 @@ const showPartsWithoutClips = async (page: Page): Promise<void> => {
 };
 
 const sleepWithoutClips = async (page: Page, url: string): Promise<void> => {
-  await finishLevels(page, 6);
+  await finishLevels(page, 10);
   await openTheLastLevel(page, url);
   await shows(page, '.level[data-last="true"]');
   await tap(page, [BACK]);

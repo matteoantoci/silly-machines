@@ -65,7 +65,7 @@ const stayAway = async (page: Page): Promise<void> => {
 
 const openByTheParent = async (page: Page): Promise<void> => {
   await openParentArea(page);
-  await tapOn(page, '[data-level="castle-7"]');
+  await tapOn(page, '[data-level="castle-11"]');
   check('new part: "Open any level" shows no scene', await shows(page, OPENING));
   await tap(page, [BACK]);
   await shows(page, '.parent-area');

@@ -1,5 +1,5 @@
 import { ease } from '../../../model/ease';
-import { OPENING_SECONDS, type LevelState } from '../../../model/level-state';
+import { WISH_SECONDS, type LevelState } from '../../../model/level-state';
 import { BLINK_SECONDS, blinkAt } from '../../look/blink';
 import { lookOf } from '../../look/look';
 import { OPENINGS, openingId, type OpeningLook } from '../../look/openings';
@@ -70,7 +70,7 @@ const settling = (look: OpeningLook, { phase, buildingSince }: LevelState, now: 
 
 const openingAt = (look: OpeningLook, before: StillPose, t: number): StillPose => {
   const pose = poseAt(look.poses, t);
-  const calm = ease(t, 0, SETTLE_SECONDS) * (1 - ease(t, OPENING_SECONDS - SETTLE_SECONDS, OPENING_SECONDS));
+  const calm = ease(t, 0, SETTLE_SECONDS) * (1 - ease(t, WISH_SECONDS - SETTLE_SECONDS, WISH_SECONDS));
   return {
     angle: before.angle + pose.angle,
     stretch: before.stretch * pose.stretch,
