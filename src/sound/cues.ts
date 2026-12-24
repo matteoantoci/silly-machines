@@ -1,5 +1,5 @@
 import { outputOf } from './output';
-import type { Cue, Sound } from '../model/cue';
+import type { Cue, PlayCue, Sound } from '../model/cue';
 import type { Engine } from './engine';
 
 type RecordedSound = Exclude<Sound, 'pop'>;
@@ -19,12 +19,17 @@ const LOUDNESS: Readonly<Record<RecordedSound, number>> = {
   tap: 0.473,
   place: 1.175,
   whistle: 0.168,
+  yawn: 0.295,
+  snore: 0.254,
 };
 
 const POP = { loudness: 0.4, from: 420, to: 900, rise: 0.08, seconds: 0.12 } as const;
 const FADE_SECONDS = 0.12;
 const LATEST_START = 0.25;
 const SILENCE = 0.01;
+const HUSH_SECONDS = 0.1;
+
+const nothing = (): void => undefined;
 
 const fileOf = (sound: string): string => `sounds/${sound}.m4a`;
 
@@ -50,7 +55,7 @@ const playPop = (context: AudioContext, { rate = 1, gain = 1, delay = 0 }: Cue):
   tone.stop(now + POP.seconds);
 };
 
-const playRecording = (context: AudioContext, buffer: AudioBuffer, { cue, loudness }: Recording): void => {
+const playRecording = (context: AudioContext, buffer: AudioBuffer, { cue, loudness }: Recording): (() => void) => {
   const { rate = 1, gain = 1, delay = 0, seconds } = cue;
   const now = context.currentTime + delay;
   const source = context.createBufferSource();
@@ -63,6 +68,10 @@ const playRecording = (context: AudioContext, buffer: AudioBuffer, { cue, loudne
     volume.gain.setTargetAtTime(0, now + seconds - FADE_SECONDS, FADE_SECONDS / 3);
     source.stop(now + seconds + FADE_SECONDS);
   }
+  return () => {
+    volume.gain.setTargetAtTime(0, context.currentTime, HUSH_SECONDS / 5);
+    source.stop(context.currentTime + HUSH_SECONDS);
+  };
 };
 
 interface Recording {
@@ -70,10 +79,10 @@ interface Recording {
   readonly loudness: number;
 }
 
-const whenRunning = (context: AudioContext, now: () => number, play: () => void): void => {
+const whenRunning = (context: AudioContext, now: () => number, play: () => void): (() => void) => {
   if (context.state === 'running') {
     play();
-    return;
+    return nothing;
   }
   const askedAt = now();
   const onChange = (): void => {
@@ -83,6 +92,7 @@ const whenRunning = (context: AudioContext, now: () => number, play: () => void)
     }
   };
   context.addEventListener('statechange', onChange);
+  return () => context.removeEventListener('statechange', onChange);
 };
 
 interface CuePlayer {
@@ -91,21 +101,27 @@ interface CuePlayer {
   readonly isOn: () => boolean;
 }
 
-export const createCuePlayer = ({ engine, now, isOn }: CuePlayer): ((cue: Cue) => void) => {
-  const playIn = (context: AudioContext, cue: Cue): void => {
+export const createCuePlayer = ({ engine, now, isOn }: CuePlayer): PlayCue => {
+  const playIn = (context: AudioContext, cue: Cue): (() => void) => {
     if (cue.sound === 'pop') {
       playPop(context, cue);
-      return;
+      return nothing;
     }
     const buffer = engine.ready(fileOf(cue.sound));
-    if (buffer) {
-      playRecording(context, buffer, { cue, loudness: LOUDNESS[cue.sound] });
-    }
+    return buffer ? playRecording(context, buffer, { cue, loudness: LOUDNESS[cue.sound] }) : nothing;
   };
   return (cue) => {
     const context = engine.context();
-    if (context && isOn()) {
-      whenRunning(context, now, () => playIn(context, cue));
+    if (!context || !isOn()) {
+      return nothing;
     }
+    let hush = nothing;
+    const giveUp = whenRunning(context, now, () => {
+      hush = playIn(context, cue);
+    });
+    return () => {
+      giveUp();
+      hush();
+    };
   };
 };

@@ -47,7 +47,7 @@ const changePlaces = async (page: Page): Promise<void> => {
   check('music: the workshop has its loop again', await hears(page, (heard) => heard.loops === workshop));
 };
 
-const changeVisibility = async (page: Page, state: DocumentVisibilityState): Promise<void> =>
+export const changeVisibility = async (page: Page, state: DocumentVisibilityState): Promise<void> =>
   page.evaluate((next) => {
     Object.defineProperty(document, 'visibilityState', { configurable: true, value: next });
     document.dispatchEvent(new Event('visibilitychange'));

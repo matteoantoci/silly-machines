@@ -10,31 +10,34 @@ export interface Heard {
   readonly starts: number;
   readonly most: number;
   readonly sounds: number;
+  readonly playing: number;
 }
 
 const listen = (): void => {
-  const loops = new Set<{ readonly context: BaseAudioContext; readonly seconds: number }>();
+  const loops = new Map<AudioNode, { readonly context: BaseAudioContext; readonly seconds: number }>();
   let starts = 0;
   let sounds = 0;
+  const playing = new Set<AudioNode>();
   let most = 0;
   const report = (): void => {
-    const playing = [...loops].filter(({ context }) => context.state === 'running');
-    most = Math.max(most, playing.length);
-    const lengths = playing.map(({ seconds }) => Math.round(seconds)).join(' ');
-    Object.assign(document.documentElement.dataset, { loops: lengths, starts, most, sounds });
+    const heard = [...loops.values()].filter(({ context }) => context.state === 'running');
+    most = Math.max(most, heard.length);
+    const lengths = heard.map(({ seconds }) => Math.round(seconds)).join(' ');
+    Object.assign(document.documentElement.dataset, { loops: lengths, starts, most, sounds, playing: playing.size });
   };
   const hear = (source: AudioScheduledSourceNode): void => {
     if (source instanceof AudioBufferSourceNode && source.loop) {
-      const loop = { context: source.context, seconds: source.buffer?.duration ?? 0 };
       starts += 1;
-      loops.add(loop);
-      source.addEventListener('ended', () => {
-        loops.delete(loop);
-        report();
-      });
+      loops.set(source, { context: source.context, seconds: source.buffer?.duration ?? 0 });
     } else {
       sounds += 1;
+      playing.add(source);
     }
+    source.addEventListener('ended', () => {
+      loops.delete(source);
+      playing.delete(source);
+      report();
+    });
     report();
   };
   const follow =
@@ -65,8 +68,14 @@ export const recordLoops = async (page: Page): Promise<void> => {
 
 export const heardIn = async (page: Page): Promise<Heard> =>
   page.evaluate(() => {
-    const { loops = '', starts, most, sounds } = document.documentElement.dataset;
-    return { loops, starts: Number(starts ?? 0), most: Number(most ?? 0), sounds: Number(sounds ?? 0) };
+    const { loops = '', starts, most, sounds, playing } = document.documentElement.dataset;
+    return {
+      loops,
+      starts: Number(starts ?? 0),
+      most: Number(most ?? 0),
+      sounds: Number(sounds ?? 0),
+      playing: Number(playing ?? 0),
+    };
   });
 
 export const hears = async (

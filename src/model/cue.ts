@@ -13,7 +13,9 @@ export type Sound =
   | 'cheer'
   | 'tap'
   | 'place'
-  | 'whistle';
+  | 'whistle'
+  | 'yawn'
+  | 'snore';
 
 export interface Cue {
   readonly at: number;
@@ -23,3 +25,5 @@ export interface Cue {
   readonly seconds?: number;
   readonly delay?: number;
 }
+
+export type PlayCue = (cue: Cue) => () => void;

@@ -1,12 +1,15 @@
-import { createSignal, onCleanup, onSettled, Show } from 'solid-js';
+import { createEffect, createSignal, onCleanup, onSettled, Show } from 'solid-js';
+import { onHide } from '../../shell/hide';
 import { openUpdateWindow } from '../../shell/update';
 import { ParentEntry } from '../parent/ParentEntry';
 import { ASLEEP } from '../professor/pose';
-import { breathDelay } from './breath';
+import { BREATH_SECONDS, secondsUntilABreath } from './breath';
 import { DarkWorkshop } from './DarkWorkshop';
 import { Sky } from './Sky';
 import { SleepyProfessor } from './SleepyProfessor';
 import { Snore } from './Snore';
+import { createSnores } from './snores';
+import type { PlayCue } from '../../model/cue';
 import type { Place } from '../../model/level';
 import type { StageHandle } from '../stage/Stage';
 import type { NightScene } from './goodbye-motion';
@@ -23,6 +26,7 @@ interface NightTitleProps {
   readonly places: readonly Place[];
   readonly fadesIn: boolean;
   readonly isReadyToWake: boolean;
+  readonly onCue: PlayCue;
   readonly onWake: () => void;
   readonly onParent: () => void;
 }
@@ -51,6 +55,21 @@ const createLampFade = (fadesIn: boolean): Accessor<boolean> => {
   return isDark;
 };
 
+const createNightSnores = (props: NightTitleProps): (() => void) => {
+  const { start, stop } = createSnores(props.onCue);
+  onSettled(() => onHide(stop));
+  createEffect(
+    () => props.isReadyToWake,
+    (isReady) => {
+      if (!isReady) {
+        start();
+      }
+      return stop;
+    }
+  );
+  return start;
+};
+
 const SunOnTheBed = (): JSX.Element => (
   <svg class="sun-on-the-bed" viewBox="0 0 844 390">
     <radialGradient id="sunlight">
@@ -67,11 +86,19 @@ export const NightTitle = (props: NightTitleProps): JSX.Element => {
   onSettled(openUpdateWindow);
   const { isStirring, stir } = createStir();
   const isDark = createLampFade(fadesIn);
-  const touch = (): void => (props.isReadyToWake ? props.onWake() : stir());
+  const snore = createNightSnores(props);
+  const touch = (): void => {
+    if (props.isReadyToWake) {
+      props.onWake();
+      return;
+    }
+    stir();
+    snore();
+  };
   return (
     <div
       class={{ 'night-title': true, ready: props.isReadyToWake, stirs: isStirring(), falls: fadesIn }}
-      style={{ '--breath-delay': breathDelay() }}
+      style={{ '--breath-delay': `${secondsUntilABreath() - BREATH_SECONDS}s` }}
     >
       <DarkWorkshop
         stage={stage}

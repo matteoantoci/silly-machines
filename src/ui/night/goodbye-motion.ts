@@ -3,6 +3,7 @@ import { secondsOf, startOf } from '../professor/frames';
 import { ASLEEP, SLEEPY, STANDING, type ProfessorPose } from '../professor/pose';
 import type { Cue } from '../../model/cue';
 
+const YAWNS_AT = 0.35;
 const CAP_OUT_OF_THE_POCKET = 31;
 const CAP_ON = 47;
 const HEAD_ON_THE_PILLOW = 32;
@@ -40,6 +41,7 @@ export const goodbyeAt = (t: number): NightScene => ({
 });
 
 export const GOODBYE_CUES: readonly Cue[] = [
+  { at: YAWNS_AT, sound: 'yawn' },
   { at: startOf('yawn', CAP_OUT_OF_THE_POCKET), sound: 'pop' },
   { at: IN_BED_AT, sound: 'boing', gain: 0.6, rate: 0.8 },
   ...LAMPS_OFF_AT.map((at): Cue => ({ at, sound: 'click', gain: 0.6 })),

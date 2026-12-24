@@ -137,6 +137,24 @@
       "change": "Cut and converted to AAC."
     },
     {
+      "kind": "sound",
+      "title": "Yawning",
+      "author": "9voltfan",
+      "licence": "CC0-1.0",
+      "url": "https://freesound.org/s/736452/",
+      "files": ["sounds/yawn.m4a"],
+      "change": "Cut, changed in speed or loudness and converted to AAC."
+    },
+    {
+      "kind": "sound",
+      "title": "Slow Snore.wav",
+      "author": "bsmacbride",
+      "licence": "CC0-1.0",
+      "url": "https://freesound.org/s/108522/",
+      "files": ["sounds/snore.m4a"],
+      "change": "Cut, changed in speed or loudness and converted to AAC."
+    },
+    {
       "kind": "music",
       "title": "Toy Soldiers",
       "author": "Zane Little Music",

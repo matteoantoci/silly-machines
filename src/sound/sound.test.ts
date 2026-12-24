@@ -3,7 +3,7 @@ import credits from '../credits.json';
 import { createCuePlayer, SOUND_FILES } from './cues';
 import { LOOPS } from './loops';
 import { openPhone, settle, type FakeNode, type FakePhone, type PhoneOptions } from './test/fakes';
-import type { Cue } from '../model/cue';
+import type { PlayCue } from '../model/cue';
 import type { AudioHost } from './engine';
 
 const inTheBuild = (paths: readonly string[]): string[] =>
@@ -14,7 +14,7 @@ const shipped = inTheBuild(Object.keys(import.meta.glob('/public/sounds/*')));
 let clock = 0;
 let isOn = true;
 
-const openWith = async (options: PhoneOptions): Promise<FakePhone & { play: (cue: Cue) => void }> => {
+const openWith = async (options: PhoneOptions): Promise<FakePhone & { play: PlayCue }> => {
   const phone = openPhone(options);
   await Promise.allSettled(SOUND_FILES.map((file) => phone.engine.load(file)));
   return { ...phone, play: createCuePlayer({ engine: phone.engine, now: () => clock, isOn: () => isOn }) };
@@ -74,6 +74,23 @@ describe('a cue', () => {
     play({ at: 0, sound: 'place', delay: 0.25 });
 
     expect(contexts[0]!.sources[0]!.startedAt).toBe(5.25);
+  });
+
+  test('stops when the scene asks for it, also before it starts', async () => {
+    const { play, tap, contexts } = await openWith({ resumesAtOnce: false });
+    tap();
+    const [context] = contexts;
+    const hushTheYawn = play({ at: 0, sound: 'yawn' });
+    play({ at: 0, sound: 'snore' });
+    hushTheYawn();
+    await context!.change('running');
+
+    expect(context!.sources).toHaveLength(1);
+
+    const hush = play({ at: 0, sound: 'snore' });
+    hush();
+
+    expect(context!.sources.map(({ stoppedAt }) => stoppedAt)).toEqual([undefined, 5.1]);
   });
 
   test('pops with no file', async () => {

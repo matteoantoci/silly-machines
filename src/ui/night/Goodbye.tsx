@@ -7,7 +7,7 @@ import { ASLEEP_AT, goodbyeAt, GOODBYE_CUES, GOODBYE_SECONDS, TO_BED_AT } from '
 import { playNight } from './play-night';
 import { Sky } from './Sky';
 import { SleepyProfessor } from './SleepyProfessor';
-import type { Cue } from '../../model/cue';
+import type { PlayCue } from '../../model/cue';
 import type { Place } from '../../model/level';
 import type { StageHandle } from '../stage/Stage';
 import type { JSX } from '@solidjs/web';
@@ -17,7 +17,7 @@ const CLIPS = ['yawn', 'to-bed'] as const;
 interface GoodbyeProps {
   readonly stage: StageHandle;
   readonly places: readonly Place[];
-  readonly onCue: (cue: Cue) => void;
+  readonly onCue: PlayCue;
   readonly onDone: () => void;
 }
 

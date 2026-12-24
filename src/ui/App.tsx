@@ -10,7 +10,7 @@ import { PlaceScreen } from './place/PlaceScreen';
 import { SpeedReadout } from './readout/SpeedReadout';
 import { WorkshopRoute } from './session/WorkshopRoute';
 import { Stage, type StageHandle } from './stage/Stage';
-import type { Cue } from '../model/cue';
+import type { Cue, PlayCue } from '../model/cue';
 import type { ProgressStore } from '../shell/progress';
 import type { SoundSwitches } from '../shell/switches';
 import type { Music } from '../sound';
@@ -36,7 +36,7 @@ interface AppProps {
   readonly session: SessionController;
   readonly switches: SoundSwitches;
   readonly music: Music;
-  readonly onCue: (cue: Cue) => void;
+  readonly onCue: PlayCue;
 }
 
 interface ScreenProps<Name extends Screen['name']> extends AppProps {

@@ -3,7 +3,7 @@ import { createCuePlayer, SOUND_FILES } from './cues';
 import { createEngine, type AudioHost } from './engine';
 import { LOOPS } from './loops';
 import { createMusic, type LoopName, type Music } from './music';
-import type { Cue } from '../model/cue';
+import type { PlayCue } from '../model/cue';
 import type { SoundSwitches } from '../shell/switches';
 
 export type { LoopName, Music };
@@ -34,7 +34,7 @@ const browserAudio = (): AudioHost => ({
 });
 
 interface Sound {
-  readonly playCue: (cue: Cue) => void;
+  readonly playCue: PlayCue;
   readonly music: Music;
 }
 
