@@ -1,6 +1,6 @@
 import { setTimeout as wait } from 'node:timers/promises';
 import { GO } from '../src/model/stage.ts';
-import { check, reaches, read, shoot, tap } from './smoke-page.ts';
+import { check, comes, reaches, read, shoot, tap } from './smoke-page.ts';
 import { CASTLE_11, EMPTY_WALL, gapAt } from './smoke-points.ts';
 import type { Point } from '../src/model/level.ts';
 import type { Page } from 'puppeteer-core';
@@ -63,6 +63,7 @@ const movingAreas = async (page: Page): Promise<string> => {
 };
 
 const onlyPulse = async (page: Page, name: string, expected: string): Promise<void> => {
+  await comes(page, `.level[data-hint="${expected.replace(' ', '-')}"]`);
   const moving = await movingAreas(page);
   check(name, moving === expected, moving);
 };
