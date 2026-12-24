@@ -1,8 +1,11 @@
+import { Show } from 'solid-js';
 import { PICTURE_FILES } from '../art/files';
 import { lookOf } from '../look/look';
-import { ROOM } from '../look/workshop';
+import { BLANKET, ROOM } from '../look/workshop';
+import { Professor } from '../professor/Professor';
 import { Points } from '../stage/Points';
 import { ShutDoors } from '../workshop/Doors';
+import { Layer } from '../workshop/Layer';
 import { Room } from '../workshop/Room';
 import type { Place } from '../../model/level';
 import type { ProfessorPose } from '../professor/pose';
@@ -27,12 +30,23 @@ const Darkness = (props: { readonly name: string; readonly share: number }): JSX
   <div class={`darkness ${props.name}`} style={{ 'mask-image': CLEAR_WINDOW, opacity: props.share }} />
 );
 
+const ProfessorAndBlanket = (props: { readonly pose: ProfessorPose }): JSX.Element => (
+  <>
+    <Professor pose={props.pose} />
+    <Show when={props.pose.tuck > 0}>
+      <div class="blanket-bump" style={{ transform: `scaleY(${1 - props.pose.squash})` }}>
+        <Layer name="blanket" look={BLANKET} />
+      </div>
+    </Show>
+  </>
+);
+
 export const DarkWorkshop = (props: DarkWorkshopProps): JSX.Element => {
   const dark = (): number => props.lamps.filter((isOn) => !isOn).length / props.lamps.length;
   return (
     <>
       <Points stage={props.stage}>
-        <Room pose={props.pose} sky={props.sky} lamps={props.lamps}>
+        <Room professor={<ProfessorAndBlanket pose={props.pose} />} sky={props.sky} lamps={props.lamps}>
           <ShutDoors places={props.places} isShown={dark() < 1} />
           {props.behindTheBed}
         </Room>

@@ -42,7 +42,7 @@ const yawnAt = (t: number): number =>
 
 const poseAt = (t: number): ProfessorPose => ({
   ...STANDING,
-  focus: t < LANDED_AT ? null : THE_FIRST_DOOR,
+  focus: t >= LANDED_AT && t < CAP_OFF_AT ? THE_FIRST_DOOR : null,
   at: hop(OUT_OF_THE_BED, shareOf(t, JUMP_AT, LANDED_AT)),
   turn: ASLEEP.turn * (1 - ease(t, JUMP_AT, LANDED_AT)),
   squash: t < JUMP_AT ? bounce(t - 0.05, 0.05) * ease(t, 0, 0.1) : bounce(t - LANDED_AT, 0.12),

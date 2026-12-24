@@ -1,8 +1,6 @@
-import { For, Show } from 'solid-js';
-import { BED, BLANKET, LAMP_LIGHTS, ROOM, WINDOW_VIEW } from '../look/workshop';
-import { Professor } from '../professor/Professor';
+import { For } from 'solid-js';
+import { BED, LAMP_LIGHTS, ROOM, WINDOW_VIEW } from '../look/workshop';
 import { Layer } from './Layer';
-import type { ProfessorPose } from '../professor/pose';
 import type { JSX } from '@solidjs/web';
 
 type Lamps = readonly [boolean, boolean];
@@ -10,7 +8,7 @@ type Lamps = readonly [boolean, boolean];
 const BOTH_ON: Lamps = [true, true];
 
 interface RoomProps {
-  readonly pose: ProfessorPose;
+  readonly professor: JSX.Element;
   readonly sky?: JSX.Element;
   readonly lamps?: Lamps;
   readonly children?: JSX.Element;
@@ -28,11 +26,6 @@ export const Room = (props: RoomProps): JSX.Element => (
     </For>
     {props.children}
     <Layer name="bed" look={BED} />
-    <Professor pose={props.pose} />
-    <Show when={props.pose.tuck > 0}>
-      <div class="blanket-bump" style={{ transform: `scaleY(${1 - props.pose.squash})` }}>
-        <Layer name="blanket" look={BLANKET} />
-      </div>
-    </Show>
+    {props.professor}
   </>
 );

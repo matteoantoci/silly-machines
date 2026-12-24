@@ -11,6 +11,7 @@ import { completeOfflineChecks, completeUpdateChecks, offlineStateChecks } from 
 import { offlineChecks, updateChecks } from './smoke-offline.ts';
 import { watchErrors } from './smoke-page.ts';
 import { parentChecks, parentUprightChecks, resetChecks } from './smoke-parent.ts';
+import { missingClipChecks, professorChecks } from './smoke-professor.ts';
 import { firstLevelChecks } from './smoke-progress.ts';
 import { saveCodeChecks } from './smoke-save-code.ts';
 import { sceneChecks, sceneUprightChecks } from './smoke-scenes.ts';
@@ -47,6 +48,7 @@ const GROUPS: Readonly<Record<string, Group>> = {
   scenes: onPage(sceneChecks),
   night: onPage(nightChecks),
   sessions: onPage(sessionChecks),
+  professor: onPage(professorChecks),
   'new-part': onPage(newPartChecks),
   upright: onPage(uprightChecks),
   'night-music': onPage(nightMusicChecks),
@@ -60,6 +62,7 @@ const GROUPS: Readonly<Record<string, Group>> = {
   'scenes-upright': onPage(sceneUprightChecks),
   'new-part-upright': onPage(newPartUprightChecks),
   'night-update': nightUpdateChecks,
+  'missing-clips': missingClipChecks,
 };
 
 await withServer('smoke', async (url) => runGroups(GROUPS, process.argv.slice(2), url));

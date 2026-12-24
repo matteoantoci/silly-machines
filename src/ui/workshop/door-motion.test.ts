@@ -1,5 +1,14 @@
 import { describe, expect, test } from 'vitest';
-import { doorPoseAt, INVITE_SECONDS, OPEN_SECONDS, SHUT, type DoorMoment, type DoorPose } from './door-motion';
+import { SECONDS_UNTIL_HE_POINTS } from '../professor/acting';
+import {
+  doorPoseAt,
+  firstInvitationAt,
+  INVITE_SECONDS,
+  OPEN_SECONDS,
+  SHUT,
+  type DoorMoment,
+  type DoorPose,
+} from './door-motion';
 
 const FRAMES_PER_SECOND = 60;
 const LONGEST_WAIT = 0.5;
@@ -67,6 +76,34 @@ describe('the invitation of the door', () => {
 
   test('waits for its turn', () => {
     expect(doorPoseAt(1.5, { ...INVITING, invitedAt: 2 })).toEqual(SHUT);
+  });
+});
+
+const openingWith = (helloAt: number): readonly DoorPose[] =>
+  Array.from({ length: 8 * FRAMES_PER_SECOND }, (_, i) => {
+    const t = i / FRAMES_PER_SECOND;
+    return doorPoseAt(t, { ...INVITING, invitedAt: firstInvitationAt(t < helloAt ? null : helloAt) });
+  });
+
+describe('the first invitation', () => {
+  test.each([0, 0.4, 1])('answers his pointing when his hello starts after %f s', (helloAt) => {
+    const poses = openingWith(helloAt);
+    const points = helloAt + SECONDS_UNTIL_HE_POINTS;
+    const bump = poses.findIndex(({ tilt }) => Math.abs(tilt) > 0.5) / FRAMES_PER_SECOND;
+    const dragon = poses.findIndex(({ out }) => out > 0.5) / FRAMES_PER_SECOND;
+
+    expect(bump - points).toBeGreaterThan(0);
+    expect(bump - points).toBeLessThan(0.25);
+    expect(dragon - points).toBeLessThan(1.4);
+  });
+
+  test('comes without him when his clip is late or missing, and never jumps', () => {
+    for (const helloAt of [1.5, 1.95, 2.3, 3.4, Number.POSITIVE_INFINITY]) {
+      const poses = openingWith(helloAt);
+
+      expect(poses.findIndex(({ tilt }) => Math.abs(tilt) > 0.5) / FRAMES_PER_SECOND).toBeLessThan(2.5);
+      expect(paceOf(poses)).toBeLessThan(1);
+    }
   });
 });
 

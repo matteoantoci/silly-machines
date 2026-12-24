@@ -29,6 +29,6 @@
   background-color: #1d1a1a;
 }
 
-.workshop .professor i {
-  transition: transform 0.18s ease-out;
+.professor-clip {
+  position: absolute;
 }

@@ -1,20 +1,23 @@
 import { contextOf, createCanvas } from './canvas';
-import type { ClipLook } from '../look/clips';
+import type { Cell } from '../look/clips';
 
-export const cutClip = (sheet: HTMLImageElement, { columns, count, cell }: ClipLook): readonly HTMLCanvasElement[] =>
-  Array.from({ length: count }, (_, i) => {
-    const { width, height } = cell;
+export type Frames = readonly HTMLCanvasElement[];
+
+export const cutClip = (sheet: HTMLImageElement, cells: readonly Cell[]): Frames =>
+  cells.map(({ x, y, width, height }) => {
     const frame = createCanvas(width, height);
-    contextOf(frame).drawImage(
-      sheet,
-      (i % columns) * width,
-      Math.floor(i / columns) * height,
-      width,
-      height,
-      0,
-      0,
-      width,
-      height
-    );
+    contextOf(frame).drawImage(sheet, x, y, width, height, 0, 0, width, height);
     return frame;
   });
+
+export const warmUp = (context: CanvasRenderingContext2D, frames: Frames): void => {
+  for (const frame of frames) {
+    context.drawImage(frame, 0, 0);
+  }
+};
+
+export const releaseFrames = (frames: Frames): void => {
+  for (const frame of frames) {
+    frame.width = 0;
+  }
+};

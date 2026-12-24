@@ -1,5 +1,6 @@
 import { along, ease } from '../../model/ease';
 import { blinkAt } from '../look/blink';
+import { SECONDS_UNTIL_HE_POINTS } from '../professor/acting';
 import type { Point } from '../../model/level';
 
 export interface DoorPose {
@@ -21,6 +22,7 @@ export interface DoorMoment {
 export const INVITE_SECONDS = 5.6;
 export const OPEN_SECONDS = 0.42;
 
+const LONGEST_WAIT_FOR_HIM = 2;
 const WIDE_SECONDS = 0.32;
 const BUMPS = [0.12, 0.5] as const;
 const SHUT_AT = 3.75;
@@ -31,6 +33,9 @@ const FLAP = { leaf: 13, seconds: 0.26 } as const;
 export const SHUT: DoorPose = { leaf: 0, tilt: 0, hop: 0, out: 0, lean: 0, gaze: { x: 0, y: 0 }, lids: 0 };
 
 const WIDE_OPEN: DoorPose = { ...SHUT, leaf: WIDE, out: 1 };
+
+export const firstInvitationAt = (helloAt: number | null): number =>
+  Math.min(LONGEST_WAIT_FOR_HIM, (helloAt ?? LONGEST_WAIT_FOR_HIM) + SECONDS_UNTIL_HE_POINTS);
 
 const joltAt = (since: number, size: number): number =>
   since < 0 ? 0 : size * Math.exp(-since * 9) * Math.sin(since * 30);

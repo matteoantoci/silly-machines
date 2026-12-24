@@ -5,7 +5,7 @@ import { picturesOf } from '../look';
 import { CLIPS } from '../look/clips';
 import { lookOf } from '../look/look';
 import { PLACE_LOOKS } from '../look/places';
-import { PROFESSOR } from '../look/professor';
+import { PROFESSOR, PROFESSOR_CLIPS } from '../look/professor';
 import { BED, BLANKET, LAMP_LIGHTS, ROOM, WINDOW_VIEW } from '../look/workshop';
 import { CLIP_FILES, PICTURE_FILES } from './files';
 
@@ -23,6 +23,15 @@ test('the art of the workshop has a file for every layer', () => {
 
   expect(layers.filter((name) => PICTURE_FILES[name] === undefined)).toEqual([]);
 });
+
+test.each(Object.entries(PROFESSOR_CLIPS))(
+  'the clip %s of the professor has a file, a cell for each frame, and starts and ends with the same picture',
+  (clip, { cells, frames }) => {
+    expect(CLIP_FILES[`professor-${clip}`]).toBeDefined();
+    expect(frames.filter(({ cell }) => cells[cell] === undefined)).toEqual([]);
+    expect(frames.at(-1)?.cell).toBe(frames[0]?.cell);
+  }
+);
 
 describe.each(LEVELS)('the art of $id', (level) => {
   test('has a file for every picture', () => {

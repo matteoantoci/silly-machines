@@ -4,10 +4,11 @@ import { GLOW, HINT } from '../level/draw/colours';
 import { LARGEST_RING, pulseOf, RING_LINE, ringAround } from '../level/draw/pulse';
 import { doorAt, type DoorPlace } from '../look/workshop';
 import { Door } from './Door';
-import { doorPoseAt, INVITE_SECONDS, OPEN_SECONDS } from './door-motion';
+import { doorPoseAt, firstInvitationAt, INVITE_SECONDS, OPEN_SECONDS } from './door-motion';
 import { placeDoor } from './Doors';
 import type { Cue } from '../../model/cue';
 import type { Place } from '../../model/level';
+import type { Actor } from '../professor/actor';
 import type { JSX } from '@solidjs/web';
 import type { Accessor } from 'solid-js';
 
@@ -17,20 +18,22 @@ const OPENED: readonly Cue[] = [
   { at: 0, sound: 'click' },
 ];
 
-interface Openers {
+interface Helpers {
+  readonly professor: Actor;
   readonly onOpen: (place: Place) => void;
   readonly onCue: (cue: Cue) => void;
 }
 
 export interface DoorKeeper {
   readonly now: Accessor<number>;
+  readonly invitesAt: () => number;
   readonly knockedAt: () => number | null;
   readonly openedAt: (place: Place) => number | null;
   readonly knock: () => void;
   readonly open: (place: Place) => void;
 }
 
-export const createDoorKeeper = ({ onOpen, onCue }: Openers): DoorKeeper => {
+export const createDoorKeeper = ({ professor, onOpen, onCue }: Helpers): DoorKeeper => {
   const [now, setNow] = createSignal(0);
   let clock: FrameClock | null = null;
   let knockedAt: number | null = null;
@@ -38,17 +41,22 @@ export const createDoorKeeper = ({ onOpen, onCue }: Openers): DoorKeeper => {
   let timer: ReturnType<typeof setTimeout> | undefined;
   const time = (): number => clock?.now() ?? 0;
   onSettled(() => {
-    clock = startClock(setNow);
+    clock = startClock((seconds) => {
+      professor.play(seconds);
+      setNow(seconds);
+    });
     return clock.stop;
   });
   onCleanup(() => clearTimeout(timer));
   return {
     now,
+    invitesAt: () => firstInvitationAt(professor.helloAt()),
     knockedAt: () => knockedAt,
     openedAt: (place) => (opened?.place === place ? opened.at : null),
     knock: () => {
       if (opened === null) {
         knockedAt = time();
+        professor.point(knockedAt);
         onCue(KNOCK);
       }
     },
@@ -84,7 +92,7 @@ interface InvitingDoorsProps {
 }
 
 export const InvitingDoors = (props: InvitingDoorsProps): JSX.Element => {
-  const { now, knockedAt, openedAt, open } = props.keeper;
+  const { now, invitesAt, knockedAt, openedAt, open } = props.keeper;
   return (
     <div class="doors">
       <For each={props.places}>
@@ -92,7 +100,7 @@ export const InvitingDoors = (props: InvitingDoorsProps): JSX.Element => {
           const spot = (): DoorPlace => doorAt(index(), props.places.length);
           const pose = createMemo(() =>
             doorPoseAt(now(), {
-              invitedAt: (index() * INVITE_SECONDS) / props.places.length,
+              invitedAt: invitesAt() + (index() * INVITE_SECONDS) / props.places.length,
               knockedAt: knockedAt(),
               openedAt: openedAt(place),
             })

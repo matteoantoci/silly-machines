@@ -1,4 +1,7 @@
+import hello from '../art/clips/professor-hello.json';
+import idle from '../art/clips/professor-idle.json';
 import type { Point } from '../../model/level';
+import type { Cell } from './clips';
 import type { EyesLook } from './pupils';
 import type { LayerLook } from './workshop';
 
@@ -35,6 +38,37 @@ export const PROFESSOR: ProfessorLook = {
   arm: layer('professor-arm', [433, 360, 174, 169]),
   nightCap: layer('night-cap', [116, -46, 418, 227]),
 };
+
+export type ProfessorClip = 'hello' | 'idle';
+
+interface ProfessorCell extends Cell {
+  readonly left: number;
+  readonly top: number;
+}
+
+interface ProfessorClipLook {
+  readonly pixelsPerPoint: number;
+  readonly cells: readonly ProfessorCell[];
+  readonly frames: readonly { readonly cell: number; readonly seconds: number }[];
+}
+
+export const PROFESSOR_CLIPS: Readonly<Record<ProfessorClip, ProfessorClipLook>> = { hello, idle };
+
+const REACHES = Object.values(PROFESSOR_CLIPS).flatMap(({ pixelsPerPoint, cells }) =>
+  cells.map(({ left, top, width, height }) => ({
+    left,
+    top,
+    right: left + width / pixelsPerPoint,
+    bottom: top + height / pixelsPerPoint,
+  }))
+);
+
+export const CLIP_BOX = {
+  left: Math.floor(Math.min(...REACHES.map(({ left }) => left))),
+  top: Math.floor(Math.min(...REACHES.map(({ top }) => top))),
+  right: Math.ceil(Math.max(...REACHES.map(({ right }) => right))),
+  bottom: Math.ceil(Math.max(...REACHES.map(({ bottom }) => bottom))),
+} as const;
 
 export const fromTheFoot = ({ x, y }: Point): Point => ({
   x: (x - 0.5) * PROFESSOR.width,

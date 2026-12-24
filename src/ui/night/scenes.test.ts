@@ -71,7 +71,7 @@ describe('the wake-up scene', () => {
     expect(rounded(frames[0])).toMatchObject({ lamps: [false, false], pose: ASLEEP });
     expect(rounded(frames.at(-1))).toMatchObject({
       lamps: [true, true],
-      pose: { ...STANDING, focus: expect.anything() },
+      pose: STANDING,
     });
   });
 

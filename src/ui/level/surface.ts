@@ -1,4 +1,5 @@
 import { contextOf, createCanvas, resizeToView, sharpness, useStage } from '../art/canvas';
+import { warmUp } from '../art/clip';
 import type { LevelState } from '../../model/level-state';
 import type { Art } from '../art';
 import type { View } from '../stage/fit';
@@ -17,11 +18,6 @@ export const createSurface = (canvas: HTMLCanvasElement, { sprites, clip }: Art,
   const still = createCanvas(0, 0);
   const behind = contextOf(still, OPAQUE);
   const brush = { c: screen, sprites };
-  const warmUp = (): void => {
-    for (const frame of clip.frames) {
-      screen.drawImage(frame, 0, 0);
-    }
-  };
   return {
     fit: (view) => {
       const ratio = sharpness();
@@ -30,7 +26,7 @@ export const createSurface = (canvas: HTMLCanvasElement, { sprites, clip }: Art,
       sprites.fit(view.scale * ratio);
       useStage(behind, view, ratio);
       painter.backdrop({ c: behind, sprites }, view);
-      warmUp();
+      warmUp(screen, clip.frames);
       useStage(screen, view, ratio);
     },
     draw: (state, now) => {

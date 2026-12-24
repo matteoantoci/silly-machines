@@ -1,13 +1,13 @@
-import { createSignal, onSettled } from 'solid-js';
+import { onSettled } from 'solid-js';
 import { openUpdateWindow } from '../../shell/update';
-import { doorAt, PROFESSOR_FOOT } from '../look/workshop';
 import { ParentEntry } from '../parent/ParentEntry';
-import { STANDING, type ProfessorPose } from '../professor/pose';
+import { ActingProfessor } from '../professor/ActingProfessor';
+import { createActor } from '../professor/actor';
 import { Points } from '../stage/Points';
 import { createDoorKeeper, InvitingDoors } from './InvitingDoors';
 import { Room } from './Room';
 import type { Cue } from '../../model/cue';
-import type { Place, Point } from '../../model/level';
+import type { Place } from '../../model/level';
 import type { StageHandle } from '../stage/Stage';
 import type { JSX } from '@solidjs/web';
 
@@ -29,26 +29,19 @@ export const Workshop = (props: WorkshopProps): JSX.Element => {
     props.onShown(true);
     return () => props.onShown(false);
   });
-  const [focus, setFocus] = createSignal<Point>(doorAt(0, props.places.length));
-  const keeper = createDoorKeeper({ onOpen: props.onOpen, onCue: props.onCue });
-  const watch = (touch: PointerEvent): void => {
-    setFocus(props.stage.pointOf(touch));
-  };
+  const professor = createActor();
+  const keeper = createDoorKeeper({ professor, onOpen: props.onOpen, onCue: props.onCue });
   const answer = (touch: PointerEvent): void => {
     if (!isForTheParent(touch)) {
-      watch(touch);
       keeper.knock();
     }
   };
-  const pose = (): ProfessorPose => ({
-    ...STANDING,
-    focus: { x: focus().x - PROFESSOR_FOOT.x, y: focus().y - PROFESSOR_FOOT.y },
-  });
   return (
-    <div class="workshop" onPointerDown={answer} onPointerMove={watch}>
+    <div class="workshop" onPointerDown={answer}>
       <Points stage={props.stage}>
-        <Room pose={pose()} />
-        <InvitingDoors places={props.places} keeper={keeper} />
+        <Room professor={<ActingProfessor actor={professor} stage={props.stage} />}>
+          <InvitingDoors places={props.places} keeper={keeper} />
+        </Room>
       </Points>
       <ParentEntry stage={props.stage} onPass={props.onParent} />
     </div>

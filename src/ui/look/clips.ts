@@ -16,6 +16,13 @@ export type Effect =
     }
   | { readonly kind: 'landing'; readonly at: number; readonly on: Point };
 
+export interface Cell {
+  readonly x: number;
+  readonly y: number;
+  readonly width: number;
+  readonly height: number;
+}
+
 export interface ClipLook {
   readonly columns: number;
   readonly count: number;
@@ -31,6 +38,14 @@ export interface ClipLook {
   readonly after: string | null;
   readonly effects: readonly Effect[];
 }
+
+export const cellsOf = ({ columns, count, cell: { width, height } }: ClipLook): readonly Cell[] =>
+  Array.from({ length: count }, (_, i) => ({
+    x: (i % columns) * width,
+    y: Math.floor(i / columns) * height,
+    width,
+    height,
+  }));
 
 const SNOUT = { x: -74, y: -78 } as const;
 const HEAD = { x: 0, y: -160 } as const;

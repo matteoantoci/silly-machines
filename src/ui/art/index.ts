@@ -1,7 +1,7 @@
 import { picturesOf } from '../look';
-import { CLIPS, type ClipLook } from '../look/clips';
+import { cellsOf, CLIPS, type Cell, type ClipLook } from '../look/clips';
 import { lookOf } from '../look/look';
-import { cutClip } from './clip';
+import { cutClip, releaseFrames, type Frames } from './clip';
 import { CLIP_FILES, PICTURE_FILES } from './files';
 import { createSprites, type Sprites } from './sprites';
 import type { ClipName } from '../../model/ending';
@@ -9,7 +9,7 @@ import type { Level } from '../../model/level';
 
 export interface Clip {
   readonly look: ClipLook;
-  readonly frames: readonly HTMLCanvasElement[];
+  readonly frames: Frames;
 }
 
 export interface Art {
@@ -25,9 +25,12 @@ const loadImage = async (url: string): Promise<HTMLImageElement> => {
   return image;
 };
 
+export const loadFrames = async (sheet: string, cells: readonly Cell[]): Promise<Frames> =>
+  cutClip(await loadImage(lookOf(CLIP_FILES, sheet)), cells);
+
 const loadClip = async (id: ClipName): Promise<Clip> => {
   const look = CLIPS[id];
-  return { look, frames: cutClip(await loadImage(lookOf(CLIP_FILES, id)), look) };
+  return { look, frames: await loadFrames(id, cellsOf(look)) };
 };
 
 export const loadSprites = async (names: readonly string[]): Promise<Sprites> =>
@@ -42,9 +45,7 @@ export const loadArt = async (level: Level): Promise<Art> => {
     clip,
     release: () => {
       sprites.clear();
-      for (const frame of clip.frames) {
-        frame.width = 0;
-      }
+      releaseFrames(clip.frames);
     },
   };
 };
