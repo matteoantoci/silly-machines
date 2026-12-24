@@ -9,7 +9,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "smoke": "vite build && node --import ./scripts/src-imports.ts scripts/smoke.ts",
-    "icon": "node scripts/icon.ts",
+    "splash": "node scripts/splash.ts",
     "pictures": "node scripts/pictures.ts",
     "fmt": "oxfmt .",
     "fmt:check": "oxfmt --check .",

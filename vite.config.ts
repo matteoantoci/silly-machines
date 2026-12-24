@@ -5,10 +5,10 @@ import { VitePWA } from 'vite-plugin-pwa';
 import { completePrecache } from './scripts/complete-precache.ts';
 
 const PAPER = '#f1e8d4';
-const SKY = '#8fc7f3';
+const ICON_YELLOW = '#f7d56a';
 const LARGEST_STORED_FILE = 8 * 1024 * 1024;
 
-const fullBleed = { padding: 0, resizeOptions: { fit: 'contain', background: SKY } } as const;
+const fullBleed = { padding: 0, resizeOptions: { fit: 'contain', background: ICON_YELLOW } } as const;
 const iconPreset = {
   ...minimal2023Preset,
   transparent: { ...minimal2023Preset.transparent, padding: 0 },
