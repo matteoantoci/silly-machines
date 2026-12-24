@@ -5,11 +5,12 @@ import { heardIn, hears, recordLoops } from './smoke-loops.ts';
 import { changeVisibility } from './smoke-music.ts';
 import { check, shows, tap, tapOn } from './smoke-page.ts';
 import { openParentArea } from './smoke-parent.ts';
-import { BACK, CASTLE_DOOR, IN_THE_SIDE_ZONE, numberAt, PROFESSOR_IN_BED } from './smoke-points.ts';
+import { BACK, CASTLE_DOOR, numberAt, PROFESSOR_IN_BED } from './smoke-points.ts';
 import { finishLevels } from './smoke-progress.ts';
 import { NEARLY_USED, READY_TO_WAKE, startWith } from './smoke-session-store.ts';
 import type { Page } from 'puppeteer-core';
 
+const FAR_FROM_THE_BED = { x: 825, y: 200 } as const;
 const BREATH = BREATH_SECONDS * 1000;
 
 const sayGoodbye = async (page: Page, url: string): Promise<number> => {
@@ -72,10 +73,11 @@ const stopTheSnore = async (page: Page): Promise<void> => {
   check('night music: he snores before the background', await snoreOnce(page));
   await changeVisibility(page, 'hidden');
   await changeVisibility(page, 'visible');
-  await tap(page, [IN_THE_SIDE_ZONE]);
+  await tap(page, [FAR_FROM_THE_BED]);
   const { sounds } = await heardIn(page);
   await wait(BREATH + 500);
-  check('night music: no snore follows the background', (await heardIn(page)).sounds === sounds);
+  const { sounds: later } = await heardIn(page);
+  check('night music: no snore follows the background', later === sounds, `${sounds}, then ${later}`);
 };
 
 const wakeUp = async (page: Page, url: string): Promise<void> => {
