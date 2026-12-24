@@ -1,7 +1,5 @@
 import { createMemo, createSignal, For, onCleanup, onSettled } from 'solid-js';
 import { startClock, type FrameClock } from '../level/clock';
-import { GLOW, HINT } from '../level/draw/colours';
-import { LARGEST_RING, pulseOf, RING_LINE, ringAround } from '../level/draw/pulse';
 import { doorAt, type DoorPlace } from '../look/workshop';
 import { Door } from './Door';
 import { doorPoseAt, firstInvitationAt, INVITE_SECONDS, OPEN_SECONDS } from './door-motion';
@@ -70,22 +68,6 @@ export const createDoorKeeper = ({ professor, onOpen, onCue }: Helpers): DoorKee
   };
 };
 
-const Ring = (props: { readonly spot: DoorPlace; readonly now: number }): JSX.Element => {
-  const scaleOf = (length: number): number =>
-    (length + 2 * ringAround(pulseOf({ since: 0 }, props.now))) / (length + 2 * LARGEST_RING);
-  return (
-    <span
-      class="ring"
-      style={{
-        inset: `${-LARGEST_RING}px`,
-        border: `${RING_LINE}px solid ${HINT}`,
-        'background-color': GLOW,
-        transform: `scale(${scaleOf(props.spot.width)}, ${scaleOf(props.spot.height)})`,
-      }}
-    />
-  );
-};
-
 interface InvitingDoorsProps {
   readonly places: readonly Place[];
   readonly keeper: DoorKeeper;
@@ -113,7 +95,7 @@ export const InvitingDoors = (props: InvitingDoorsProps): JSX.Element => {
               style={placeDoor(spot())}
               onPointerDown={() => open(place)}
             >
-              <Ring spot={spot()} now={now()} />
+              <span class="light" />
               <Door place={place} width={spot().width} pose={pose()} />
             </button>
           );

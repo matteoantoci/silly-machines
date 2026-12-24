@@ -8,6 +8,7 @@ import { lookOf } from '../look/look';
 import { PLACE_LOOKS, type PlaceLook } from '../look/places';
 import { Points } from '../stage/Points';
 import { faceTurnAt } from './face-motion';
+import { Flag } from './Flag';
 import { Sun, type SunView } from './Sun';
 import type { Level, LevelId, Place } from '../../model/level';
 import type { LevelButton } from '../../model/level-buttons';
@@ -83,6 +84,7 @@ export const PlaceScreen = (props: PlaceScreenProps): JSX.Element => {
       <Points stage={props.stage}>
         <Outside place={props.place} layer="sky" />
         <Sun {...props.sun} />
+        <Show when={lookOf(PLACE_LOOKS, props.place).flag}>{(flag) => <Flag look={flag()} />}</Show>
         <Outside place={props.place} layer="wall" />
         <ArrowButton kind="back" onPress={props.onBack} />
         <div class="numbers">

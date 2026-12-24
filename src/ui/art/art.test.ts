@@ -18,6 +18,10 @@ test.each(placesOf(LEVELS))('the art of the %s has a file for its door and its o
   expect([door.picture, outside.sky, outside.wall].filter((name) => PICTURE_FILES[name] === undefined)).toEqual([]);
 });
 
+test('the flag of the castle has a file', () => {
+  expect(Object.keys(PICTURE_FILES)).toContain(PLACE_LOOKS.castle.flag?.picture);
+});
+
 test('the art of the workshop has a file for every layer', () => {
   const { head, body, arm, nightCap } = PROFESSOR;
   const layers = [WINDOW_VIEW, ROOM, ...LAMP_LIGHTS, BED, BLANKET, head, body, arm, nightCap].map(

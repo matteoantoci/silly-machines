@@ -89,12 +89,24 @@
   background-color: rgba(96, 66, 36, 0.2);
 }
 
-.door .ring {
+.door .light {
   position: absolute;
-  box-sizing: border-box;
-  border-radius: 30px;
-  will-change: transform;
-  animation: appears 0.4s ease-out;
+  inset: -52px -62px -40px;
+  background: radial-gradient(closest-side, rgba(255, 184, 56, 0.95) 45%, rgba(255, 206, 104, 0.5) 72%, transparent);
+  will-change: transform, opacity;
+  animation: light-breathes 1.8s ease-in-out infinite alternate;
+}
+
+@keyframes light-breathes {
+  0% {
+    opacity: 0.35;
+    transform: scale(0.9);
+  }
+
+  100% {
+    opacity: 1;
+    transform: scale(1.04);
+  }
 }
 
 .whole-door {

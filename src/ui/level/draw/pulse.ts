@@ -11,7 +11,7 @@ const PULSE_SECONDS = 1.3;
 const GROWTH = 0.09;
 const EDGE = 7;
 const RING = 9;
-export const RING_LINE = 5;
+const RING_LINE = 5;
 
 export const pulseOf = ({ since }: Pick<Hint, 'since'>, now: number): number =>
   0.5 - 0.5 * Math.cos(((now - since) / PULSE_SECONDS) * CIRCLE);
@@ -19,15 +19,11 @@ export const pulseOf = ({ since }: Pick<Hint, 'since'>, now: number): number =>
 export const gapPulse = (hint: Hint | null, index: number, now: number): number | null =>
   hint?.kind === 'gap' && hint.gap === index ? pulseOf(hint, now) : null;
 
-export const LARGEST_RING = EDGE + RING;
-
-export const ringAround = (pulse: number): number => EDGE + RING * pulse;
-
 export const drawRing = (brush: Brush, { x, y, width, height, round }: Box, pulse: number | null): void => {
   if (pulse === null) {
     return;
   }
-  const out = ringAround(pulse);
+  const out = EDGE + RING * pulse;
   style(brush.c, { fillStyle: GLOW, strokeStyle: HINT, lineWidth: RING_LINE });
   box(brush, { x: x - out, y: y - out, width: width + 2 * out, height: height + 2 * out, round: round + out });
   brush.c.fill();
