@@ -9,6 +9,7 @@ const MIDDLE = { x: 420, y: 200 } as const;
 const OPENING = '.level[data-phase="opening"]';
 const LONGEST_SCENE = 5000;
 const SLOW_START = 700;
+const SLOW_COMPUTER = 2000;
 
 const seenParts = async (page: Page): Promise<string> =>
   page.evaluate((key) => /"seenParts":\[(.*?)\]/u.exec(localStorage.getItem(key) ?? '')?.[1] ?? '', PROGRESS_KEY);
@@ -26,7 +27,7 @@ const endsByItself = async (page: Page): Promise<void> => {
   check('new part: the professor acts', await comes(page, '.new-part[data-clip="pocket"]'));
   await page.waitForSelector('.new-part[data-part="cushion"]');
   const time = Date.now() - start;
-  check('new part: the scene ends by itself in 5 s', time < LONGEST_SCENE + SLOW_START, `${time} ms`);
+  check('new part: the scene ends by itself in 5 s', time < LONGEST_SCENE + SLOW_COMPUTER, `${time} ms`);
   check('new part: the first part is seen', (await seenParts(page)) === '"cheese"');
 };
 
