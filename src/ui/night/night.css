@@ -1,5 +1,6 @@
 .window-sky,
 .sun-on-the-bed,
+.sun-on-the-bed svg,
 .snore {
   position: absolute;
   left: 0;
@@ -20,6 +21,10 @@
   transition-duration: 2s;
 }
 
+.workshop-wake-up .window-sky[data-sky='night'] {
+  transition: none;
+}
+
 .lamp-light {
   transition: opacity 0.25s ease-out;
 }
@@ -32,8 +37,7 @@
   position: absolute;
   inset: 0;
   mix-blend-mode: multiply;
-  mask-position: center;
-  mask-size: cover;
+  mask-repeat: no-repeat;
   pointer-events: none;
   transition: opacity 0.6s ease-out;
 }
@@ -55,13 +59,10 @@
 }
 
 .night-title.falls .lamp-light,
+.night-title.falls .sign,
 .night-title.falls .doors,
 .night-title.falls .window-sky[data-sky='night'] {
   transition-duration: 2s;
-}
-
-.night-title .sign {
-  filter: brightness(0.68) saturate(0.8);
 }
 
 .sleeper {
@@ -120,6 +121,16 @@
 }
 
 .sun-on-the-bed {
+  opacity: 0;
+  transition: opacity 0.6s ease-out;
+}
+
+.night-title.ready .sun-on-the-bed {
+  opacity: 1;
+  transition-duration: 3s;
+}
+
+.sun-on-the-bed svg {
   animation: shines 2.6s ease-in-out infinite;
 }
 

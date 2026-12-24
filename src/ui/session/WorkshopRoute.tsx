@@ -1,14 +1,16 @@
-import { createMemo, Match, Switch } from 'solid-js';
+import { createMemo, untrack } from 'solid-js';
 import { placeProgress } from '../../model/level-buttons';
 import { LEVELS } from '../../model/levels';
-import { Goodbye } from '../night/Goodbye';
-import { NightTitle } from '../night/NightTitle';
-import { WakeUp } from '../night/WakeUp';
-import { Workshop } from '../workshop/Workshop';
+import { createGoodbye } from '../night/Goodbye';
+import { createNightTitle } from '../night/NightTitle';
+import { createWakeUp } from '../night/WakeUp';
+import { LivingRoom } from '../workshop/LivingRoom';
+import { createWorkshop } from '../workshop/Workshop';
 import type { PlayCue } from '../../model/cue';
 import type { ProgressStore } from '../../shell/progress';
 import type { Routes } from '../routes';
 import type { StageHandle } from '../stage/Stage';
+import type { RoomView } from '../workshop/room-view';
 import type { SessionController } from './controller';
 import type { JSX } from '@solidjs/web';
 
@@ -20,39 +22,38 @@ interface WorkshopRouteProps {
   readonly onCue: PlayCue;
 }
 
+type SceneName = 'workshop' | 'night-title' | 'goodbye' | 'wake-up';
+
 export const WorkshopRoute = (props: WorkshopRouteProps): JSX.Element => {
   const { routes, session, stage, onCue } = props;
   const places = createMemo(() => placeProgress(LEVELS, props.progress.now().finished));
-  return (
-    <Switch
-      fallback={
-        <Workshop
-          places={places()}
-          stage={stage}
-          onOpen={routes.openPlace}
-          onCue={onCue}
-          onParent={routes.openParentArea}
-          onShown={session.showWorkshop}
-        />
-      }
-    >
-      <Match when={routes.scene() === 'wake-up'}>
-        <WakeUp stage={stage} places={places()} onCue={onCue} onDone={routes.endScene} />
-      </Match>
-      <Match when={routes.scene() === 'goodbye'}>
-        <Goodbye stage={stage} places={places()} onCue={onCue} onDone={routes.endScene} />
-      </Match>
-      <Match when={session.state().kind === 'asleep'}>
-        <NightTitle
-          stage={stage}
-          places={places()}
-          fadesIn={session.fadesToNight()}
-          isReadyToWake={session.isReadyToWake()}
-          onCue={onCue}
-          onWake={routes.wake}
-          onParent={routes.openParentArea}
-        />
-      </Match>
-    </Switch>
+  const scenes: Readonly<Record<SceneName, () => RoomView>> = {
+    goodbye: () => createGoodbye({ stage, onCue, onDone: routes.endScene }),
+    'wake-up': () => createWakeUp({ stage, onCue, onDone: routes.endScene }),
+    'night-title': () =>
+      createNightTitle({
+        stage,
+        onCue,
+        fadesIn: session.fadesToNight(),
+        isReadyToWake: session.isReadyToWake,
+        onWake: routes.wake,
+        onParent: routes.openParentArea,
+      }),
+    workshop: () =>
+      createWorkshop({
+        stage,
+        onCue,
+        onOpen: routes.openPlace,
+        onParent: routes.openParentArea,
+        onShown: session.showWorkshop,
+      }),
+  };
+  const name = createMemo(
+    (): SceneName => routes.scene() ?? (session.state().kind === 'asleep' ? 'night-title' : 'workshop')
   );
+  const view = createMemo(() => {
+    const createView = scenes[name()];
+    return untrack(createView);
+  });
+  return <LivingRoom view={view()} places={places()} stage={stage} />;
 };

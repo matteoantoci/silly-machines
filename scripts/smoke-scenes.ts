@@ -25,6 +25,14 @@ export const openTheLastLevel = async (page: Page, url: string): Promise<void> =
   await tap(page, [numberAt(11)]);
 };
 
+const markTheRoom = async (page: Page): Promise<void> =>
+  page.$eval('.layer.room', (room) => {
+    room.setAttribute('data-marked', '');
+  });
+
+const isTheMarkedRoom = async (page: Page, scene: string): Promise<boolean> =>
+  (await count(page, `${scene} .layer.room[data-marked]`)) === 1;
+
 const watchTheSunset = async (page: Page): Promise<void> => {
   check(
     'scenes: the professor stands in the sunset',
@@ -39,6 +47,8 @@ const watchTheSunset = async (page: Page): Promise<void> => {
 
 const watchTheGoodbye = async (page: Page): Promise<void> => {
   await tap(page, [BACK]);
+  await comes(page, '.workshop-goodbye');
+  await markTheRoom(page);
   check('scenes: he yawns and puts on his night cap', await comes(page, clipIn('.workshop-goodbye', 'yawn')));
   check('scenes: the bed of the room shows in the yawn', await isSeen(page, '.workshop-goodbye .bed'));
   check('scenes: the goodbye shows no number', (await digits(page)) === '');
@@ -53,6 +63,10 @@ const watchTheGoodbye = async (page: Page): Promise<void> => {
   );
   await shoot(page, 'scene-goodbye');
   check('scenes: the night follows', await isNight(page));
+  check(
+    'scenes: the room stays on the screen from the goodbye to the night',
+    await isTheMarkedRoom(page, '.night-title')
+  );
 };
 
 const tapAtNight = async (page: Page, url: string): Promise<void> => {
@@ -69,6 +83,7 @@ const tapAtNight = async (page: Page, url: string): Promise<void> => {
 const watchTheWakeUp = async (page: Page, url: string): Promise<void> => {
   await startWith(page, url, READY_TO_WAKE);
   check('scenes: the dawn shows in the window', await shows(page, '.window-sky[data-sky="dawn"]:not(.away)'));
+  await markTheRoom(page);
   await tap(page, [NEXT_TO_THE_BED]);
   check('scenes: a tap next to the bed wakes him too', await comes(page, clipIn('.workshop-wake-up', 'wake-up')));
   check(
@@ -77,6 +92,10 @@ const watchTheWakeUp = async (page: Page, url: string): Promise<void> => {
   );
   check('scenes: the lamps go on', await comes(page, '.workshop-wake-up .lamp-light:not(.off)'));
   check('scenes: her tap opens the Castle again', await shows(page, '.workshop .door'));
+  check(
+    'scenes: the room stays on the screen from the night to the workshop',
+    await isTheMarkedRoom(page, '.workshop')
+  );
 };
 
 export const sceneChecks = async (page: Page, url: string): Promise<void> => {

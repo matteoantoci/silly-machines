@@ -39,6 +39,15 @@
     0 1px 0 #fff3dc,
     0 -1px 0 #7a3a12;
   white-space: nowrap;
+  transition: filter 0.6s ease-out;
+}
+
+.hold-pad {
+  position: absolute;
+  left: 296px;
+  top: 45px;
+  width: 244px;
+  height: 70px;
   pointer-events: auto;
 }
 
@@ -72,13 +81,11 @@
   inset: 0;
 }
 
-.door,
-.shut-door {
+.door-spot {
   position: absolute;
 }
 
-.door::before,
-.shut-door::before {
+.door-spot::before {
   content: '';
   position: absolute;
   left: -4%;
@@ -94,7 +101,21 @@
   inset: -52px -62px -40px;
   background: radial-gradient(closest-side, rgba(255, 184, 56, 0.95) 45%, rgba(255, 206, 104, 0.5) 72%, transparent);
   will-change: transform, opacity;
-  animation: light-breathes 1.8s ease-in-out infinite alternate;
+  animation:
+    light-comes 0.6s ease-out,
+    light-breathes 1.8s ease-in-out 0.6s infinite alternate;
+}
+
+@keyframes light-comes {
+  0% {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+
+  100% {
+    opacity: 0.35;
+    transform: scale(0.9);
+  }
 }
 
 @keyframes light-breathes {

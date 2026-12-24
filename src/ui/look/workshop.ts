@@ -18,6 +18,10 @@ export const LAMP_LIGHTS: readonly LayerLook[] = [
   { picture: 'workshop-light-right', left: 561, top: 62.33, width: 100, height: 76.67 },
 ];
 
+export type Lamps = readonly [boolean, boolean];
+
+export const BOTH_LAMPS_ON: Lamps = [true, true];
+
 export const BED: LayerLook = { picture: 'bed', left: 20, top: 213, width: 151, height: 105 };
 
 export const BLANKET: LayerLook = { picture: 'blanket', left: 57.6, top: 248.9, width: 113.4, height: 54.3 };

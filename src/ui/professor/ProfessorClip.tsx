@@ -1,6 +1,6 @@
 import { createEffect, createMemo } from 'solid-js';
 import { contextOf, sharpness } from '../art/canvas';
-import { clipBoxOf, type ProfessorClip } from '../look/professor';
+import { clipBoxOf, type ProfessorClip as ClipName } from '../look/professor';
 import { PROFESSOR_FOOT } from '../look/workshop';
 import type { StageHandle } from '../stage/Stage';
 import type { Picture } from './clips';
@@ -20,14 +20,13 @@ const createClipCanvas = ({ left, top, width, height }: Box): HTMLCanvasElement 
   return canvas;
 };
 
-interface ActingProfessorProps {
-  readonly clips: readonly ProfessorClip[];
+interface ProfessorClipProps {
+  readonly clips: readonly ClipName[];
   readonly picture: Picture | null;
   readonly stage: StageHandle;
-  readonly children: JSX.Element;
 }
 
-export const ActingProfessor = (props: ActingProfessorProps): JSX.Element => {
+export const ProfessorClip = (props: ProfessorClipProps): JSX.Element => {
   const { clips, stage } = props;
   const box = clipBoxOf(clips);
   const canvas = createClipCanvas(box);
@@ -51,10 +50,5 @@ export const ActingProfessor = (props: ActingProfessorProps): JSX.Element => {
     () => [props.picture, pixelsPerPoint()] as const,
     ([picture]) => draw(picture)
   );
-  return (
-    <>
-      <div style={{ visibility: props.picture ? 'hidden' : 'visible' }}>{props.children}</div>
-      {canvas}
-    </>
-  );
+  return canvas;
 };

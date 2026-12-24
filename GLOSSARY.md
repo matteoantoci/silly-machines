@@ -30,11 +30,11 @@ One machine with one wish.
 _Avoid_: Puzzle, stage, invention
 
 **Lesson**:
-One of the first 3 levels of the Castle. It has one gap, teaches one part, shows the way, and starts its machine when the child chooses a part.
+One of the first 4 levels of the Castle. It has one gap, teaches one part, and starts its machine when the child chooses a part.
 _Avoid_: Tutorial, training
 
 **Way**:
-The dotted line from the first ball to the character in a lesson. It comes from the run of the solution.
+The dotted line from the first ball to the character. It comes from the run of the solution. It shows while she builds, and it is hidden while the machine runs.
 _Avoid_: Path, trail, solution line
 
 **Character**:

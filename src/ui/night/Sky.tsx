@@ -1,7 +1,6 @@
 import { For } from 'solid-js';
+import type { SkyName } from '../workshop/room-view';
 import type { JSX } from '@solidjs/web';
-
-type SkyName = 'sunset' | 'night' | 'dawn';
 
 const STARS = [
   [52, 78, 1.6],

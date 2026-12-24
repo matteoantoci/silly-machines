@@ -7,7 +7,8 @@ import type { Point } from '../../../model/level';
 
 const WISH = { from: 1.3, until: 2.7, hops: 3, height: 9, lean: 0.12, glow: 44, middle: 24 } as const;
 const BALL = { hops: 2, height: 7 } as const;
-const DOT = { radius: 4, edge: 1.8, calm: 0.9, inARun: 0.4 } as const;
+const DOT = { radius: 4, edge: 1.8, alpha: 0.9 } as const;
+const FADE_SECONDS = 0.35;
 const LEAD_RADIUS = 8;
 
 interface Hop {
@@ -54,15 +55,19 @@ export const drawWishGlow = (brush: Brush, { x, y }: Point, { glow }: Hop): void
   }
 };
 
-const alphaOf = ({ phase }: LevelState): number => {
-  if (phase.kind === 'ended') {
-    return 0;
+export const wayAlpha = ({ phase, buildingSince }: LevelState, now: number): number => {
+  if (phase.kind === 'opening' || phase.kind === 'build') {
+    return DOT.alpha;
   }
-  return phase.kind === 'run' ? DOT.inARun : DOT.calm;
+  const share = clamp((now - phase.startedAt) / FADE_SECONDS);
+  if (phase.kind === 'reset' && !phase.runsAgain) {
+    return DOT.alpha * share;
+  }
+  return buildingSince === null || phase.kind === 'ended' ? 0 : DOT.alpha * (1 - share);
 };
 
 export const drawWay = (brush: Brush, state: LevelState, now: number): void => {
-  const alpha = alphaOf(state);
+  const alpha = wayAlpha(state, now);
   if (state.way.length === 0 || alpha === 0) {
     return;
   }

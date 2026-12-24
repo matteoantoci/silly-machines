@@ -2,6 +2,7 @@ import { ease } from '../../model/ease';
 import { secondsOf, startOf } from '../professor/frames';
 import { ASLEEP, SLEEPY, STANDING, type ProfessorPose } from '../professor/pose';
 import type { Cue } from '../../model/cue';
+import type { Lamps } from '../look/workshop';
 
 const YAWNS_AT = 0.35;
 const CAP_OUT_OF_THE_POCKET = 31;
@@ -23,7 +24,7 @@ export interface NightScene {
   readonly pose: ProfessorPose;
   readonly breath: number;
   readonly isNight: boolean;
-  readonly lamps: readonly [boolean, boolean];
+  readonly lamps: Lamps;
 }
 
 const poseAt = (t: number): ProfessorPose => {
