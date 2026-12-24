@@ -19,7 +19,7 @@ const sayGoodbye = async (page: Page, url: string): Promise<number> => {
   await tap(page, [CASTLE_DOOR]);
   await shows(page, '.place');
   check('night music: the last level has the loop of its place', await hears(page, ({ loops }) => loops !== ''));
-  await tap(page, [numberAt(3)]);
+  await tap(page, [numberAt(7)]);
   await shows(page, '.level[data-last="true"]');
   await tap(page, [BACK]);
   check('night music: the goodbye starts', await shows(page, '.workshop-goodbye'));
@@ -89,7 +89,7 @@ const wakeUp = async (page: Page, url: string): Promise<void> => {
 
 export const nightMusicChecks = async (page: Page, url: string): Promise<void> => {
   await recordLoops(page);
-  await finishLevels(page, 2);
+  await finishLevels(page, 6);
   await listenAtNight(page, url);
   await stopTheSnore(page);
   await wakeUp(page, url);

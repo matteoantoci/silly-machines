@@ -15,7 +15,7 @@ export const stopIn = ({ lastRun, placement }: LevelState): number | null => {
 };
 
 export const hintNow = (state: LevelState, now: number): Hint | null => {
-  const { phase, stop, menu, placement, quietSince } = state;
+  const { level, phase, stop, menu, placement, quietSince } = state;
   if (phase.kind !== 'build') {
     return null;
   }
@@ -29,7 +29,7 @@ export const hintNow = (state: LevelState, now: number): Hint | null => {
   if (empty === -1 && !isRunAlready(state)) {
     return { kind: 'go', since: quietSince };
   }
-  const since = quietSince + QUIET_SECONDS;
+  const since = quietSince + (level.lesson && empty !== -1 ? 0 : QUIET_SECONDS);
   if (now < since) {
     return null;
   }

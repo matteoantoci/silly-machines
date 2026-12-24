@@ -1,6 +1,6 @@
 import { withPage } from './chrome.ts';
 import { withServer } from './server.ts';
-import { castle3Checks } from './smoke-castle-3.ts';
+import { castle7Checks } from './smoke-castle-7.ts';
 import { runGroups, type Group } from './smoke-groups.ts';
 import { harderLevelChecks } from './smoke-harder.ts';
 import { lastLevelChecks, noEndChecks } from './smoke-last-level.ts';
@@ -35,7 +35,7 @@ const onPage =
     });
 
 const GROUPS: Readonly<Record<string, Group>> = {
-  'castle-3': onPage(castle3Checks),
+  'castle-7': onPage(castle7Checks),
   'sound-switches': onPage(switchChecks),
   'second-wishes': onPage(secondWishChecks),
   parent: onPage(parentChecks),

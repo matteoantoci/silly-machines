@@ -1,8 +1,9 @@
 import { beforeAll, describe, expect, test } from 'vitest';
-import { OPENING_SECONDS, openLevel, showWish, tapLevel, tickLevel, type LevelState } from '../../../model/level-state';
+import { openingSeconds, openLevel, showWish, tapLevel, tickLevel, type LevelState } from '../../../model/level-state';
 import { LEVELS } from '../../../model/levels';
 import { startPhysics } from '../../../model/run';
-import { GO } from '../../../model/stage';
+import { GO, PLATE } from '../../../model/stage';
+import { gapCentre, menuAt } from '../../../model/touch';
 import { actionCue, stillPoseAt, type StillPose } from './idle';
 import type { Level } from '../../../model/level';
 
@@ -64,19 +65,20 @@ describe.each(LEVELS)('the character of $id', (level) => {
   });
 
   test('goes from the opening scene to the building with no jump', () => {
+    const seconds = openingSeconds(level);
     const opening = showWish(openLevel(level, []), 0);
-    const { state: building } = tickLevel(opening, OPENING_SECONDS);
+    const { state: building } = tickLevel(opening, seconds);
 
     expect(building.phase.kind).toBe('build');
-    const end = stillPoseAt(opening, OPENING_SECONDS);
-    const start = stillPoseAt(building, OPENING_SECONDS);
+    const end = stillPoseAt(opening, seconds);
+    const start = stillPoseAt(building, seconds);
     expect(heightOf(end)).toBeCloseTo(heightOf(start), 3);
     expect(end.angle).toBeCloseTo(start.angle, 3);
-    expect(paceOf(posesOf(opening, 0, OPENING_SECONDS))).toBeLessThan(1);
+    expect(paceOf(posesOf(opening, 0, seconds))).toBeLessThan(1);
   });
 
   test.each(PRESSES)('comes to rest when the machine starts after %f s', (at) => {
-    const building = openLevel(level, []);
+    const building = openLevel(level, level.solutions[0]!);
     const { state: running } = tapLevel(building, GO, at);
     const poses = posesOf(running, at, 3);
 
@@ -114,4 +116,23 @@ test('only the rusty knight makes a sound, once with each action', () => {
   for (const level of loud) {
     expect(cuesOf(level)).toBe(actionsOf(level));
   }
+});
+
+describe.each(LEVELS.filter(({ lesson }) => lesson))('the character of the lesson $id', (level) => {
+  test('comes to rest with no jump when a lesson starts its machine by itself', () => {
+    const gap = level.gaps[0]!;
+    const { top, plates } = menuAt(level, gap);
+    const plate = { x: plates[0]!.left + PLATE.size / 2, y: top + PLATE.size / 2 };
+    const at = 3.9;
+    const poses: StillPose[] = [stillPoseAt(openLevel(level, []), at)];
+    let { state } = tapLevel(tapLevel(openLevel(level, []), gapCentre(gap), at).state, plate, at);
+    for (let now = at; now < at + 1; now += 1 / FRAMES_PER_SECOND) {
+      ({ state } = tickLevel(state, now));
+      poses.push(stillPoseAt(state, now));
+    }
+
+    expect(state.phase.kind).toBe('run');
+    expect(paceOf(poses)).toBeLessThan(1);
+    expect(isStill(poses.at(-1)!)).toBe(true);
+  });
 });

@@ -10,6 +10,17 @@ export const startReset = (state: LevelState, now: number, runsAgain: boolean): 
   phase: { kind: 'reset', startedAt: now, from: state.run.positionsAt(state.run.seconds), runsAgain },
 });
 
+export const startByItself = (state: LevelState, now: number): LevelState => ({
+  ...state,
+  stop: null,
+  phase: {
+    kind: 'reset',
+    startedAt: now,
+    from: state.phase.kind === 'reset' ? state.phase.from : state.start,
+    runsAgain: true,
+  },
+});
+
 const shortTurn = (turn: number): number => Math.atan2(Math.sin(turn), Math.cos(turn));
 
 export const mixPositions = (from: Positions, to: Positions, progress: number): Positions => {

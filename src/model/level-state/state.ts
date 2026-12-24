@@ -1,5 +1,5 @@
 import type { Cue } from '../cue';
-import type { Level, Placement } from '../level';
+import type { Level, Placement, Point } from '../level';
 import type { Positions, Run } from '../run';
 
 export type Phase =
@@ -22,6 +22,7 @@ interface LastRun {
 export interface LevelState {
   readonly level: Level;
   readonly isLast: boolean;
+  readonly way: readonly Point[];
   readonly placement: Placement;
   readonly run: Run;
   readonly start: Positions;

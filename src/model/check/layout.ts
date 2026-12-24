@@ -8,27 +8,27 @@ const TOUCH_DISTANCE = 120;
 interface Difficulty {
   readonly upTo: number;
   readonly gaps: readonly number[];
-  readonly parts: number;
+  readonly parts: readonly number[];
 }
 
-const FIRST_CASTLE_LEVEL: Difficulty = { upTo: 1, gaps: [1], parts: 2 };
-const TWO_GAPS: Difficulty = { upTo: 1, gaps: [2], parts: 2 };
+const LESSONS: Difficulty = { upTo: 3, gaps: [1], parts: [2] };
+const TWO_GAPS: Difficulty = { upTo: 1, gaps: [2], parts: [2] };
 const LATER: readonly Difficulty[] = [
-  { upTo: 4, gaps: [2, 3], parts: 3 },
-  { upTo: 8, gaps: [3], parts: 3 },
-  { upTo: LEVELS_PER_PLACE, gaps: [3], parts: 4 },
+  { upTo: 4, gaps: [2, 3], parts: [3] },
+  { upTo: 8, gaps: [2, 3], parts: [2, 3] },
+  { upTo: LEVELS_PER_PLACE, gaps: [3], parts: [4] },
 ];
 
 const difficultyOf = ({ id }: Level): Difficulty | undefined => {
   const [place, number] = id.split('-');
-  const table = place === 'castle' ? [FIRST_CASTLE_LEVEL, { ...TWO_GAPS, upTo: 2 }, ...LATER] : [TWO_GAPS, ...LATER];
+  const table = place === 'castle' ? [LESSONS, ...LATER] : [TWO_GAPS, ...LATER];
   return Number(number) >= 1 ? table.find(({ upTo }) => Number(number) <= upTo) : undefined;
 };
 
 const checkDifficulty = (level: Level): readonly Finding[] => {
   const { gaps, menu, id } = level;
   const allowed = difficultyOf(level);
-  const isRight = allowed?.gaps.includes(gaps.length) === true && allowed.parts === new Set(menu).size;
+  const isRight = allowed?.gaps.includes(gaps.length) === true && allowed.parts.includes(new Set(menu).size);
   return findingIf(!isRight, 'difficulty', `${id} has ${gaps.length} gaps and ${menu.length} parts`);
 };
 

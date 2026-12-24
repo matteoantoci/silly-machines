@@ -107,6 +107,11 @@ export type Placement = readonly (Part | null)[];
 
 export const nameOf = (placement: Placement): string => placement.map((part) => part ?? '-').join(' ');
 
+interface Lesson {
+  readonly teaches: Part;
+  readonly way: readonly string[];
+}
+
 export interface Level {
   readonly id: LevelId;
   readonly character: Character;
@@ -119,6 +124,7 @@ export interface Level {
   readonly watch: readonly string[];
   readonly goal: { readonly mover: string; readonly target: string };
   readonly solutions: readonly Placement[];
+  readonly lesson?: Lesson;
 }
 
 export const placeOf = ({ id }: Level): Place => {

@@ -22,8 +22,8 @@ export const placeParts = (progress: Progress, id: LevelId, placement: Placement
   placements: { ...progress.placements, [id]: placement },
 });
 
-export const newParts = ({ menu }: Level, { seenParts }: Progress): readonly Part[] =>
-  menu.filter((part) => !seenParts.includes(part));
+export const newParts = ({ menu, lesson }: Level, { seenParts }: Progress): readonly Part[] =>
+  (lesson ? [lesson.teaches] : menu).filter((part) => !seenParts.includes(part));
 
 export const seePart = (progress: Progress, part: Part): Progress =>
   progress.seenParts.includes(part) ? progress : { ...progress, seenParts: [...progress.seenParts, part] };

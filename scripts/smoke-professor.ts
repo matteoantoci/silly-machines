@@ -71,12 +71,12 @@ const openWithoutClips = async (page: Page): Promise<void> => {
 
 const showPartsWithoutClips = async (page: Page): Promise<void> => {
   await tap(page, [numberAt(1)]);
-  check('missing clips: the new-part scene starts', await comes(page, '.new-part[data-part="cheese"][data-clip=""]'));
+  check('missing clips: the new-part scene starts', await comes(page, '.new-part[data-part="cushion"][data-clip=""]'));
   check('missing clips: the new-part scenes end', await comes(page, '.level[data-phase="opening"]'));
 };
 
 const sleepWithoutClips = async (page: Page, url: string): Promise<void> => {
-  await finishLevels(page, 2);
+  await finishLevels(page, 6);
   await openTheLastLevel(page, url);
   await shows(page, '.level[data-last="true"]');
   await tap(page, [BACK]);

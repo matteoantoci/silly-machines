@@ -1,7 +1,9 @@
 import { isTouch } from '../touch';
+import { wayOf } from '../way';
 import { tapMachine, tapMenu } from './build';
+import { canGo } from './go';
 import { hintNow, type Hint } from './hint';
-import { OPENING_SECONDS, showWish, startBuilding } from './opening';
+import { openingSeconds, OPENING_SECONDS, showWish, startBuilding, WAY } from './opening';
 import { planRun } from './plan';
 import { mixPositions, RESET_SECONDS } from './reset';
 import { startRun, tickRun } from './running';
@@ -9,7 +11,7 @@ import type { Level, Placement, Point } from '../level';
 import type { Positions, Run } from '../run';
 import type { LevelState, Step } from './state';
 
-export { hintNow, OPENING_SECONDS, showWish };
+export { canGo, hintNow, openingSeconds, OPENING_SECONDS, showWish, WAY };
 export type { Hint, LevelState, Step };
 
 export interface Moment {
@@ -22,6 +24,7 @@ export const openLevel = (level: Level, placement: Placement, isLast = false): L
   return {
     level,
     isLast,
+    way: wayOf(level),
     ...planRun(level, full),
     lastRun: null,
     stop: null,
@@ -41,7 +44,7 @@ export const tapLevel = (state: LevelState, point: Point, now: number): Step => 
   }
   const touched = { ...state, quietSince: now };
   if (state.menu !== null) {
-    return tapMenu(touched, state.menu.gap, point);
+    return tapMenu(touched, state.menu.gap, { point, now });
   }
   if (!canTapMachine(state)) {
     return { state, cues: [] };
@@ -56,13 +59,16 @@ export const tickLevel = (state: LevelState, now: number): Step => {
   if (phase.kind === 'run') {
     return tickRun(state, phase, now);
   }
-  if (phase.kind === 'opening' && now - phase.startedAt >= OPENING_SECONDS) {
+  if (phase.kind === 'opening' && now - phase.startedAt >= openingSeconds(state.level)) {
     return { state: startBuilding(state, now), cues: [] };
   }
   if (phase.kind !== 'reset' || now - phase.startedAt < RESET_SECONDS) {
     return { state, cues: [] };
   }
-  return { state: phase.runsAgain ? startRun(state, now) : startBuilding(state, now), cues: [] };
+  return {
+    state: phase.runsAgain ? startRun({ ...state, buildingSince: null }, now) : startBuilding(state, now),
+    cues: [],
+  };
 };
 
 export const momentNow = ({ phase, run: current }: LevelState, now: number): Moment | null =>

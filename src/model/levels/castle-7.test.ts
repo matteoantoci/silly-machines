@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, test } from 'vitest';
 import { run, startPhysics, type Run } from '../run';
-import { castle3 } from './castle-3';
+import { castle7 } from './castle-7';
 import type { Placement } from '../level';
 import type { Part } from '../parts';
 
@@ -79,11 +79,11 @@ beforeAll(startPhysics);
 
 const outcomeOf = ({ stoppedAt, wonAt }: Run): string => (wonAt === null ? `gap ${stoppedAt}` : 'win');
 
-describe('Castle 3 has the outcome of the castle test', () => {
+describe('Castle 7 has the outcome of the castle test', () => {
   test.each(Object.entries(OUTCOMES).flatMap(([outcome, texts]) => texts.map((text) => [text, outcome])))(
     '%s: %s',
     (text, outcome) => {
-      expect(outcomeOf(run(castle3, placementOf(text)))).toBe(outcome);
+      expect(outcomeOf(run(castle7, placementOf(text)))).toBe(outcome);
     }
   );
 });

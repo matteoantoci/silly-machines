@@ -1,7 +1,7 @@
 import { setTimeout as wait } from 'node:timers/promises';
 import { GO } from '../src/model/stage.ts';
 import { check, reaches, read, shoot, tap } from './smoke-page.ts';
-import { CASTLE_3, EMPTY_WALL, gapAt } from './smoke-points.ts';
+import { CASTLE_7, EMPTY_WALL, gapAt } from './smoke-points.ts';
 import type { Point } from '../src/model/level.ts';
 import type { Page } from 'puppeteer-core';
 
@@ -98,7 +98,7 @@ export const openingChecks = async (page: Page): Promise<void> => {
 
 export const stopChecks = async (page: Page): Promise<void> => {
   await onlyPulse(page, 'after a wrong part only the stop pulses', 'gap 1');
-  await tap(page, [gapAt(CASTLE_3, 1)]);
+  await tap(page, [gapAt(CASTLE_7, 1)]);
   await wait(400);
   const edges = await inTurn(PLATE_EDGES, async (edge) => pictureOf(page, edge));
   const [cheese = '', fan = '', cushion = ''] = edges;

@@ -1,7 +1,8 @@
-import { openLevel, tapLevel, type LevelState } from '../../src/model/level-state';
+import { openingSeconds, openLevel, showWish, type LevelState } from '../../src/model/level-state';
+import { startRun } from '../../src/model/level-state/running';
 import { LEVELS } from '../../src/model/levels';
 import { startPhysics } from '../../src/model/run';
-import { GO, STAGE } from '../../src/model/stage';
+import { STAGE } from '../../src/model/stage';
 import { loadArt } from '../../src/ui/art';
 import { contextOf, createCanvas } from '../../src/ui/art/canvas';
 import { createPainter } from '../../src/ui/level/draw/scene';
@@ -51,8 +52,30 @@ const film = async (id: string, text: string) => {
   const canvas = createCanvas(0, 0);
   const surface = createSurface(canvas, art, createPainter(level, art.clip));
   surface.fit(fitStage(STAGE.width, STAGE.height));
-  const { state } = tapLevel(openLevel(level, placementOf(level, text)), GO, 0);
+  const state = startRun(openLevel(level, placementOf(level, text)), 0);
   return { canvas, state, draw: (at: number) => surface.draw(state, at) };
+};
+
+const opening: Maker['opening'] = async (id, every) => {
+  const level = levelOf(id);
+  const art = await loadArt(level);
+  const canvas = createCanvas(0, 0);
+  const surface = createSurface(canvas, art, createPainter(level, art.clip));
+  surface.fit(fitStage(STAGE.width, STAGE.height));
+  const state = showWish(openLevel(level, []), 0);
+  const count = Math.floor(openingSeconds(level) / every) + 1;
+  const paper = createCanvas(STAGE.width * COLUMNS, STAGE.height * Math.ceil(count / COLUMNS));
+  for (let i = 0; i < count; i += 1) {
+    surface.draw(state, i * every);
+    contextOf(paper).drawImage(
+      canvas,
+      (i % COLUMNS) * STAGE.width,
+      Math.floor(i / COLUMNS) * STAGE.height,
+      STAGE.width,
+      STAGE.height
+    );
+  }
+  return paper.toDataURL('image/png');
 };
 
 const describe = ({ run }: LevelState, at: number, every: number): string => {
@@ -85,4 +108,4 @@ const moment: Maker['moment'] = async (id, text, at) => {
 };
 
 await startPhysics();
-window.maker = { placements, sheet, moment };
+window.maker = { opening, placements, sheet, moment };

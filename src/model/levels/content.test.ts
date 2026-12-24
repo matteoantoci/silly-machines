@@ -4,7 +4,7 @@ import { startPhysics } from '../run';
 import { LEVELS } from './index';
 import type { LevelId } from '../level';
 
-const SENSITIVE: ReadonlySet<LevelId> = new Set(['castle-3']);
+const SENSITIVE: ReadonlySet<LevelId> = new Set(['castle-7']);
 
 beforeAll(startPhysics);
 

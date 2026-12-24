@@ -4,6 +4,7 @@ import { WISHES } from '../../look/wishes';
 import { drawBall } from './ball';
 import { fillBox, shade, stand, style, within, type Brush } from './brush';
 import { BLUE, BUTTON_RED, DARK_WOOD, DOMINOES, METAL, PINK, WOOD } from './colours';
+import { ballHop, drawWishGlow, wishHop } from './lesson';
 import { drawPlacedPart } from './part';
 import { drawPlank } from './plank';
 import { drawTub } from './tub';
@@ -56,11 +57,17 @@ const DRAW: { readonly [Name in Kind]: DrawOf<Name> } = {
   part: drawPlacedPart,
   tub: (brush, tub, { moment }) => drawTub(brush, tub, moment),
   dominoes: drawDominoes,
-  ball: (brush, { id, radius, isHeld }, { positions }) =>
-    drawBall(brush, { ...(positions[id] ?? REST), radius }, isHeld ? PINK : BLUE),
-  wish: (brush, { id }, { positions, ending }) => {
+  ball: (brush, { id, radius, isHeld }, { positions, state, now }) => {
+    const pose = positions[id] ?? REST;
+    const up = isHeld ? ballHop(state, now) : 0;
+    drawBall(brush, { ...pose, y: pose.y - up, radius }, isHeld ? PINK : BLUE);
+  },
+  wish: (brush, { id }, { positions, ending, state, now }) => {
     if (!ending.isWishHidden) {
-      within(brush, positions[id] ?? REST, () => stand(brush, WISHES[id], { x: 0, y: 1 }));
+      const { x, y, angle } = positions[id] ?? REST;
+      const hop = wishHop(state, now);
+      drawWishGlow(brush, { x, y }, hop);
+      within(brush, { x, y: y - hop.up, angle: angle + hop.angle }, () => stand(brush, WISHES[id], { x: 0, y: 1 }));
     }
   },
 };

@@ -1,5 +1,13 @@
 import { footOf, gapId, type Level, type Point } from '../../../model/level';
-import { hintNow, momentNow, positionsNow, type Hint, type Moment, type LevelState } from '../../../model/level-state';
+import {
+  canGo,
+  hintNow,
+  momentNow,
+  positionsNow,
+  type Hint,
+  type Moment,
+  type LevelState,
+} from '../../../model/level-state';
 import { bubbleAt } from '../../look/bubble';
 import { endingNow, type EndingNow } from '../../look/ending-now';
 import { drawBackdrop } from './backdrop';
@@ -8,6 +16,7 @@ import { drawCharacter } from './character';
 import { drawEffects } from './effects';
 import { drawGap } from './gap';
 import { drawGo } from './go';
+import { drawWay, leadOf } from './lesson';
 import { drawMenu } from './menu';
 import { openingTime, wishGrowth } from './opening';
 import { drawPlacedPart } from './part';
@@ -41,7 +50,7 @@ const sceneAt = (state: LevelState, now: number, foot: Point): Scene => {
   const moment = momentNow(state, now);
   const positions = positionsNow(state, now);
   const growth = wishGrowth(openingTime(state, now));
-  const rest = growth > 0 ? bubbleAt(foot, growth) : positions[state.level.goal.mover];
+  const rest = growth > 0 ? bubbleAt(foot, growth) : (leadOf(state, now) ?? positions[state.level.goal.mover]);
   return {
     state,
     now,
@@ -75,7 +84,7 @@ const drawPartAt = (brush: Brush, index: number, scene: Scene): void => {
 
 const drawControls = (brush: Brush, { state, hint, now }: Scene): void => {
   const isOver = state.isLast && state.phase.kind === 'ended';
-  if (state.menu === null && !isOver) {
+  if (state.menu === null && !isOver && canGo(state)) {
     const isBusy = state.phase.kind === 'run' || state.phase.kind === 'reset';
     drawGo(brush, { isBusy, pulse: hint?.kind === 'go' ? pulseOf(hint, now) : null });
   }
@@ -95,6 +104,7 @@ export const createPainter = (level: Level, clip: Clip): Painter => {
       const scene = sceneAt(state, now, foot);
       wires.forEach((wire) => drawPower(brush, wire, scene.moment));
       drawGaps(brush, scene, drawGap);
+      drawWay(brush, state, now);
       drawLayer(brush, behind, scene);
       drawCharacter(brush, scene, { foot, clip });
       drawWish(

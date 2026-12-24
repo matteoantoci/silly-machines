@@ -67,7 +67,7 @@ describe('a new part', () => {
       return parts.toSorted();
     });
 
-    expect(shown).toEqual([['cheese', 'cushion'], ['boot'], ['fan'], []]);
+    expect(shown).toEqual([['cushion'], ['boot'], ['fan'], ['cheese']]);
   });
 });
 

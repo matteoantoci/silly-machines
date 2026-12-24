@@ -34,4 +34,5 @@ export const castle1: Level = {
   watch: ['trousers', 'ball'],
   goal: { mover: 'trousers', target: 'mat' },
   solutions: [['cushion']],
+  lesson: { teaches: 'cushion', way: ['ball', 'trousers'] },
 };

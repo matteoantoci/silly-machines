@@ -16,7 +16,7 @@ const neverPassed = sampleGap({ x: 250, passed: { mover: 'ball', below: 1000 }, 
 
 const twoGaps = (first: Partial<typeof alwaysPassed>): Level => ({
   ...sampleLevel,
-  id: 'castle-2',
+  id: 'castle-6',
   gaps: [{ ...alwaysPassed, ...first }, ...sampleLevel.gaps],
   solutions: [
     [null, 'cheese'],

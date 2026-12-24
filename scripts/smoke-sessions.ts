@@ -27,7 +27,7 @@ const changeALimit = async (page: Page): Promise<void> => {
   await tap(page, [CASTLE_DOOR]);
   check('sessions: a session starts with the sun of the day', await shows(page, '.place [data-sun="day"]'));
   await shoot(page, 'sun-day');
-  await tap(page, [numberAt(3)]);
+  await tap(page, [numberAt(7)]);
   check('sessions: the first level of a session has no sunset', await shows(page, '.level[data-last="false"]'));
   await tap(page, [BACK]);
   check('sessions: the changed limit moves the sun', await shows(page, '.place .sun.sinks'));
@@ -77,7 +77,7 @@ const parentAtNight = async (page: Page, url: string): Promise<void> => {
   );
   await shoot(page, 'play-sessions-night');
   const before = await recordOf(page, 'session');
-  await tapOn(page, '[data-level="castle-3"]');
+  await tapOn(page, '[data-level="castle-7"]');
   check('sessions: any level opens at night with no sunset', await shows(page, '.level[data-last="false"]'));
   await tap(page, [BACK]);
   await shows(page, '.parent-area');
@@ -115,14 +115,14 @@ const updateAtNight = async (page: Page, url: string, release: () => Promise<voi
 };
 
 export const sessionChecks = async (page: Page, url: string): Promise<void> => {
-  await finishLevels(page, 2);
+  await finishLevels(page, 6);
   await page.goto(url, { waitUntil: 'networkidle2' });
   await changeALimit(page);
   await keepTheLimits(page);
 };
 
 export const nightChecks = async (page: Page, url: string): Promise<void> => {
-  await finishLevels(page, 2);
+  await finishLevels(page, 6);
   await wakeTheProfessor(page, url);
   await parentAtNight(page, url);
   await openASessionNow(page);

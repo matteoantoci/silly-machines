@@ -29,6 +29,14 @@ _Avoid_: Theme, world, chapter
 One machine with one wish.
 _Avoid_: Puzzle, stage, invention
 
+**Lesson**:
+One of the first 3 levels of the Castle. It has one gap, teaches one part, shows the way, and starts its machine when the child chooses a part.
+_Avoid_: Tutorial, training
+
+**Way**:
+The dotted line from the first ball to the character in a lesson. It comes from the run of the solution.
+_Avoid_: Path, trail, solution line
+
 **Character**:
 The one that wants something in a level.
 _Avoid_: Customer, friend, pal
