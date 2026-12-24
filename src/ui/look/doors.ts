@@ -19,6 +19,8 @@ export interface DoorLook {
 
 export const DOOR_SIZE = { width: 273, height: 456 } as const;
 
+export const CROWN = { picture: 'crown', left: 92, top: -52, width: 86, height: 58.7 } as const;
+
 export const CASTLE_DOOR: DoorLook = {
   picture: 'door-castle',
   ...DOOR_SIZE,

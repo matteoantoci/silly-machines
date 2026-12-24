@@ -116,7 +116,7 @@ export const App = (props: AppProps): JSX.Element => {
   const screens = (stage: StageHandle): JSX.Element => (
     <Switch>
       <Match when={shown('workshop')}>
-        <WorkshopRoute routes={routes} session={props.session} stage={stage} onCue={props.onCue} />
+        <WorkshopRoute {...props} stage={stage} />
       </Match>
       <Match when={shown('place')} keyed>
         {(screen) => <PlaceRoute {...props} screen={screen} stage={stage} openWithTap={openWithTap} />}

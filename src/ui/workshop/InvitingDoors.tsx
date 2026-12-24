@@ -6,6 +6,7 @@ import { doorPoseAt, firstInvitationAt, INVITE_SECONDS, OPEN_SECONDS } from './d
 import { placeDoor } from './Doors';
 import type { Cue } from '../../model/cue';
 import type { Place } from '../../model/level';
+import type { PlaceProgress } from '../../model/level-buttons';
 import type { Actor } from '../professor/actor';
 import type { JSX } from '@solidjs/web';
 import type { Accessor } from 'solid-js';
@@ -69,7 +70,7 @@ export const createDoorKeeper = ({ professor, onOpen, onCue }: Helpers): DoorKee
 };
 
 interface InvitingDoorsProps {
-  readonly places: readonly Place[];
+  readonly places: readonly PlaceProgress[];
   readonly keeper: DoorKeeper;
 }
 
@@ -78,7 +79,7 @@ export const InvitingDoors = (props: InvitingDoorsProps): JSX.Element => {
   return (
     <div class="doors">
       <For each={props.places}>
-        {(place, index) => {
+        {({ place, isFinished }, index) => {
           const spot = (): DoorPlace => doorAt(index(), props.places.length);
           const pose = createMemo(() =>
             doorPoseAt(now(), {
@@ -96,7 +97,7 @@ export const InvitingDoors = (props: InvitingDoorsProps): JSX.Element => {
               onPointerDown={() => open(place)}
             >
               <span class="light" />
-              <Door place={place} width={spot().width} pose={pose()} />
+              <Door place={place} isFinished={isFinished} width={spot().width} pose={pose()} />
             </button>
           );
         }}

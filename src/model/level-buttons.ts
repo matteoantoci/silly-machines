@@ -12,6 +12,17 @@ export const placesOf = (levels: readonly Level[]): readonly Place[] => {
   return PLACES.filter((place) => made.has(place));
 };
 
+export interface PlaceProgress {
+  readonly place: Place;
+  readonly isFinished: boolean;
+}
+
+export const placeProgress = (levels: readonly Level[], finished: readonly LevelId[]): readonly PlaceProgress[] =>
+  placesOf(levels).map((place) => ({
+    place,
+    isFinished: levels.filter((level) => placeOf(level) === place).every(({ id }) => finished.includes(id)),
+  }));
+
 const inPlace = (levels: readonly Level[], place: Place): readonly (Level | null)[] =>
   Array.from(
     { length: LEVELS_PER_PLACE },

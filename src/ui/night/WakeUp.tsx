@@ -8,7 +8,7 @@ import { Sky } from './Sky';
 import { SleepyProfessor } from './SleepyProfessor';
 import { WAKE_UP_CUES, WAKE_UP_SECONDS, WAKES_AT, wakeUpAt } from './wake-up-motion';
 import type { PlayCue } from '../../model/cue';
-import type { Place } from '../../model/level';
+import type { PlaceProgress } from '../../model/level-buttons';
 import type { StageHandle } from '../stage/Stage';
 import type { JSX } from '@solidjs/web';
 
@@ -16,7 +16,7 @@ const CLIPS = ['wake-up'] as const;
 
 interface WakeUpProps {
   readonly stage: StageHandle;
-  readonly places: readonly Place[];
+  readonly places: readonly PlaceProgress[];
   readonly onCue: PlayCue;
   readonly onDone: () => void;
 }

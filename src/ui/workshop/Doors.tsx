@@ -2,7 +2,7 @@ import { For } from 'solid-js';
 import { doorAt } from '../look/workshop';
 import { Door } from './Door';
 import { SHUT } from './door-motion';
-import type { Place } from '../../model/level';
+import type { PlaceProgress } from '../../model/level-buttons';
 import type { DoorPlace } from '../look/workshop';
 import type { JSX } from '@solidjs/web';
 
@@ -14,18 +14,18 @@ export const placeDoor = ({ x, y, width, height }: DoorPlace): JSX.CSSProperties
 });
 
 interface ShutDoorsProps {
-  readonly places: readonly Place[];
+  readonly places: readonly PlaceProgress[];
   readonly isShown: boolean;
 }
 
 export const ShutDoors = (props: ShutDoorsProps): JSX.Element => (
   <div class={{ doors: true, away: !props.isShown }}>
     <For each={props.places}>
-      {(place, index) => {
+      {({ place, isFinished }, index) => {
         const spot = (): DoorPlace => doorAt(index(), props.places.length);
         return (
           <div class="shut-door" style={placeDoor(spot())}>
-            <Door place={place} width={spot().width} pose={SHUT} />
+            <Door place={place} isFinished={isFinished} width={spot().width} pose={SHUT} />
           </div>
         );
       }}

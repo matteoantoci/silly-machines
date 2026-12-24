@@ -2,6 +2,7 @@ import { Show } from 'solid-js';
 import { PICTURE_FILES } from '../art/files';
 import { Figure } from '../buttons/Figure';
 import { CHARACTERS } from '../look/characters';
+import { CROWN } from '../look/doors';
 import { lookOf } from '../look/look';
 import { PLACE_LOOKS } from '../look/places';
 import type { Place } from '../../model/level';
@@ -94,6 +95,7 @@ const Leaf = (props: PartProps): JSX.Element => (
 
 interface DoorProps {
   readonly place: Place;
+  readonly isFinished: boolean;
   readonly width: number;
   readonly pose: DoorPose;
 }
@@ -123,6 +125,16 @@ export const Door = (props: DoorProps): JSX.Element => {
           <Dweller look={look} pose={props.pose} isHeadOnly />
         </span>
         <Leaf look={look} pose={props.pose} />
+        <Show when={props.isFinished}>
+          <img
+            class="crown"
+            src={lookOf(PICTURE_FILES, CROWN.picture)}
+            alt=""
+            decoding="sync"
+            draggable="false"
+            style={boxOf(CROWN)}
+          />
+        </Show>
       </span>
     </span>
   );

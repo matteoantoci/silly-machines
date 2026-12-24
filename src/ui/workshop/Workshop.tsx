@@ -11,11 +11,12 @@ import { createDoorKeeper, InvitingDoors } from './InvitingDoors';
 import { Room } from './Room';
 import type { Cue } from '../../model/cue';
 import type { Place } from '../../model/level';
+import type { PlaceProgress } from '../../model/level-buttons';
 import type { StageHandle } from '../stage/Stage';
 import type { JSX } from '@solidjs/web';
 
 interface WorkshopProps {
-  readonly places: readonly Place[];
+  readonly places: readonly PlaceProgress[];
   readonly stage: StageHandle;
   readonly onOpen: (place: Place) => void;
   readonly onCue: (cue: Cue) => void;

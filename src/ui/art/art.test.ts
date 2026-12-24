@@ -4,6 +4,7 @@ import { LEVELS } from '../../model/levels';
 import { PARTS, type Part } from '../../model/parts';
 import { picturesOf } from '../look';
 import { CLIPS } from '../look/clips';
+import { CROWN } from '../look/doors';
 import { gripPicture, LIT_PICTURES, toyPicture } from '../look/held';
 import { lookOf } from '../look/look';
 import { PART_LOOKS } from '../look/parts';

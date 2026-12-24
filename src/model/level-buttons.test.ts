@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { sampleLevel } from './check/sample-level';
-import { levelButtons, placesOf } from './level-buttons';
+import { levelButtons, placeProgress, placesOf } from './level-buttons';
 import type { Level, LevelId } from './level';
 
 const levelsOf = (...ids: readonly LevelId[]): readonly Level[] =>
@@ -49,6 +49,18 @@ describe('the level buttons of a place', () => {
   test('ignore the levels of another place', () => {
     expect(look(levelsOf('farm-1', 'castle-2'), ['farm-1'])).toBe('2 open next');
   });
+});
+
+test('a place is finished when each of its own levels is finished', () => {
+  const levels = levelsOf('castle-1', 'castle-2', 'sea-1');
+  const finishedPlaces = (...finished: readonly LevelId[]): readonly string[] =>
+    placeProgress(levels, finished)
+      .filter(({ isFinished }) => isFinished)
+      .map(({ place }) => place);
+
+  expect(finishedPlaces()).toEqual([]);
+  expect(finishedPlaces('castle-1', 'sea-1')).toEqual(['sea']);
+  expect(finishedPlaces('castle-2', 'castle-1')).toEqual(['castle']);
 });
 
 test('only a place with a level exists, in the order of the doors', () => {

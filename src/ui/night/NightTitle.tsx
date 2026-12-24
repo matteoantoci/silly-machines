@@ -10,7 +10,7 @@ import { SleepyProfessor } from './SleepyProfessor';
 import { Snore } from './Snore';
 import { createSnores } from './snores';
 import type { PlayCue } from '../../model/cue';
-import type { Place } from '../../model/level';
+import type { PlaceProgress } from '../../model/level-buttons';
 import type { StageHandle } from '../stage/Stage';
 import type { NightScene } from './goodbye-motion';
 import type { JSX } from '@solidjs/web';
@@ -23,7 +23,7 @@ const LAMPS_OFF: NightScene['lamps'] = [false, false];
 
 interface NightTitleProps {
   readonly stage: StageHandle;
-  readonly places: readonly Place[];
+  readonly places: readonly PlaceProgress[];
   readonly fadesIn: boolean;
   readonly isReadyToWake: boolean;
   readonly onCue: PlayCue;

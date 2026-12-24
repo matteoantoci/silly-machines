@@ -4,14 +4,14 @@ import { ROOM } from '../look/workshop';
 import { Points } from '../stage/Points';
 import { ShutDoors } from '../workshop/Doors';
 import { Room } from '../workshop/Room';
-import type { Place } from '../../model/level';
+import type { PlaceProgress } from '../../model/level-buttons';
 import type { StageHandle } from '../stage/Stage';
 import type { NightScene } from './goodbye-motion';
 import type { JSX } from '@solidjs/web';
 
 interface DarkWorkshopProps {
   readonly stage: StageHandle;
-  readonly places: readonly Place[];
+  readonly places: readonly PlaceProgress[];
   readonly professor: JSX.Element;
   readonly isBedInTheClip?: boolean;
   readonly lamps: NightScene['lamps'];
