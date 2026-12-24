@@ -3,7 +3,7 @@ import { PARTS, type Part } from '../../model/parts';
 import { JOBS } from '../level/draw/job';
 import { showAt, showSeconds } from './show';
 
-const LONGEST_SHOW = 4;
+const LONGEST_SHOW = 5;
 const FRAMES_PER_SECOND = 60;
 
 const ALL_PARTS = Object.keys(PARTS) as Part[];
@@ -13,8 +13,21 @@ const framesOf = (part: Part) =>
     showAt(part, i / FRAMES_PER_SECOND)
   );
 
+const placeOf = ({ peeks, grip, landed }: ReturnType<typeof showAt>): string => {
+  if (peeks) {
+    return 'pocket';
+  }
+  if (grip) {
+    return 'hand';
+  }
+  if (landed === null) {
+    return 'nowhere';
+  }
+  return landed < 1 ? 'air' : 'floor';
+};
+
 describe.each(ALL_PARTS)('the new-part scene of the %s', (part) => {
-  test('takes at most 4 s', () => {
+  test('takes at most 5 s', () => {
     expect(showSeconds(part)).toBeLessThanOrEqual(LONGEST_SHOW);
   });
 
@@ -29,14 +42,10 @@ describe.each(ALL_PARTS)('the new-part scene of the %s', (part) => {
     expect(times).toEqual(times.toSorted((one, other) => one - other));
   });
 
-  test('pulls the part out of the pocket before the job starts', () => {
-    const frames = framesOf(part);
-    const first = frames.findIndex(({ inHand }) => inHand !== null);
-    const start = frames.findIndex(({ job }) => job !== null);
+  test('shows the part in the pocket, in his hand, in the air and on the floor, with no gap', () => {
+    const places = framesOf(part).map(placeOf);
+    const changes = places.filter((place, i) => place !== places[i - 1]);
 
-    expect(first).toBeGreaterThan(0);
-    expect(frames[first]?.arm.isInPocket).toBe(true);
-    expect(start).toBeGreaterThan(first);
-    expect(frames[start]?.landed).toBe(1);
+    expect(changes).toEqual(['nowhere', 'pocket', 'hand', 'air', 'floor']);
   });
 });

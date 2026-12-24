@@ -33,9 +33,16 @@ const loadClip = async (id: ClipName): Promise<Clip> => {
   return { look, frames: await loadFrames(id, cellsOf(look)) };
 };
 
-export const loadSprites = async (names: readonly string[]): Promise<Sprites> =>
+export const loadSprites = async (
+  names: readonly string[],
+  shownAs: Readonly<Record<string, string>> = {}
+): Promise<Sprites> =>
   createSprites(
-    new Map(await Promise.all(names.map(async (name) => [name, await loadImage(lookOf(PICTURE_FILES, name))] as const)))
+    new Map(
+      await Promise.all(
+        names.map(async (name) => [name, await loadImage(lookOf(PICTURE_FILES, shownAs[name] ?? name))] as const)
+      )
+    )
   );
 
 export const loadArt = async (level: Level): Promise<Art> => {

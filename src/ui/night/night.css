@@ -64,23 +64,28 @@
   filter: brightness(0.68) saturate(0.8);
 }
 
-.night-title .blanket-bump {
-  animation: breathes 3.8s ease-in-out infinite;
+.sleeper {
+  position: absolute;
+  inset: 0;
 }
 
-.night-title .professor {
-  animation: rises 3.8s ease-in-out infinite;
+.night-title .blanket-bump {
+  animation: breathes 3.8s cubic-bezier(0.37, 0, 0.63, 1) var(--breath-delay) infinite;
+}
+
+.night-title .sleeper {
+  animation: rises 3.8s cubic-bezier(0.37, 0, 0.63, 1) var(--breath-delay) infinite;
 }
 
 .night-title.falls .blanket-bump {
   animation:
-    breathes 3.8s ease-in-out infinite,
+    breathes 3.8s cubic-bezier(0.37, 0, 0.63, 1) var(--breath-delay) infinite,
     appears 1.4s ease-out;
 }
 
-.night-title.falls .professor {
+.night-title.falls .sleeper {
   animation:
-    rises 3.8s ease-in-out infinite,
+    rises 3.8s cubic-bezier(0.37, 0, 0.63, 1) var(--breath-delay) infinite,
     appears 1.4s ease-out;
 }
 

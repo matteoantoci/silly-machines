@@ -1,7 +1,12 @@
-import { PROFESSOR_CLIPS, type ProfessorClip } from '../look/professor';
+import { PROFESSOR_CLIPS } from '../look/professor';
+import { startOf } from './frames';
+
+export const WORKSHOP_CLIPS = ['hello', 'idle'] as const;
+
+type WorkshopClip = (typeof WORKSHOP_CLIPS)[number];
 
 export interface Step {
-  readonly clip: ProfessorClip;
+  readonly clip: WorkshopClip;
   readonly frame: number;
   readonly seconds: number;
 }
@@ -13,7 +18,7 @@ export interface Acting {
   readonly idles: number;
 }
 
-export type Loaded = Readonly<Record<ProfessorClip, boolean>>;
+export type Loaded = Readonly<Record<WorkshopClip, boolean>>;
 
 const IDLES_BEFORE_A_HELLO = 3;
 
@@ -27,23 +32,23 @@ const IDLE_AT_REST = [0, 1, 2, 3, 4, 19, 47, 48, 49, 50, 51, 52] as const;
 const RUSH_SECONDS = 0.02;
 const LONGEST_RUSH = 5;
 
-const stepsOf = (clip: ProfessorClip): readonly Step[] =>
+const stepsOf = (clip: WorkshopClip): readonly Step[] =>
   PROFESSOR_CLIPS[clip].frames.map(({ seconds }, frame) => ({ clip, frame, seconds }));
 
-const STEPS: Readonly<Record<ProfessorClip, readonly Step[]>> = { hello: stepsOf('hello'), idle: stepsOf('idle') };
+const STEPS: Readonly<Record<WorkshopClip, readonly Step[]>> = { hello: stepsOf('hello'), idle: stepsOf('idle') };
 
 const helloFrom = (frame: number, until = STEPS.hello.length): readonly Step[] => STEPS.hello.slice(frame, until);
 
 const SHORT_POINT: Step = { clip: 'hello', frame: LONG_POINT, seconds: JAB_SECONDS };
 const POINT: readonly Step[] = [SHORT_POINT, ...helloFrom(FIRST_OF_THE_JAB)];
 
-export const SECONDS_UNTIL_HE_POINTS = helloFrom(0, ARM_OUT).reduce((sum, { seconds }) => sum + seconds, 0);
+export const SECONDS_UNTIL_HE_POINTS = startOf('hello', ARM_OUT);
 
 export const WAITING: Acting = { steps: [], at: 0, since: 0, idles: IDLES_BEFORE_A_HELLO };
 
 export const stepOf = ({ steps, at }: Acting): Step | null => steps[at] ?? null;
 
-const nextClip = (idles: number, loaded: Loaded): ProfessorClip | null => {
+const nextClip = (idles: number, loaded: Loaded): WorkshopClip | null => {
   if (loaded.hello && idles >= IDLES_BEFORE_A_HELLO) {
     return 'hello';
   }

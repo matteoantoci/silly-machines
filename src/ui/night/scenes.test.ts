@@ -1,89 +1,40 @@
 import { describe, expect, test } from 'vitest';
-import { ASLEEP, STANDING, WORN, type ProfessorPose } from '../professor/pose';
-import { goodbyeAt, GOODBYE_CUES, GOODBYE_SECONDS } from './goodbye-motion';
+import { ASLEEP, SLEEPY, STANDING } from '../professor/pose';
+import { ASLEEP_AT, goodbyeAt, GOODBYE_CUES, GOODBYE_SECONDS, TO_BED_AT } from './goodbye-motion';
 import { sunsetAt, SUNSET_SECONDS } from './sunset-motion';
-import { WAKE_UP_CUES, WAKE_UP_SECONDS, wakeUpAt } from './wake-up-motion';
+import { WAKE_UP_CUES, WAKE_UP_SECONDS, WAKES_AT, wakeUpAt } from './wake-up-motion';
 
 const FRAMES_PER_SECOND = 60;
-const FASTEST = { move: 9, turn: 9, lids: 0.35 } as const;
 
 const framesOf = <Frame>(sceneAt: (t: number) => Frame, seconds: number): readonly Frame[] =>
   Array.from({ length: Math.ceil(seconds * FRAMES_PER_SECOND) + 1 }, (_, i) =>
     sceneAt(Math.min(seconds, i / FRAMES_PER_SECOND))
   );
 
-const rounded = (scene: unknown): unknown =>
-  JSON.parse(
-    JSON.stringify(scene, (_, value: unknown) => (typeof value === 'number' ? Number(value.toFixed(2)) : value))
-  );
-
-const isFastAsleep = ({ lids, tuck }: ProfessorPose): boolean => lids === 1 && tuck === 1;
-
-const isWorn = ({ cap }: ProfessorPose): boolean => cap === WORN;
-
-const paceOf = (poses: readonly ProfessorPose[]): readonly number[] =>
-  poses.flatMap((pose, i) => {
-    const before = poses[i - 1] ?? pose;
-    const moved = Math.hypot(pose.at.x - before.at.x, pose.at.y - before.at.y);
-    const turned = Math.abs(pose.turn - before.turn);
-    const blinked = Math.abs(pose.lids - before.lids);
-    return [moved / FASTEST.move, turned / FASTEST.turn, blinked / FASTEST.lids];
-  });
-
 describe('the goodbye scene', () => {
-  const frames = framesOf(goodbyeAt, GOODBYE_SECONDS);
-  const poses = frames.map(({ pose }) => pose);
-
-  test('shows the yawn, then the night cap, then the bed, and the lamps go off last', () => {
-    const steps = [
-      poses.findIndex(({ yawn }) => yawn === 1),
-      poses.findIndex(isWorn),
-      poses.findIndex(({ tuck }) => tuck === 1),
-      frames.findIndex(({ lamps }) => lamps.includes(false)),
-      frames.findIndex(({ lamps }) => !lamps.includes(true)),
-      poses.findIndex(isFastAsleep),
-    ];
-
-    expect(steps[0]).toBeGreaterThan(0);
-    expect(steps).toEqual(steps.toSorted((one, other) => one - other));
-    expect(new Set(steps).size).toBe(steps.length);
+  test('has the still picture of each join behind the clips', () => {
+    expect(goodbyeAt(0)).toMatchObject({ pose: STANDING, isNight: false, lamps: [true, true] });
+    expect(goodbyeAt(TO_BED_AT).pose).toBe(SLEEPY);
+    expect(goodbyeAt(ASLEEP_AT)).toMatchObject({ pose: ASLEEP, breath: 0, lamps: [true, true] });
   });
 
-  test('starts by day and ends as the night title starts', () => {
-    expect(rounded(frames[0])).toMatchObject({
-      isNight: false,
-      lamps: [true, true],
-      pose: { at: STANDING.at, cap: null },
-    });
-    expect(rounded(frames.at(-1))).toMatchObject({ isNight: true, lamps: [false, false], pose: ASLEEP });
-  });
+  test('ends as the night title starts, and the lamps go off one after the other', () => {
+    const frames = framesOf(goodbyeAt, GOODBYE_SECONDS);
+    const lamps = frames.map((frame) => frame.lamps.filter(Boolean).length);
 
-  test('has no jump', () => {
-    expect(Math.max(...paceOf(poses))).toBeLessThan(1);
+    expect([...new Set(lamps)]).toEqual([2, 1, 0]);
+    expect(frames.at(-1)).toMatchObject({ pose: ASLEEP, breath: 1, isNight: true, lamps: [false, false] });
   });
 });
 
 describe('the wake-up scene', () => {
-  const frames = framesOf(wakeUpAt, WAKE_UP_SECONDS);
-  const poses = frames.map(({ pose }) => pose);
-
-  test('starts as the night title ends, and ends as the workshop starts', () => {
-    expect(rounded(frames[0])).toMatchObject({ lamps: [false, false], pose: ASLEEP });
-    expect(rounded(frames.at(-1))).toMatchObject({
-      lamps: [true, true],
-      pose: STANDING,
-    });
+  test('starts as the night title ends, and his breath is out when the clip starts', () => {
+    expect(wakeUpAt(0)).toMatchObject({ pose: ASLEEP, breath: 1, lamps: [false, false] });
+    expect(wakeUpAt(WAKES_AT)).toMatchObject({ pose: ASLEEP, breath: 0 });
   });
 
-  test('opens his eyes before he leaves the bed', () => {
-    const awake = poses.findIndex(({ lids }) => lids < 0.5);
-
-    expect(awake).toBeGreaterThan(0);
-    expect(poses.findIndex(({ tuck }) => tuck < 1)).toBeGreaterThan(awake);
-  });
-
-  test('has no jump', () => {
-    expect(Math.max(...paceOf(poses))).toBeLessThan(1);
+  test('ends as the workshop starts', () => {
+    expect(wakeUpAt(WAKE_UP_SECONDS)).toMatchObject({ pose: STANDING, lamps: [true, true] });
   });
 });
 

@@ -2,8 +2,10 @@ import { createSignal, onCleanup, onSettled, Show } from 'solid-js';
 import { openUpdateWindow } from '../../shell/update';
 import { ParentEntry } from '../parent/ParentEntry';
 import { ASLEEP } from '../professor/pose';
+import { breathDelay } from './breath';
 import { DarkWorkshop } from './DarkWorkshop';
 import { Sky } from './Sky';
+import { SleepyProfessor } from './SleepyProfessor';
 import { Snore } from './Snore';
 import type { Place } from '../../model/level';
 import type { StageHandle } from '../stage/Stage';
@@ -67,11 +69,14 @@ export const NightTitle = (props: NightTitleProps): JSX.Element => {
   const isDark = createLampFade(fadesIn);
   const touch = (): void => (props.isReadyToWake ? props.onWake() : stir());
   return (
-    <div class={{ 'night-title': true, ready: props.isReadyToWake, stirs: isStirring(), falls: fadesIn }}>
+    <div
+      class={{ 'night-title': true, ready: props.isReadyToWake, stirs: isStirring(), falls: fadesIn }}
+      style={{ '--breath-delay': breathDelay() }}
+    >
       <DarkWorkshop
         stage={stage}
         places={places}
-        pose={ASLEEP}
+        professor={<SleepyProfessor pose={ASLEEP} breath={0} />}
         lamps={isDark() ? LAMPS_OFF : LAMPS_ON}
         isDawn={props.isReadyToWake}
         sky={

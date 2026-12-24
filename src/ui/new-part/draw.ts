@@ -1,98 +1,134 @@
-import { within, shade, type Brush } from '../level/draw/brush';
-import { drawJob, drawStanding } from '../level/draw/job';
-import { drawPupils } from '../level/draw/pupils';
-import { fromTheFoot, PROFESSOR } from '../look/professor';
-import { angleOf, elbow, handOf, palm, pocket, RAISED, widthOf } from '../professor/arm';
+import { ease } from '../../model/ease';
+import { shade, within, type Brush } from '../level/draw/brush';
+import { drawJob, drawStanding, STANDS } from '../level/draw/job';
+import { gripPicture, HELD, toyPicture, type Grip } from '../look/held';
+import { PART_LOOKS } from '../look/parts';
 import { showAt } from './show';
-import type { Point } from '../../model/level';
 import type { Part } from '../../model/parts';
-
-type Show = ReturnType<typeof showAt>;
+import type { Picture } from '../professor/clips';
 
 const FOOT = { x: 232, y: 374 } as const;
 const SPOT = { x: 580, y: 330 } as const;
 const PROFESSOR_SCALE = 2.2;
-export const PART_SCALE = 2.6;
-const IN_THE_POCKET = 0.1;
-const ON_THE_PALM = 0.44;
+const PEEK = 15;
+const PEEK_DEPTH = 0.24;
 const FLIGHT = 70;
-const FAR = 1000;
+export const PART_SCALE = 2.6;
 
-const { width, height } = PROFESSOR;
+type Context = Brush['c'];
 
-const onStage = ({ x, y }: Point): Point => ({ x: FOOT.x + x * PROFESSOR_SCALE, y: FOOT.y + y * PROFESSOR_SCALE });
+interface Flight {
+  readonly landed: number;
+  readonly x: number;
+  readonly y: number;
+  readonly width: number;
+  readonly height: number;
+}
 
-const flightOf = (landed: number): { spot: Point; scale: number } => {
-  const from = onStage(palm);
-  const scale = ON_THE_PALM * PROFESSOR_SCALE;
-  return {
-    spot: {
-      x: from.x + (SPOT.x - from.x) * landed,
-      y: from.y + (SPOT.y - from.y) * landed ** 2 - FLIGHT * 4 * landed * (1 - landed),
-    },
-    scale: scale + (PART_SCALE - scale) * landed,
-  };
+const mix = (from: number, to: number, share: number): number => from + (to - from) * share;
+
+const inRadians = (degrees: number): number => (degrees * Math.PI) / 180;
+
+const nearTheProfessor = (c: Context, draw: () => void): void => {
+  c.save();
+  c.translate(FOOT.x, FOOT.y);
+  c.scale(PROFESSOR_SCALE, PROFESSOR_SCALE);
+  draw();
+  c.restore();
 };
 
-const focusOf = ({ arm, landed }: Show): Point | null => {
-  if (landed !== null) {
-    const { x, y } = flightOf(landed).spot;
-    return { x: (x - FOOT.x) / PROFESSOR_SCALE, y: (y - 60 - FOOT.y) / PROFESSOR_SCALE };
-  }
-  return arm.turn > 0 ? handOf(arm) : null;
-};
-
-const clipAtTheRim = ({ c }: Brush): void => {
-  c.beginPath();
-  c.rect(-FAR, -FAR, 2 * FAR, FAR + pocket.y);
-  c.clip();
-};
-
-const drawForearm = (brush: Brush, pose: Show['arm']): void => {
-  const { picture, left, top, ...share } = PROFESSOR.arm;
-  const corner = fromTheFoot({ x: left, y: top });
-  within(brush, { ...elbow, angle: RAISED + angleOf(pose), scale: [pose.length, widthOf(pose)] }, () => {
-    brush.c.rotate(-RAISED);
-    brush.c.translate(corner.x - elbow.x, corner.y - elbow.y);
-    brush.c.drawImage(brush.sprites.picture(picture), 0, 0, share.width * width, share.height * height);
+const drawPeek = (brush: Brush, part: Part): void => {
+  const toy = brush.sprites.picture(toyPicture(part));
+  const share = PEEK / Math.max(toy.naturalWidth, toy.naturalHeight);
+  const [width, height] = [toy.naturalWidth * share, toy.naturalHeight * share];
+  within(brush, { x: HELD.peek.x, y: HELD.peek.y }, () => {
+    brush.c.beginPath();
+    brush.c.rect(-PEEK, -2 * PEEK, 2 * PEEK, 2 * PEEK);
+    brush.c.clip();
+    within(brush, { y: -PEEK_DEPTH * PEEK, angle: inRadians(HELD.parts[part].peekAngle) }, () =>
+      brush.c.drawImage(toy, -width / 2, -height / 2, width, height)
+    );
   });
 };
 
-const drawArm = (brush: Brush, part: Part, { arm, inHand }: Show): void => {
-  within(brush, {}, () => {
-    if (arm.isInPocket) {
-      clipAtTheRim(brush);
-    }
-    if (inHand !== null) {
-      const scale = IN_THE_POCKET + (ON_THE_PALM - IN_THE_POCKET) * inHand;
-      within(brush, { ...handOf(arm), scale: [scale, scale] }, () => drawStanding(brush, part));
-    }
-    drawForearm(brush, arm);
-  });
-};
-
-const drawProfessor = (brush: Brush, part: Part, show: Show): void => {
-  shade(brush, { x: FOOT.x, y: FOOT.y - 4, width: 200 });
-  within(brush, { ...FOOT, angle: show.lean, scale: [PROFESSOR_SCALE, PROFESSOR_SCALE] }, () => {
-    brush.c.drawImage(brush.sprites.picture(PROFESSOR.picture), -width / 2, -height, width, height);
-    drawPupils(brush, PROFESSOR, focusOf(show));
-    drawArm(brush, part, show);
-  });
-};
-
-const drawShownPart = (brush: Brush, part: Part, { landed, squash, job }: Show): void => {
-  if (landed === null) {
-    return;
-  }
-  const { spot, scale } = flightOf(landed);
-  shade(brush, { x: SPOT.x, y: SPOT.y, width: 260 * landed }, 0.16 * landed);
-  within(brush, { ...spot, scale: [scale, scale] }, () =>
-    job === null ? drawStanding(brush, part, { squash }) : drawJob(brush, part, job)
+const drawGrip = (brush: Brush, part: Part, { x, y, angle }: Grip): void => {
+  const { left, top, width, height } = HELD.parts[part].grip;
+  within(brush, { x, y, angle: inRadians(angle) }, () =>
+    brush.c.drawImage(brush.sprites.picture(gripPicture(part)), left, top, width, height)
   );
 };
 
-export const drawShow = (brush: Brush, part: Part, t: number): void => {
-  const show = showAt(part, t);
-  drawProfessor(brush, part, show);
-  drawShownPart(brush, part, show);
+const startOfTheFlight = (part: Part, isActing: boolean): Omit<Flight, 'landed'> => {
+  const { left, top, width, height } = isActing
+    ? HELD.parts[part].part
+    : { left: HELD.peek.x, top: HELD.peek.y, width: 0, height: 0 };
+  return {
+    x: FOOT.x + (left + width / 2) * PROFESSOR_SCALE,
+    y: FOOT.y + (top + height) * PROFESSOR_SCALE,
+    width: width * PROFESSOR_SCALE,
+    height: height * PROFESSOR_SCALE,
+  };
+};
+
+const flightOf = (part: Part, landed: number, isActing: boolean): Flight => {
+  const from = startOfTheFlight(part, isActing);
+  const { x, size } = STANDS[part];
+  const { width, height } = PART_LOOKS[part];
+  return {
+    landed,
+    x: mix(from.x, SPOT.x + x * PART_SCALE, landed),
+    y: mix(from.y, SPOT.y, landed ** 2) - FLIGHT * 4 * landed * (1 - landed),
+    width: mix(from.width, width * size * PART_SCALE, landed),
+    height: mix(from.height, height * size * PART_SCALE, landed),
+  };
+};
+
+const drawShadow = (brush: Brush, { x, width, landed }: Flight): void => {
+  shade(brush, { x, y: SPOT.y - 2, width: width * mix(0.7, 1.18, landed) }, 0.16 * landed);
+  shade(brush, { x, y: SPOT.y - 1, width: width * 0.9 }, 0.2 * ease(landed, 0.8, 1));
+};
+
+const drawFlight = (brush: Brush, part: Part, { x, y, width, height, landed }: Flight): void => {
+  const { picture, height: standing } = PART_LOOKS[part];
+  within(brush, { x, y }, () => {
+    within(brush, { alpha: 1 - ease(landed, 0.55, 0.95) }, () =>
+      brush.c.drawImage(brush.sprites.picture(toyPicture(part)), -width / 2, -height, width, height)
+    );
+    within(brush, { alpha: ease(landed, 0.2, 0.6) }, () =>
+      brush.c.drawImage(brush.sprites.sprite(picture, standing), -width / 2, -height, width, height)
+    );
+  });
+};
+
+export const drawProfessor = (c: Context, { image, left, top, width, height }: Picture): void =>
+  nearTheProfessor(c, () => c.drawImage(image, left, top, width, height));
+
+export const drawShow = (
+  brush: Brush,
+  part: Part,
+  { t, isActing }: { readonly t: number; readonly isActing: boolean }
+): void => {
+  const { peeks, grip, landed, squash, job } = showAt(part, t);
+  if (isActing) {
+    nearTheProfessor(brush.c, () => {
+      if (peeks) {
+        drawPeek(brush, part);
+      }
+      if (grip) {
+        drawGrip(brush, part, grip);
+      }
+    });
+  }
+  if (landed === null) {
+    return;
+  }
+  const flight = flightOf(part, landed, isActing);
+  drawShadow(brush, flight);
+  if (landed < 1) {
+    drawFlight(brush, part, flight);
+    return;
+  }
+  within(brush, { ...SPOT, scale: [PART_SCALE, PART_SCALE] }, () =>
+    job === null ? drawStanding(brush, part, { squash }) : drawJob(brush, part, job)
+  );
 };

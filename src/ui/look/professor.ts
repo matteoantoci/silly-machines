@@ -1,6 +1,9 @@
 import hello from '../art/clips/professor-hello.json';
 import idle from '../art/clips/professor-idle.json';
-import type { Point } from '../../model/level';
+import pocket from '../art/clips/professor-pocket.json';
+import toBed from '../art/clips/professor-to-bed.json';
+import wakeUp from '../art/clips/professor-wake-up.json';
+import yawn from '../art/clips/professor-yawn.json';
 import type { Cell } from './clips';
 import type { EyesLook } from './pupils';
 import type { LayerLook } from './workshop';
@@ -9,7 +12,6 @@ const PICTURE = { width: 607, height: 829 } as const;
 const HEIGHT = 150;
 
 interface ProfessorLook extends EyesLook {
-  readonly picture: string;
   readonly head: LayerLook;
   readonly body: LayerLook;
   readonly arm: LayerLook;
@@ -25,7 +27,6 @@ const layer = (picture: string, [left, top, width, height]: readonly [number, nu
 });
 
 export const PROFESSOR: ProfessorLook = {
-  picture: 'professor',
   width: (HEIGHT * PICTURE.width) / PICTURE.height,
   height: HEIGHT,
   eyes: [
@@ -39,43 +40,55 @@ export const PROFESSOR: ProfessorLook = {
   nightCap: layer('night-cap', [116, -46, 418, 227]),
 };
 
-export type ProfessorClip = 'hello' | 'idle';
+export type ProfessorClip = 'hello' | 'idle' | 'pocket' | 'yawn' | 'to-bed' | 'wake-up';
 
 interface ProfessorCell extends Cell {
   readonly left: number;
   readonly top: number;
 }
 
-interface ProfessorClipLook {
+export interface ProfessorClipLook {
   readonly pixelsPerPoint: number;
   readonly cells: readonly ProfessorCell[];
   readonly frames: readonly { readonly cell: number; readonly seconds: number }[];
 }
 
-export const PROFESSOR_CLIPS: Readonly<Record<ProfessorClip, ProfessorClipLook>> = { hello, idle };
+export const PROFESSOR_CLIPS: Readonly<Record<ProfessorClip, ProfessorClipLook>> = {
+  hello,
+  idle,
+  pocket,
+  yawn,
+  'to-bed': toBed,
+  'wake-up': wakeUp,
+};
 
-const REACHES = Object.values(PROFESSOR_CLIPS).flatMap(({ pixelsPerPoint, cells }) =>
-  cells.map(({ left, top, width, height }) => ({
+export const showsTheBed = (clip: ProfessorClip | undefined): boolean => clip === 'to-bed' || clip === 'wake-up';
+
+interface ClipBox {
+  readonly left: number;
+  readonly top: number;
+  readonly width: number;
+  readonly height: number;
+}
+
+export const clipBoxOf = (clips: readonly ProfessorClip[]): ClipBox => {
+  const reaches = clips.flatMap((clip) => {
+    const { pixelsPerPoint, cells } = PROFESSOR_CLIPS[clip];
+    return cells.map((cell) => ({
+      left: cell.left,
+      top: cell.top,
+      right: cell.left + cell.width / pixelsPerPoint,
+      bottom: cell.top + cell.height / pixelsPerPoint,
+    }));
+  });
+  const left = Math.floor(Math.min(...reaches.map((reach) => reach.left)));
+  const top = Math.floor(Math.min(...reaches.map((reach) => reach.top)));
+  return {
     left,
     top,
-    right: left + width / pixelsPerPoint,
-    bottom: top + height / pixelsPerPoint,
-  }))
-);
-
-export const CLIP_BOX = {
-  left: Math.floor(Math.min(...REACHES.map(({ left }) => left))),
-  top: Math.floor(Math.min(...REACHES.map(({ top }) => top))),
-  right: Math.ceil(Math.max(...REACHES.map(({ right }) => right))),
-  bottom: Math.ceil(Math.max(...REACHES.map(({ bottom }) => bottom))),
-} as const;
-
-export const fromTheFoot = ({ x, y }: Point): Point => ({
-  x: (x - 0.5) * PROFESSOR.width,
-  y: (y - 1) * PROFESSOR.height,
-});
+    width: Math.ceil(Math.max(...reaches.map(({ right }) => right))) - left,
+    height: Math.ceil(Math.max(...reaches.map(({ bottom }) => bottom))) - top,
+  };
+};
 
 export const NECK = { x: 320 / PICTURE.width, y: 372 / PICTURE.height } as const;
-export const ELBOW = { x: 472 / PICTURE.width, y: 491 / PICTURE.height } as const;
-export const PALM = { x: 560 / PICTURE.width, y: 398 / PICTURE.height } as const;
-export const POCKET = { x: 466 / PICTURE.width, y: 602 / PICTURE.height } as const;

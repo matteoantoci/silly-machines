@@ -1,9 +1,12 @@
 import { describe, expect, test } from 'vitest';
 import { placesOf } from '../../model/level-buttons';
 import { LEVELS } from '../../model/levels';
+import { PARTS, type Part } from '../../model/parts';
 import { picturesOf } from '../look';
 import { CLIPS } from '../look/clips';
+import { gripPicture, LIT_PICTURES, toyPicture } from '../look/held';
 import { lookOf } from '../look/look';
+import { PART_LOOKS } from '../look/parts';
 import { PLACE_LOOKS } from '../look/places';
 import { PROFESSOR, PROFESSOR_CLIPS } from '../look/professor';
 import { BED, BLANKET, LAMP_LIGHTS, ROOM, WINDOW_VIEW } from '../look/workshop';
@@ -17,7 +20,7 @@ test.each(placesOf(LEVELS))('the art of the %s has a file for its door and its o
 
 test('the art of the workshop has a file for every layer', () => {
   const { head, body, arm, nightCap } = PROFESSOR;
-  const layers = [WINDOW_VIEW, ROOM, ...LAMP_LIGHTS, BED, BLANKET, PROFESSOR, head, body, arm, nightCap].map(
+  const layers = [WINDOW_VIEW, ROOM, ...LAMP_LIGHTS, BED, BLANKET, head, body, arm, nightCap].map(
     ({ picture }) => picture
   );
 
@@ -25,13 +28,24 @@ test('the art of the workshop has a file for every layer', () => {
 });
 
 test.each(Object.entries(PROFESSOR_CLIPS))(
-  'the clip %s of the professor has a file, a cell for each frame, and starts and ends with the same picture',
+  'the clip %s of the professor has a file and a cell for each frame',
   (clip, { cells, frames }) => {
     expect(CLIP_FILES[`professor-${clip}`]).toBeDefined();
     expect(frames.filter(({ cell }) => cells[cell] === undefined)).toEqual([]);
-    expect(frames.at(-1)?.cell).toBe(frames[0]?.cell);
   }
 );
+
+test.each(['hello', 'idle', 'pocket'] as const)('the clip %s starts and ends with the same picture', (clip) => {
+  const { frames } = PROFESSOR_CLIPS[clip];
+
+  expect(frames.at(-1)?.cell).toBe(frames[0]?.cell);
+});
+
+test.each(Object.keys(PARTS) as Part[])('the %s has a file in his hand, in the air and on the floor', (part) => {
+  const names = [gripPicture(part), toyPicture(part), PART_LOOKS[part].picture, ...Object.values(LIT_PICTURES)];
+
+  expect(names.filter((name) => PICTURE_FILES[name] === undefined)).toEqual([]);
+});
 
 describe.each(LEVELS)('the art of $id', (level) => {
   test('has a file for every picture', () => {

@@ -19,3 +19,20 @@
   width: 100%;
   height: 100%;
 }
+
+.professor-shadow {
+  position: absolute;
+  left: 132px;
+  top: 354.5px;
+  width: 200px;
+  height: 31px;
+  border-radius: 50%;
+  background-color: rgba(96, 66, 36, 0.16);
+}
+
+.still-professor {
+  position: absolute;
+  inset: 0;
+  transform-origin: 212px 345px;
+  transform: translate(20px, 29px) scale(2.2);
+}

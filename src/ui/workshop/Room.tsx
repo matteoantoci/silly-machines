@@ -11,6 +11,7 @@ interface RoomProps {
   readonly professor: JSX.Element;
   readonly sky?: JSX.Element;
   readonly lamps?: Lamps;
+  readonly isBedInTheClip?: boolean;
   readonly children?: JSX.Element;
 }
 
@@ -25,7 +26,7 @@ export const Room = (props: RoomProps): JSX.Element => (
       )}
     </For>
     {props.children}
-    <Layer name="bed" look={BED} />
+    <Layer name={props.isBedInTheClip === true ? 'bed in-the-clip' : 'bed'} look={BED} />
     {props.professor}
   </>
 );

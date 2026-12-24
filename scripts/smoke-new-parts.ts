@@ -1,13 +1,13 @@
 import { setTimeout as wait } from 'node:timers/promises';
 import { PROGRESS_KEY } from '../src/shell/progress.ts';
-import { check, count, shoot, shows, tap, tapOn, UPRIGHT } from './smoke-page.ts';
+import { check, comes, count, shoot, shows, tap, tapOn, UPRIGHT } from './smoke-page.ts';
 import { closeParentArea, openParentArea } from './smoke-parent.ts';
 import { BACK, CASTLE_DOOR, IN_THE_SIDE_ZONE, numberAt } from './smoke-points.ts';
 import type { Page } from 'puppeteer-core';
 
 const MIDDLE = { x: 420, y: 200 } as const;
 const OPENING = '.level[data-phase="opening"]';
-const LONGEST_SCENE = 4000;
+const LONGEST_SCENE = 5000;
 const SLOW_START = 700;
 
 const seenParts = async (page: Page): Promise<string> =>
@@ -23,9 +23,10 @@ const openLevel1 = async (page: Page): Promise<void> => {
 const endsByItself = async (page: Page): Promise<void> => {
   await page.waitForSelector('.new-part[data-part="cheese"]');
   const start = Date.now();
+  check('new part: the professor acts', await comes(page, '.new-part[data-clip="pocket"]'));
   await page.waitForSelector('.new-part[data-part="cushion"]');
   const time = Date.now() - start;
-  check('new part: the scene ends by itself in 4 s', time < LONGEST_SCENE + SLOW_START, `${time} ms`);
+  check('new part: the scene ends by itself in 5 s', time < LONGEST_SCENE + SLOW_START, `${time} ms`);
   check('new part: the first part is seen', (await seenParts(page)) === '"cheese"');
 };
 

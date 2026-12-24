@@ -7,7 +7,7 @@ const LENSES = [
   { x: 380.4, y: 171 },
 ] as const;
 const RADIUS = 35.5;
-const MOUTH = { x: 326, top: 318, width: 27, height: 27 } as const;
+const MOUTH = { x: 326, y: 327.06, width: 21.74, height: 9.06 } as const;
 
 const curveOf = ({ x, y }: (typeof LENSES)[number], lids: number): string => {
   const edge = y - RADIUS * (1 - lids * (1.72 - 0.47 * lids));
@@ -34,29 +34,24 @@ const Lids = (props: { readonly lids: number }): JSX.Element => (
   </For>
 );
 
-const Mouth = (props: { readonly yawn: number }): JSX.Element => {
-  const height = (): number => 4 + (MOUTH.height - 4) * props.yawn;
-  const width = (): number => MOUTH.width * (0.75 + 0.25 * props.yawn);
-  const middle = (): number => MOUTH.top + height();
-  return (
-    <g>
-      <clipPath id="mouth">
-        <ellipse cx={MOUTH.x} cy={middle()} rx={width()} ry={height()} />
-      </clipPath>
-      <ellipse cx={MOUTH.x} cy={middle()} rx={width()} ry={height()} fill="#5b2420" />
-      <ellipse
-        cx={MOUTH.x}
-        cy={middle() + height()}
-        rx={width() * 0.75}
-        ry={height() * 0.75}
-        fill="#e0707c"
-        clip-path="url(#mouth)"
-      />
-    </g>
-  );
-};
+const OpenMouth = (): JSX.Element => (
+  <g>
+    <clipPath id="mouth">
+      <ellipse cx={MOUTH.x} cy={MOUTH.y} rx={MOUTH.width} ry={MOUTH.height} />
+    </clipPath>
+    <ellipse cx={MOUTH.x} cy={MOUTH.y} rx={MOUTH.width} ry={MOUTH.height} fill="#5b2420" />
+    <ellipse
+      cx={MOUTH.x}
+      cy={MOUTH.y + MOUTH.height}
+      rx={MOUTH.width * 0.75}
+      ry={MOUTH.height * 0.75}
+      fill="#e0707c"
+      clip-path="url(#mouth)"
+    />
+  </g>
+);
 
-export const LidsAndMouth = (props: { readonly lids: number; readonly yawn: number }): JSX.Element => (
+export const LidsAndMouth = (props: { readonly lids: number; readonly isMouthOpen: boolean }): JSX.Element => (
   <svg class="lids-and-mouth" viewBox="0 0 607 829">
     <linearGradient id="lid" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#c98f6e" />
@@ -65,8 +60,8 @@ export const LidsAndMouth = (props: { readonly lids: number; readonly yawn: numb
     <Show when={props.lids > 0}>
       <Lids lids={props.lids} />
     </Show>
-    <Show when={props.yawn > 0}>
-      <Mouth yawn={props.yawn} />
+    <Show when={props.isMouthOpen}>
+      <OpenMouth />
     </Show>
   </svg>
 );

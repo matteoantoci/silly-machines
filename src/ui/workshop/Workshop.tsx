@@ -1,8 +1,11 @@
 import { onSettled } from 'solid-js';
 import { openUpdateWindow } from '../../shell/update';
 import { ParentEntry } from '../parent/ParentEntry';
+import { WORKSHOP_CLIPS } from '../professor/acting';
 import { ActingProfessor } from '../professor/ActingProfessor';
 import { createActor } from '../professor/actor';
+import { STANDING } from '../professor/pose';
+import { Professor } from '../professor/Professor';
 import { Points } from '../stage/Points';
 import { createDoorKeeper, InvitingDoors } from './InvitingDoors';
 import { Room } from './Room';
@@ -39,7 +42,13 @@ export const Workshop = (props: WorkshopProps): JSX.Element => {
   return (
     <div class="workshop" onPointerDown={answer}>
       <Points stage={props.stage}>
-        <Room professor={<ActingProfessor actor={professor} stage={props.stage} />}>
+        <Room
+          professor={
+            <ActingProfessor clips={WORKSHOP_CLIPS} picture={professor.picture()} stage={props.stage}>
+              <Professor pose={STANDING} />
+            </ActingProfessor>
+          }
+        >
           <InvitingDoors places={props.places} keeper={keeper} />
         </Room>
       </Points>

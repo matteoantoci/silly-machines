@@ -12,7 +12,12 @@ const STIR = 1700;
 const digits = async (page: Page): Promise<string> =>
   page.$eval('.screen', ({ textContent }) => textContent.replaceAll(/\D/gu, ''));
 
-const openTheLastLevel = async (page: Page, url: string): Promise<void> => {
+const clipIn = (scene: string, clip: string): string => `${scene} .professor-clip[data-clip="${clip}"]`;
+
+const isSeen = async (page: Page, selector: string): Promise<boolean> =>
+  page.$eval(selector, (element) => getComputedStyle(element).visibility === 'visible');
+
+export const openTheLastLevel = async (page: Page, url: string): Promise<void> => {
   await startWith(page, url, NEARLY_USED);
   await shows(page, '.workshop');
   await tap(page, [CASTLE_DOOR]);
@@ -34,12 +39,18 @@ const watchTheSunset = async (page: Page): Promise<void> => {
 
 const watchTheGoodbye = async (page: Page): Promise<void> => {
   await tap(page, [BACK]);
-  check('scenes: he puts on his night cap', await comes(page, '.workshop-goodbye .professor .night-cap'));
+  check('scenes: he yawns and puts on his night cap', await comes(page, clipIn('.workshop-goodbye', 'yawn')));
+  check('scenes: the bed of the room shows in the yawn', await isSeen(page, '.workshop-goodbye .bed'));
   check('scenes: the goodbye shows no number', (await digits(page)) === '');
-  check('scenes: he goes under his blanket', await comes(page, '.workshop-goodbye .blanket'));
+  check('scenes: he goes to bed', await comes(page, clipIn('.workshop-goodbye', 'to-bed')));
+  check('scenes: only the bed of the clip shows', !(await isSeen(page, '.workshop-goodbye .bed')));
   check('scenes: the lamps are still on', (await count(page, '.lamp-light.off')) === 0);
   await tap(page, [CASTLE_DOOR, PROFESSOR_IN_BED]);
   check('scenes: the lamps go off after it', await comes(page, '.workshop-goodbye .lamp-light.off'));
+  check(
+    'scenes: he sleeps under the blanket of the room',
+    (await isSeen(page, '.workshop-goodbye .blanket')) && (await isSeen(page, '.workshop-goodbye .bed'))
+  );
   await shoot(page, 'scene-goodbye');
   check('scenes: the night follows', await isNight(page));
 };
@@ -59,7 +70,11 @@ const watchTheWakeUp = async (page: Page, url: string): Promise<void> => {
   await startWith(page, url, READY_TO_WAKE);
   check('scenes: the dawn shows in the window', await shows(page, '.window-sky[data-sky="dawn"]:not(.away)'));
   await tap(page, [NEXT_TO_THE_BED]);
-  check('scenes: a tap next to the bed wakes him too', await comes(page, '.workshop-wake-up .professor-body'));
+  check('scenes: a tap next to the bed wakes him too', await comes(page, clipIn('.workshop-wake-up', 'wake-up')));
+  check(
+    'scenes: only the bed of the clip shows in the wake-up',
+    !(await isSeen(page, '.workshop-wake-up .bed')) && !(await isSeen(page, '.workshop-wake-up .blanket'))
+  );
   check('scenes: the lamps go on', await comes(page, '.workshop-wake-up .lamp-light:not(.off)'));
   check('scenes: her tap opens the Castle again', await shows(page, '.workshop .door'));
 };

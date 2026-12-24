@@ -11,6 +11,10 @@
   position: absolute;
 }
 
+.layer.in-the-clip {
+  visibility: hidden;
+}
+
 .blanket-bump {
   position: absolute;
   left: 0;

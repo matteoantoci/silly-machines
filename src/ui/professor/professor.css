@@ -2,14 +2,6 @@
   position: absolute;
 }
 
-.professor .squash {
-  position: absolute;
-  inset: 0;
-  transform-origin: 50% 100%;
-}
-
-.professor .arm-window,
-.professor-body,
 .professor-head,
 .professor .lids-and-mouth {
   position: absolute;

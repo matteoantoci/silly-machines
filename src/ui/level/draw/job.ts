@@ -12,7 +12,7 @@ const KICK_SECONDS = 1.6;
 const FALL_SECONDS = 0.45;
 const SLIDE_AT = 0.25;
 const PRESSED_SHARE = 0.18;
-const STANDS: Readonly<Record<Part, { readonly x: number; readonly size: number }>> = {
+export const STANDS: Readonly<Record<Part, { readonly x: number; readonly size: number }>> = {
   cushion: { x: 0, size: 0.86 },
   cheese: { x: 0, size: 0.86 },
   fan: { x: -14, size: 0.88 },
