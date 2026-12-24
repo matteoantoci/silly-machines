@@ -6,6 +6,7 @@ export const RESET_SECONDS = 0.5;
 
 export const startReset = (state: LevelState, now: number, runsAgain: boolean): LevelState => ({
   ...state,
+  buildingSince: null,
   phase: { kind: 'reset', startedAt: now, from: state.run.positionsAt(state.run.seconds), runsAgain },
 });
 

@@ -28,6 +28,7 @@ export interface LevelState {
   readonly lastRun: LastRun | null;
   readonly stop: number | null;
   readonly quietSince: number;
+  readonly buildingSince: number | null;
   readonly menu: { readonly gap: number; readonly openedAt: number } | null;
   readonly phase: Phase;
 }

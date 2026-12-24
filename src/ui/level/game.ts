@@ -12,6 +12,7 @@ import {
 } from '../../model/level-state';
 import { recordRunTime } from '../readout/run-time';
 import { startClock } from './clock';
+import { actionCue } from './draw/idle';
 import { createPainter } from './draw/scene';
 import { createSurface } from './surface';
 import type { Cue } from '../../model/cue';
@@ -66,6 +67,23 @@ const hasNews = (before: LevelState, after: LevelState): boolean =>
   before.stop !== after.stop ||
   before.menu !== after.menu;
 
+const describeNews = (canvas: HTMLCanvasElement, before: LevelState, after: LevelState): void => {
+  if (hasNews(before, after)) {
+    describeState(canvas, after);
+  }
+};
+
+const createActionSounds = (onCue: LevelEvents['onCue']): ((state: LevelState, now: number) => void) => {
+  let before = 0;
+  return (state, now) => {
+    const cue = actionCue(state, before, now);
+    before = now;
+    if (cue) {
+      onCue(cue);
+    }
+  };
+};
+
 const openWithWish = ({ level, placement, isLast }: Start): LevelState => {
   const opened = performance.now();
   const state = showWish(openLevel(level, placement, isLast), 0);
@@ -82,9 +100,7 @@ export const startGame = (start: Start, art: Art): Game => {
     const before = state;
     ({ state } = step);
     step.cues.forEach(onCue);
-    if (hasNews(before, state)) {
-      describeState(canvas, state);
-    }
+    describeNews(canvas, before, state);
     if (state.placement !== before.placement) {
       onPlacement(state.placement);
     }
@@ -93,12 +109,14 @@ export const startGame = (start: Start, art: Art): Game => {
     }
   };
   describeState(canvas, state);
+  const hearActions = createActionSounds(onCue);
   const clock = startClock((now) => {
     take(tickLevel(state, now));
     if (!isWon && hasWon(state, now)) {
       isWon = true;
       onWin();
     }
+    hearActions(state, now);
     surface.draw(state, now);
     describeHint(canvas, hintNow(state, now));
   });

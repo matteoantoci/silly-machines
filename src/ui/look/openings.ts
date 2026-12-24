@@ -1,3 +1,4 @@
+import type { Cue } from '../../model/cue';
 import type { Character, Level, Point } from '../../model/level';
 import type { Wish } from '../../model/wishes';
 
@@ -18,6 +19,7 @@ export interface Tickle {
 export interface OpeningLook {
   readonly poses: readonly OpeningPose[];
   readonly tickle: Tickle | null;
+  readonly sound?: Cue;
 }
 
 type OpeningId = `${Character} ${Wish}`;
@@ -83,6 +85,7 @@ export const OPENINGS: Readonly<Partial<Record<OpeningId, OpeningLook>>> = {
         { x: 1.04, y: 0.53, angle: 0 },
       ],
     },
+    sound: { at: 0, sound: 'squeak', gain: 0.4, delay: 0.3 },
   },
   'dragon tissues': {
     poses: [

@@ -1,4 +1,5 @@
 import { along, ease } from '../../model/ease';
+import { doorAt, PROFESSOR_FOOT } from '../look/workshop';
 import { capOffAt } from '../professor/cap';
 import { ASLEEP, STANDING, type ProfessorPose } from '../professor/pose';
 import { bounce, hop, shareOf } from './hop';
@@ -14,7 +15,8 @@ const LANDED_AT = 3.05;
 const LAMPS_ON_AT = [3.2, 3.5] as const;
 const CAP_OFF_AT = 3.7;
 const OUT_OF_THE_BED = { from: ASLEEP.at, to: STANDING.at, height: 66 } as const;
-const THE_FIRST_DOOR = { x: 106, y: -118 } as const;
+const DOOR = doorAt(0, 1);
+const THE_FIRST_DOOR = { x: DOOR.x - PROFESSOR_FOOT.x, y: DOOR.y - PROFESSOR_FOOT.y } as const;
 
 const lidsAt = (t: number): number =>
   along(t, [

@@ -26,6 +26,7 @@ export const openLevel = (level: Level, placement: Placement, isLast = false): L
     lastRun: null,
     stop: null,
     quietSince: 0,
+    buildingSince: 0,
     menu: null,
     phase: { kind: 'build' },
   };

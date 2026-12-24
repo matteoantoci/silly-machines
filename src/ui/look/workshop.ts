@@ -1,3 +1,4 @@
+import { DOOR_SIZE } from './doors';
 import type { Point } from '../../model/level';
 
 export interface LayerLook {
@@ -23,6 +24,17 @@ export const BLANKET: LayerLook = { picture: 'blanket', left: 57.6, top: 248.9, 
 
 export const PROFESSOR_FOOT: Point = { x: 212, y: 345 };
 
-const DOORS = { first: 318, step: 104, middle: 227 } as const;
+const DOORS = { left: 274, right: 778, middle: 422, base: 345, gap: 16, widest: 133 } as const;
 
-export const doorAt = (index: number): Point => ({ x: DOORS.first + index * DOORS.step, y: DOORS.middle });
+export interface DoorPlace extends Point {
+  readonly width: number;
+  readonly height: number;
+}
+
+export const doorAt = (index: number, count: number): DoorPlace => {
+  const gaps = (count - 1) * DOORS.gap;
+  const width = Math.min(DOORS.widest, (DOORS.right - DOORS.left - gaps) / count);
+  const height = (width * DOOR_SIZE.height) / DOOR_SIZE.width;
+  const left = Math.max(DOORS.left, DOORS.middle - (count * width + gaps) / 2);
+  return { x: left + index * (width + DOORS.gap) + width / 2, y: DOORS.base - height / 2, width, height };
+};

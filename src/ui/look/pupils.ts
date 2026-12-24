@@ -16,3 +16,10 @@ export const lookFrom = ({ pupil }: EyesLook, eye: Point, focus: Point | null): 
   const reach = pupil.reach / (Math.hypot(right, down) || 1);
   return { x: right * reach, y: down * reach * 0.8 };
 };
+
+export interface LidLook {
+  readonly width: number;
+  readonly height: number;
+  readonly colour: string;
+  readonly edge: string;
+}

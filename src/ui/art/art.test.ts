@@ -12,7 +12,7 @@ import { CLIP_FILES, PICTURE_FILES } from './files';
 test.each(placesOf(LEVELS))('the art of the %s has a file for its door and its outside', (place) => {
   const { door, outside } = lookOf(PLACE_LOOKS, place);
 
-  expect([door, outside.sky, outside.wall].filter((name) => PICTURE_FILES[name] === undefined)).toEqual([]);
+  expect([door.picture, outside.sky, outside.wall].filter((name) => PICTURE_FILES[name] === undefined)).toEqual([]);
 });
 
 test('the art of the workshop has a file for every layer', () => {

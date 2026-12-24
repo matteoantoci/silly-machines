@@ -2,9 +2,9 @@ import { setTimeout as wait } from 'node:timers/promises';
 import { GO } from '../src/model/stage.ts';
 import { winCastle3 } from './smoke-level.ts';
 import { heardIn, hears, keepsDecoded, recordLoops, type Heard } from './smoke-loops.ts';
-import { check, reaches, shoot, shows, tap, tapOn } from './smoke-page.ts';
+import { check, count, reaches, shoot, shows, tap, tapOn } from './smoke-page.ts';
 import { openParentArea } from './smoke-parent.ts';
-import { BACK, CASTLE_DOOR, EMPTY_WALL, numberAt } from './smoke-points.ts';
+import { BACK, CASTLE_DOOR, EMPTY_WALL, numberAt, SIGN } from './smoke-points.ts';
 import { finishLevels, openCastle3 } from './smoke-progress.ts';
 import type { Page } from 'puppeteer-core';
 
@@ -18,6 +18,15 @@ const startMusic = async (page: Page): Promise<void> => {
   check('music: no loop before the first tap', isSilent(await heardIn(page)));
   await tap(page, [EMPTY_WALL]);
   check('music: the first tap starts one loop', await hears(page, ({ loops }) => /^\d+$/u.test(loops)));
+};
+
+const knockOnTheDoor = async (page: Page): Promise<void> => {
+  const { sounds } = await heardIn(page);
+  await tap(page, [EMPTY_WALL]);
+  check('sounds: a tap beside the door makes a sound', await hears(page, (heard) => heard.sounds > sounds));
+  await tap(page, [SIGN]);
+  check('sounds: a tap on the sign makes a sound', await hears(page, (heard) => heard.sounds > sounds + 1));
+  check('a tap beside the door opens nothing', (await count(page, '.workshop .door')) === 1);
 };
 
 const changePlaces = async (page: Page): Promise<void> => {
@@ -118,6 +127,7 @@ const open = async (page: Page, url: string): Promise<void> => {
 export const musicChecks = async (page: Page, url: string): Promise<void> => {
   await open(page, url);
   await startMusic(page);
+  await knockOnTheDoor(page);
   await changePlaces(page);
   const { most } = await heardIn(page);
   check('music: two loops never play together', most === 1, `${most}`);

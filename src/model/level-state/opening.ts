@@ -11,4 +11,5 @@ export const startBuilding = (state: LevelState, now: number): LevelState => ({
   ...state,
   phase: { kind: 'build' },
   quietSince: now,
+  buildingSince: now,
 });

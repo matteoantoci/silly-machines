@@ -1,3 +1,4 @@
+import { placesOf } from '../src/model/level-buttons.ts';
 import { LEVELS_PER_PLACE, nameOf } from '../src/model/level.ts';
 import { LEVELS } from '../src/model/levels/index.ts';
 import { PLATE } from '../src/model/stage.ts';
@@ -8,7 +9,7 @@ import type { Part } from '../src/model/parts.ts';
 
 const NUMBERS = { left: 107, top: 179, right: 126, down: 116, columns: LEVELS_PER_PLACE / 2 } as const;
 
-export const CASTLE_DOOR = doorAt(0);
+export const CASTLE_DOOR: Point = doorAt(0, placesOf(LEVELS).length);
 export const SIGN: Point = { x: 500, y: 80 };
 export const PROFESSOR_IN_BED: Point = { x: 90, y: 260 };
 export const BACK: Point = { x: 70, y: 25 };

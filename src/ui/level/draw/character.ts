@@ -3,8 +3,9 @@ import { CHARACTERS, type CharacterLook } from '../../look/characters';
 import { lookOf } from '../../look/look';
 import { OPENINGS, openingId } from '../../look/openings';
 import { clamp, fillDisc, shade, stand, within, type Brush } from './brush';
-import { drawTickle, openingTime, poseAt } from './opening';
-import { drawPupils } from './pupils';
+import { stillPoseAt } from './idle';
+import { drawTickle } from './opening';
+import { drawLids, drawPupils } from './pupils';
 import { drawSoap } from './soap';
 import type { Point } from '../../../model/level';
 import type { Clip } from '../../art';
@@ -58,20 +59,21 @@ const lookNow = ({ state, ending }: Scene): CharacterLook => {
 const drawStillPose = (brush: Brush, scene: Scene, foot: Point): void => {
   const { state, focus, now, ending } = scene;
   const look = lookNow(scene);
-  const { poses, tickle } = lookOf(OPENINGS, openingId(state.level));
-  const t = openingTime(state, now);
-  const { angle, stretch, right, up } = poseAt(t === null ? [] : poses, t ?? 0);
-  const isIdle = state.phase.kind === 'build' || t !== null;
-  const isStaring = ending.seconds === null ? isIdle && t === null && Math.sin(now * 0.7) <= 0.6 : ending.seconds > 0;
-  const scale = [1, stretch * (1 + 0.008 * Math.sin(now * 2))] as const;
+  const { tickle } = lookOf(OPENINGS, openingId(state.level));
+  const { angle, stretch, right, up, breath, lids, scene: action } = stillPoseAt(state, now);
+  const isBuilding = state.phase.kind === 'build';
+  const isIdle = isBuilding || state.phase.kind === 'opening';
+  const isStaring = ending.seconds === null ? isBuilding && Math.sin(now * 0.7) <= 0.6 : ending.seconds > 0;
+  const scale = [1 - breath / 2, stretch * (1 + breath)] as const;
   within(brush, { x: foot.x + right, y: foot.y - up, angle, scale }, () => {
     stand(brush, look);
     drawPupils(brush, look, isStaring ? null : { x: focus.x - foot.x, y: focus.y - foot.y });
+    drawLids(brush, look, lids);
     if (isIdle) {
       drawNoseBubble(brush, look, now);
     }
-    if (t !== null && tickle) {
-      drawTickle(brush, tickle, { look, t });
+    if (action !== null && tickle) {
+      drawTickle(brush, tickle, { look, t: action });
     }
   });
 };

@@ -6,7 +6,6 @@ import { NightTitle } from '../night/NightTitle';
 import { WakeUp } from '../night/WakeUp';
 import { Workshop } from '../workshop/Workshop';
 import type { Cue } from '../../model/cue';
-import type { Place } from '../../model/level';
 import type { Routes } from '../routes';
 import type { StageHandle } from '../stage/Stage';
 import type { SessionController } from './controller';
@@ -16,7 +15,6 @@ interface WorkshopRouteProps {
   readonly routes: Routes;
   readonly session: SessionController;
   readonly stage: StageHandle;
-  readonly onOpen: (place: Place) => void;
   readonly onCue: (cue: Cue) => void;
 }
 
@@ -29,7 +27,8 @@ export const WorkshopRoute = (props: WorkshopRouteProps): JSX.Element => {
         <Workshop
           places={places}
           stage={stage}
-          onOpen={props.onOpen}
+          onOpen={routes.openPlace}
+          onCue={onCue}
           onParent={routes.openParentArea}
           onShown={session.showWorkshop}
         />
