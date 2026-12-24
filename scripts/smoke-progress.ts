@@ -117,6 +117,21 @@ export const firstLevelChecks = async (page: Page, url: string): Promise<void> =
   await tapTheDoorTwice(page);
 };
 
+export const almostFinishedChecks = async (page: Page, url: string): Promise<void> => {
+  await finishLevels(page, LEVELS.length - 1);
+  await page.goto(url, { waitUntil: 'networkidle2' });
+  await shows(page, '.workshop');
+  check('a door with an open level has no crown', (await count(page, '.crown')) === 0);
+};
+
+export const finishedChecks = async (page: Page, url: string): Promise<void> => {
+  await finishLevels(page, LEVELS.length);
+  await page.goto(url, { waitUntil: 'networkidle2' });
+  check('a door with 12 finished levels has a crown', await shows(page, '.door[data-place="castle"] .crown'));
+  await wait(2 * LONGEST_POP);
+  await shoot(page, 'crown');
+};
+
 const playAgain = async (page: Page): Promise<void> => {
   await tap(page, [numberAt(3)]);
   await shows(page, '.arrow.back');

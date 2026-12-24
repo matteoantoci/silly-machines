@@ -4,6 +4,7 @@ import { inGroup, report } from './smoke-page.ts';
 export type Group = (url: string) => Promise<void>;
 
 const AT_ONCE = Number(process.env['SMOKE_AT_ONCE'] ?? availableParallelism());
+const [PART = 1, PARTS = 1] = (process.env['SMOKE_PART'] ?? '1/1').split('/').map(Number);
 
 const inSeconds = (ms: number): string => `${(ms / 1000).toFixed(1)} s`;
 
@@ -20,7 +21,7 @@ export const runGroups = async (
   names: readonly string[],
   url: string
 ): Promise<void> => {
-  const waiting = choose(groups, names);
+  const waiting = choose(groups, names).filter((_, i) => i % PARTS === PART - 1);
   const started = performance.now();
   const work = async (): Promise<void> => {
     const next = waiting.shift();

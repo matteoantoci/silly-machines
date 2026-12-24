@@ -12,7 +12,7 @@ import { offlineChecks, updateChecks } from './smoke-offline.ts';
 import { watchErrors } from './smoke-page.ts';
 import { parentChecks, parentUprightChecks, resetChecks } from './smoke-parent.ts';
 import { missingClipChecks, professorChecks } from './smoke-professor.ts';
-import { firstLevelChecks } from './smoke-progress.ts';
+import { almostFinishedChecks, finishedChecks, firstLevelChecks } from './smoke-progress.ts';
 import { saveCodeChecks } from './smoke-save-code.ts';
 import { sceneChecks, sceneUprightChecks } from './smoke-scenes.ts';
 import { secondWishChecks } from './smoke-second-wishes.ts';
@@ -38,31 +38,33 @@ const GROUPS: Readonly<Record<string, Group>> = {
   'castle-3': onPage(castle3Checks),
   'sound-switches': onPage(switchChecks),
   'second-wishes': onPage(secondWishChecks),
-  'harder-levels': onPage(harderLevelChecks),
-  'first-levels': onPage(firstLevelChecks),
   parent: onPage(parentChecks),
-  'no-end': onPage(noEndChecks),
+  'night-music': onPage(nightMusicChecks),
+  'harder-levels': onPage(harderLevelChecks),
   'last-level': onPage(lastLevelChecks),
+  'no-end': onPage(noEndChecks),
+  'first-levels': onPage(firstLevelChecks),
   'save-code': onPage(saveCodeChecks),
   reset: onPage(resetChecks),
-  scenes: onPage(sceneChecks),
+  'missing-clips': missingClipChecks,
+  update: updateChecks,
   night: onPage(nightChecks),
-  sessions: onPage(sessionChecks),
-  professor: onPage(professorChecks),
+  scenes: onPage(sceneChecks),
   'new-part': onPage(newPartChecks),
   upright: onPage(uprightChecks),
-  'night-music': onPage(nightMusicChecks),
-  music: onPage(musicChecks),
-  'parent-upright': onPage(parentUprightChecks),
   offline: offlineChecks,
-  update: updateChecks,
+  sessions: onPage(sessionChecks),
   'offline-state': offlineStateChecks,
-  'offline-complete': completeOfflineChecks,
   'offline-updated': completeUpdateChecks,
+  music: onPage(musicChecks),
+  'offline-complete': completeOfflineChecks,
+  'parent-upright': onPage(parentUprightChecks),
   'scenes-upright': onPage(sceneUprightChecks),
+  professor: onPage(professorChecks),
   'new-part-upright': onPage(newPartUprightChecks),
   'night-update': nightUpdateChecks,
-  'missing-clips': missingClipChecks,
+  finished: onPage(finishedChecks),
+  'almost-finished': onPage(almostFinishedChecks),
 };
 
 await withServer('smoke', async (url) => runGroups(GROUPS, process.argv.slice(2), url));
