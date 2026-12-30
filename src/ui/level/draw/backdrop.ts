@@ -1,7 +1,7 @@
-import { BUTTON } from '../../../model/piece-sizes';
 import { backgroundOf } from '../../look';
 import { fillBox, fillDisc, line, shade, style, type Brush } from './brush';
-import { DARK_WOOD, LIGHT_WOOD, MAT_RED, METAL, POWER, WOOD_SHADOW } from './colours';
+import { drawButtonPost } from './button';
+import { DARK_WOOD, LIGHT_WOOD, MAT_RED, POWER, WOOD_SHADOW } from './colours';
 import { drawPlank } from './plank';
 import { drawWater } from './tub';
 import { drawWall } from './wall';
@@ -67,9 +67,6 @@ const drawMat = (brush: Brush, { x, base, width }: Mat): void => {
   fillBox(brush, { x: x - width / 2 + 8, y: base - 1.5, width: width - 16, height: 3, round: 1.5 }, POWER);
 };
 
-const drawButtonPost = (brush: Brush, { x, base }: Extract<Piece, { kind: 'button' }>): void =>
-  fillBox(brush, { x, y: base - BUTTON.height, width: BUTTON.post, height: BUTTON.height, round: 3 }, METAL);
-
 const drawNothing = (): void => undefined;
 
 type DrawStill<Kind extends Piece['kind']> = (brush: Brush, piece: Extract<Piece, { kind: Kind }>) => void;
@@ -80,7 +77,7 @@ const DRAW_STILL: { readonly [Kind in Piece['kind']]: DrawStill<Kind> } = {
   wall: drawWall,
   tub: drawWater,
   mat: drawMat,
-  button: drawButtonPost,
+  button: (brush, { x, base }) => drawButtonPost(brush, { x, y: base }),
   ball: drawNothing,
   dominoes: drawNothing,
   cart: drawNothing,

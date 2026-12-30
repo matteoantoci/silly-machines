@@ -3,38 +3,40 @@ import { onRamp, type Level } from '../level';
 
 const RAMP = { from: { x: 58, y: 70 }, to: { x: 146, y: 90 } } as const;
 const BALL = 11;
-const AFTER_BUTTON = ['teddy', 'gap-2'] as const;
+const AFTER_BUTTON = ['steel', 'teddy', 'gap-2'] as const;
 
 export const castle18: Level = {
   id: 'castle-18',
   character: 'ghost',
   wish: 'teddy',
   ending: ghostTrampoline,
-  menu: ['fan', 'cushion', 'cheese', 'boot'],
+  menu: ['fan', 'boot', 'cheese', 'magnet'],
   gaps: [
-    { x: 195, base: 234, starts: 'touch', passed: { mover: 'ball', beyond: 301 }, alive: ['ball', ...AFTER_BUTTON] },
     {
-      x: 359,
-      base: 314,
+      x: 194,
+      base: 165,
       starts: 'touch',
       passed: { mover: 'ball', touches: 'button' },
       alive: ['ball', ...AFTER_BUTTON],
     },
-    { x: 328, base: 140, starts: 'power', passed: { mover: 'teddy', touches: 'mat' }, alive: [] },
+    { x: 494, base: 192, starts: 'power', passed: { mover: 'steel', beyond: 452 }, alive: AFTER_BUTTON },
+    { x: 482, base: 338, starts: 'touch', passed: { mover: 'teddy', touches: 'mat' }, alive: ['steel', 'teddy'] },
   ],
   pieces: [
     { kind: 'ramp', ...RAMP },
-    { kind: 'shelf', left: 147, right: 240, y: 234 },
-    { kind: 'shelf', left: 311, right: 407, y: 314 },
-    { kind: 'shelf', left: 500, right: 532, y: 275 },
-    { kind: 'button', id: 'button', x: 512, base: 275 },
-    { kind: 'wall', left: 270, right: 282, top: 114, base: 149 },
-    { kind: 'shelf', left: 282, right: 439, y: 140 },
-    { kind: 'wall', left: 439, right: 451, top: 131, base: 149 },
+    { kind: 'shelf', left: 148, right: 252, y: 165 },
+    { kind: 'wall', left: 242, right: 252, top: 153, base: 165 },
+    { kind: 'ramp', from: { x: 270, y: 236 }, to: { x: 302, y: 252 } },
+    { kind: 'shelf', left: 302, right: 358, y: 252 },
+    { kind: 'button', id: 'button', x: 334, base: 252 },
+    { kind: 'wall', left: 302, right: 312, top: 54, base: 170 },
+    { kind: 'shelf', left: 302, right: 356, y: 170 },
+    { kind: 'shelf', left: 480, right: 524, y: 192 },
     { kind: 'ball', id: 'ball', ...onRamp(RAMP, 15, BALL), radius: BALL, isHeld: true },
-    { kind: 'wish', id: 'teddy', x: 395, base: 140 },
-    { kind: 'tub', id: 'tub', left: 225, right: 309, base: 338 },
-    { kind: 'tub', id: 'second-tub', left: 409, right: 646, base: 338 },
+    { kind: 'ball', id: 'steel', x: 334, y: 157, radius: 13, isHeld: false, isSteel: true },
+    { kind: 'tub', id: 'tub', left: 310, right: 434, base: 338 },
+    { kind: 'wall', left: 598, right: 642, top: 300, base: 338 },
+    { kind: 'wish', id: 'teddy', x: 620, base: 300 },
     { kind: 'mat', id: 'mat', x: 690, base: 338, width: 66 },
     {
       kind: 'character',
@@ -46,9 +48,9 @@ export const castle18: Level = {
       ],
     },
   ],
-  links: [{ button: 'button', to: 'gap-2', wire: 'M521 278 C552 262 520 206 460 192 S332 192 328 144' }],
-  watch: ['teddy', 'ball'],
+  links: [{ button: 'button', to: 'gap-1', wire: 'M343 255 C372 266 420 262 446 240 S482 222 494 196' }],
+  watch: ['teddy', 'steel', 'ball'],
   goal: { mover: 'teddy', target: 'mat' },
-  solutions: [['fan', 'cushion', 'boot']],
-  way: ['ball', { x: 514, y: 238 }, { x: 328, y: 104 }, 'teddy'],
+  solutions: [['cheese', 'magnet', 'boot']],
+  way: ['ball', { x: 330, y: 240 }, 'steel', 'teddy'],
 };

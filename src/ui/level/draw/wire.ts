@@ -44,19 +44,25 @@ const drawSpark = (brush: Brush, { end }: Wire, share: number): void => {
   }
 };
 
+const isAtWork = (moment: Moment | null, id: string): boolean =>
+  moment !== null && (moment.run.windAt.has(id) || moment.run.pullAt.has(id));
+
+export const drawLit = ({ c }: Brush, { path, length }: Wire, share: number): void => {
+  c.save();
+  style(c, { strokeStyle: POWER, lineWidth: 5 });
+  c.setLineDash([length * clamp(share), length * 2]);
+  c.stroke(path);
+  c.restore();
+};
+
 export const drawPower = (brush: Brush, wire: Wire, moment: Moment | null): void => {
-  const { c } = brush;
   const since = (moment?.t ?? 0) - (moment?.run.pressedAt.get(wire.link.button) ?? Infinity);
   if (since <= 0) {
     return;
   }
-  c.save();
-  style(c, { strokeStyle: POWER, lineWidth: 5 });
-  c.setLineDash([wire.length * clamp(since / WIRE_SECONDS), wire.length * 2]);
-  c.stroke(wire.path);
-  c.restore();
+  drawLit(brush, wire, since / WIRE_SECONDS);
   const spark = (since - WIRE_SECONDS) / SPARK_SECONDS;
-  if (spark > 0 && spark < 1 && moment?.run.windAt.has(wire.link.to) !== true) {
+  if (spark > 0 && spark < 1 && !isAtWork(moment, wire.link.to)) {
     drawSpark(brush, wire, spark);
   }
 };

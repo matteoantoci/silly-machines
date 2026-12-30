@@ -1,7 +1,7 @@
 import { PARTS, type Part } from '../../../model/parts';
 import { drawBall } from './ball';
 import { clamp, within, type Brush } from './brush';
-import { PINK } from './colours';
+import { PINK, STEEL } from './colours';
 import { drawPart, REST, swingAt, type Work } from './part';
 import type { Cue } from '../../../model/cue';
 
@@ -11,12 +11,17 @@ const SLIDE_SECONDS = 1.6;
 const KICK_SECONDS = 1.6;
 const FALL_SECONDS = 0.45;
 const SLIDE_AT = 0.25;
+const PULL_LOOP = 2.2;
+const PULL_AT = 0.5;
+const BLOW_WAIT = 0.5;
+const HOLDS_FOR = 1;
 const PRESSED_SHARE = 0.18;
 export const STANDS: Readonly<Record<Part, { readonly x: number; readonly size: number }>> = {
   cushion: { x: 0, size: 0.86 },
   cheese: { x: 0, size: 0.86 },
   fan: { x: -14, size: 0.88 },
   boot: { x: -10, size: 0.8 },
+  magnet: { x: 10, size: 0.9 },
 };
 
 export const drawStanding = (
@@ -49,7 +54,7 @@ const drawSlide = (brush: Brush, now: number): void => {
 };
 
 const drawBlow = (brush: Brush, now: number): void =>
-  drawStanding(brush, 'fan', { work: { ...REST, spin: now * 18, wind: 1 } });
+  drawStanding(brush, 'fan', { work: { ...REST, spin: Math.max(0, now) * 18, wind: clamp(now * 4) } });
 
 const drawKick = (brush: Brush, now: number): void => {
   const t = now % KICK_SECONDS;
@@ -62,6 +67,21 @@ const drawKick = (brush: Brush, now: number): void => {
     drawBall(brush, { ...spot, radius: BALL, angle: fly * 9 }, PINK);
   });
 };
+
+const drawPull = (brush: Brush, now: number): void => {
+  const t = now % PULL_LOOP;
+  const since = t - PULL_AT;
+  const near = clamp(since / 0.45) ** 2;
+  const falling = Math.max(0, since - HOLDS_FOR);
+  const strength = since > 0 ? clamp((HOLDS_FOR - since) * 8 + 1) : 0;
+  drawStanding(brush, 'magnet', { work: { ...REST, pull: strength, pulling: Math.max(0, since) } });
+  within(brush, { alpha: clamp((PULL_LOOP - t) * 5) * clamp(t * 6) }, () => {
+    const spot = { x: -40 + near * 28, y: Math.min(-BALL, -BALL - near * 36 + falling ** 2 * 320) };
+    drawBall(brush, { ...spot, radius: BALL, angle: -near * 2 }, STEEL);
+  });
+};
+
+const poweredCues = (part: Part): readonly Cue[] => PARTS[part].reactions.power?.cues ?? [];
 
 const touchCues = (part: Part): readonly Cue[] => PARTS[part].reactions.touch?.cues ?? [];
 
@@ -91,7 +111,17 @@ export const JOBS: Readonly<Record<Part, Job>> = {
     draw: drawSlide,
     show: { from: 0, until: 1.4, speed: 0.85, touchedAt: SLIDE_AT, cues: [{ at: 0, sound: 'roll', seconds: 0.8 }] },
   },
-  fan: { draw: drawBlow, show: { from: 0, until: 1.6, speed: 1, touchedAt: 0, cues: touchCues('fan') } },
+  fan: { draw: drawBlow, show: { from: -BLOW_WAIT, until: 1.3, speed: 1, touchedAt: 0, cues: poweredCues('fan') } },
+  magnet: {
+    draw: drawPull,
+    show: {
+      from: 0,
+      until: 2.05,
+      speed: 1.12,
+      touchedAt: PULL_AT,
+      cues: [{ at: 0, sound: 'hum', seconds: HOLDS_FOR }],
+    },
+  },
   boot: { draw: drawKick, show: { from: 0, until: 1.3, speed: 0.8, touchedAt: FALL_SECONDS, cues: touchCues('boot') } },
 };
 

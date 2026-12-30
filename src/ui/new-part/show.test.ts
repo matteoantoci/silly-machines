@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { PARTS, type Part } from '../../model/parts';
 import { JOBS } from '../level/draw/job';
-import { showAt, showSeconds } from './show';
+import { showAt, showCues, showSeconds } from './show';
 
 const LONGEST_SHOW = 5;
 const FRAMES_PER_SECOND = 60;
@@ -47,5 +47,22 @@ describe.each(ALL_PARTS)('the new-part scene of the %s', (part) => {
     const changes = places.filter((place, i) => place !== places[i - 1]);
 
     expect(changes).toEqual(['nowhere', 'pocket', 'hand', 'air', 'floor']);
+  });
+});
+
+describe('the start of a new tool', () => {
+  test.each([
+    ['fan', 'fan'],
+    ['magnet', 'hum'],
+  ] as const)('is a red button before the power for the %s', (part, noise) => {
+    const press = showCues(part).find(({ sound }) => sound === 'click');
+    const work = showCues(part).find(({ sound }) => sound === noise);
+
+    expect(press!.at).toBeLessThan(work!.at);
+    expect(showAt(part, work!.at).untilPower).toBeCloseTo(0, 5);
+  });
+
+  test.each(['cushion', 'cheese', 'boot'] as const)('is no button for the %s', (part) => {
+    expect(showCues(part).map(({ sound }) => sound)).not.toContain('click');
   });
 });

@@ -2,6 +2,8 @@ import type { Shape } from './run/shape';
 
 export type Wish = 'tissues' | 'trousers' | 'lamp' | 'oil-can' | 'bath' | 'teddy' | 'marshmallow' | 'sandwich' | 'cake';
 
+export const METAL_WISHES: ReadonlySet<Wish> = new Set(['lamp', 'oil-can', 'bath']);
+
 const block = (y: number, width: number, height: number): Shape => ({
   form: 'block',
   x: 0,

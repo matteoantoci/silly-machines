@@ -13,6 +13,7 @@ export const HINT = '#ee7a2f';
 export const GAP_EDGE = '#c58a4c';
 export const DOMINOES = ['#f0a43a', '#3fae5c', '#e0485a', '#4aa3d8', '#8d63c9', '#f06a3c'] as const;
 export const PINK = ['#ffb3da', '#f2609f', '#c93d7c'] as const;
+export const STEEL = ['#ffffff', '#a9b2ba', '#5f6972'] as const;
 export const BLUE = ['#b4e2ff', '#4a9be0', '#2c6cae'] as const;
 export const WATER = '#8fcdea';
 export const GLOW = 'rgba(255,214,110,.6)';

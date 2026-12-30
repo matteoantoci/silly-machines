@@ -1,4 +1,5 @@
 import { LEVELS_PER_PLACE, placeOf, type Level, type Placement } from '../level';
+import { checkLaws } from './laws';
 import { checkLayout } from './layout';
 import { runPlacement } from './motion';
 import { checkNudges } from './nudge';
@@ -21,6 +22,7 @@ export const checkLevel = (level: Level, { isSensitive }: Exception = { isSensit
   const runs = placementsOf(level).map((placement) => runPlacement(level, placement));
   const findings = [
     ...checkLayout(level),
+    ...checkLaws(level),
     ...checkSolutions(runs, level),
     ...runs.flatMap((each) => each.findings),
     ...(isSensitive ? [] : runs.flatMap((each) => checkNudges(level, each))),

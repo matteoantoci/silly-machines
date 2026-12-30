@@ -3,6 +3,7 @@
 A chain-reaction puzzle game for one child of 4 to 5 years, for an iPhone 12 in landscape.
 
 - Current build: the spec `.scratch/silly-machines/spec.md`. It wins over `.scratch/ideas.md`, which holds the sources of the decisions.
+- Laws of the tools: `docs/laws.md`. Read it before you make or change a level or a tool. The parent decided them.
 - Lessons from all the kid games: `../kb/index.md`. Read it before you plan a feature or a tech choice. For a bug with no visible cause, grep `../kb/topics/` for the symptom.
 
 ## Agent skills

@@ -1,7 +1,7 @@
 import { knightCube } from '../endings/knight-cube';
 import { onRamp, type Level } from '../level';
 
-const RAMP = { from: { x: 58, y: 66 }, to: { x: 150, y: 84 } } as const;
+const RAMP = { from: { x: 58, y: 66 }, to: { x: 124, y: 81 } } as const;
 const BALL = 11;
 
 export const castle20: Level = {
@@ -9,34 +9,34 @@ export const castle20: Level = {
   character: 'clean-knight',
   wish: 'sandwich',
   ending: knightCube,
-  menu: ['cushion', 'boot', 'fan', 'cheese'],
+  menu: ['boot', 'magnet', 'cushion', 'fan'],
   gaps: [
     {
-      x: 204,
-      base: 161,
-      starts: 'touch',
-      passed: { mover: 'sandwich', beyond: 341 },
+      x: 207,
+      base: 168,
+      starts: 'power',
+      passed: { mover: 'sandwich', beyond: 327 },
       alive: ['ball', 'sandwich', 'gap-0'],
     },
     {
-      x: 401,
+      x: 398,
       base: 338,
       starts: 'touch',
-      passed: { mover: 'sandwich', beyond: 474 },
+      passed: { mover: 'sandwich', beyond: 479 },
       alive: ['sandwich', 'gap-1'],
     },
-    { x: 525, base: 338, starts: 'touch', passed: { mover: 'sandwich', touches: 'mat' }, alive: [] },
+    { x: 527, base: 338, starts: 'touch', passed: { mover: 'sandwich', touches: 'mat' }, alive: [] },
   ],
   pieces: [
     { kind: 'ramp', ...RAMP },
-    { kind: 'shelf', left: 158, right: 259, y: 161 },
-    { kind: 'wall', left: 247, right: 259, top: 44, base: 113 },
-    { kind: 'wall', left: 247, right: 259, top: 133, base: 161 },
-    { kind: 'shelf', left: 259, right: 291, y: 123 },
-    { kind: 'wall', left: 464, right: 474, top: 256, base: 338 },
-    { kind: 'wall', left: 636, right: 646, top: 296, base: 338 },
+    { kind: 'shelf', left: 124, right: 174, y: 81 },
+    { kind: 'button', id: 'button', x: 160, base: 81 },
+    { kind: 'shelf', left: 165, right: 253, y: 168 },
+    { kind: 'shelf', left: 260, right: 290, y: 131 },
+    { kind: 'wall', left: 469, right: 479, top: 263, base: 338 },
+    { kind: 'wall', left: 632, right: 642, top: 299, base: 338 },
     { kind: 'ball', id: 'ball', ...onRamp(RAMP, 15, BALL), radius: BALL, isHeld: true },
-    { kind: 'wish', id: 'sandwich', x: 286, base: 123 },
+    { kind: 'wish', id: 'sandwich', x: 287, base: 131 },
     { kind: 'mat', id: 'mat', x: 684, base: 338, width: 66 },
     {
       kind: 'character',
@@ -48,9 +48,18 @@ export const castle20: Level = {
       ],
     },
   ],
-  links: [],
+  links: [
+    {
+      button: 'button',
+      to: 'gap-0',
+      wire: 'M169 84 C169 104 150 108 148 132 C146 170 162 190 207 172',
+    },
+  ],
   watch: ['sandwich', 'ball'],
   goal: { mover: 'sandwich', target: 'mat' },
-  solutions: [['fan', 'cushion', 'boot']],
-  way: ['ball', 'sandwich'],
+  solutions: [
+    ['fan', 'cushion', 'boot'],
+    ['fan', 'boot', 'boot'],
+  ],
+  way: ['ball', { x: 207, y: 119 }, 'sandwich'],
 };

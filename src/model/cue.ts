@@ -4,6 +4,7 @@ export type Sound =
   | 'boing'
   | 'click'
   | 'fan'
+  | 'hum'
   | 'cart'
   | 'clack'
   | 'squeak'

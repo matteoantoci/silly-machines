@@ -1,6 +1,7 @@
-import { PARTS, SPARK, WIND_SECONDS, WIRE_SECONDS, type Reaction, type Start } from '../parts';
-import { createKicks, kickAway, standingBefore } from './kicks';
+import { PARTS, PULL_SECONDS, SPARK, WIND_SECONDS, WIRE_SECONDS, type Reaction, type Start } from '../parts';
+import { createKicks, kickAway } from './kicks';
 import { UNIT, type Contact, type Machine, type Thing } from './machine';
+import { pull } from './pull';
 import { createSplashes, type Splash } from './splashes';
 import { blow } from './wind';
 import type { Cue } from '../cue';
@@ -19,6 +20,7 @@ export interface Happenings {
   readonly pressedAt: ReadonlyMap<string, number>;
   readonly poweredAt: ReadonlyMap<string, number>;
   readonly windAt: ReadonlyMap<string, number>;
+  readonly pullAt: ReadonlyMap<string, number>;
   readonly squashes: ReadonlyMap<string, readonly Squash[]>;
   readonly kicksAt: ReadonlyMap<string, readonly number[]>;
   readonly splashes: ReadonlyMap<string, readonly Splash[]>;
@@ -64,36 +66,41 @@ const move = (thing: Thing, { hop: jump, kick }: Reaction, toucher: Thing | null
 
 const createParts = (machine: Machine, play: Play) => {
   const windAt = new Map<string, number>();
+  const pullAt = new Map<string, number>();
+  const fields = { wind: windAt, pull: pullAt } as const;
   const { kicksAt, hasKicked, kick } = createKicks();
   const act = (thing: Thing, reaction: Reaction, { at, toucher }: Trigger): void => {
     if (reaction.kick) {
       kick(thing, toucher, at);
     }
-    move(thing, reaction, toucher ?? standingBefore(thing, machine.movers));
+    move(thing, reaction, toucher);
   };
   const react: React = (id, trigger) => {
     const { start, at, toucher } = trigger;
     const thing = machine.find(id);
     const reaction = reactionOf(thing, start);
-    if (!reaction || windAt.has(id) || (thing && hasKicked(thing, toucher))) {
+    if (!reaction || windAt.has(id) || pullAt.has(id) || (thing && hasKicked(thing, toucher))) {
       return;
     }
     for (const cue of reaction.cues) {
       play({ ...cue, at: at + cue.at });
     }
-    if (reaction.isBlowing) {
-      windAt.set(id, at);
+    if (reaction.field) {
+      fields[reaction.field].set(id, at);
     }
     if (thing) {
       act(thing, reaction, trigger);
     }
   };
-  const blowAll = (time: number): void => {
+  const workAll = (time: number): void => {
     for (const [id, since] of windAt) {
       blow(machine.find(id), machine, time - since);
     }
+    for (const [id, since] of pullAt) {
+      pull(machine.find(id), machine, time - since);
+    }
   };
-  return { windAt, kicksAt, react, blowAll };
+  return { windAt, pullAt, kicksAt, react, workAll };
 };
 
 const createWires = (links: readonly Link[], react: React, play: Play) => {
@@ -122,7 +129,7 @@ const isRunning = (starts: ReadonlyMap<string, number>, seconds: number, time: n
 const isLoose = ({ isMover, plan }: Thing): boolean => isMover && plan.part === null;
 
 export const createReactions = ({ links }: Level, machine: Machine, play: Play): Reactions => {
-  const { windAt, kicksAt, react, blowAll } = createParts(machine, play);
+  const { windAt, pullAt, kicksAt, react, workAll } = createParts(machine, play);
   const { pressedAt, poweredAt, press, deliver } = createWires(links, react, play);
   const squashes = new Map<string, readonly Squash[]>();
 
@@ -136,7 +143,7 @@ export const createReactions = ({ links }: Level, machine: Machine, play: Play):
   const { splashes, splash } = createSplashes(play);
 
   return {
-    happenings: { pressedAt, poweredAt, windAt, squashes, kicksAt, splashes },
+    happenings: { pressedAt, poweredAt, windAt, pullAt, squashes, kicksAt, splashes },
     touch: (contact) => {
       const [a, b] = contact.sides;
       const touches = [
@@ -152,8 +159,11 @@ export const createReactions = ({ links }: Level, machine: Machine, play: Play):
     },
     work: (time) => {
       deliver(time);
-      blowAll(time);
+      workAll(time);
     },
-    isBusy: (time) => isRunning(pressedAt, WIRE_SECONDS + POWER_SECONDS, time) || isRunning(windAt, WIND_SECONDS, time),
+    isBusy: (time) =>
+      isRunning(pressedAt, WIRE_SECONDS + POWER_SECONDS, time) ||
+      isRunning(windAt, WIND_SECONDS, time) ||
+      isRunning(pullAt, PULL_SECONDS, time),
   };
 };

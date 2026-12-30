@@ -127,10 +127,11 @@ describe('a part with power', () => {
 });
 
 describe('a part that something touches', () => {
-  test('blows when it is a fan', () => {
-    const { windAt } = run(castle11, ['fan', null, null]);
+  test('does nothing when it is electrical', () => {
+    const { windAt, pullAt, positionsAt, seconds } = run(castle11, ['fan', null, null]);
 
-    expect([...windAt.keys()]).toEqual(['gap-0']);
+    expect([...windAt.keys(), ...pullAt.keys()]).toEqual([]);
+    expect(positionsAt(seconds)['gap-0']).toEqual(positionsAt(0)['gap-0']);
   });
 });
 
@@ -320,33 +321,60 @@ describe('a failed run', () => {
   });
 });
 
-const farthest = (distance: number): number => {
-  const level: Level = {
-    ...sampleLevel,
-    menu: ['boot'],
-    gaps: [
-      sampleGap({ x: 300, base: 338, starts: 'power', passed: { mover: 'marble', beyond: 800 }, alive: ['marble'] }),
-    ],
-    pieces: [
-      ...sampleLevel.pieces,
-      { kind: 'ramp', from: { x: 40, y: 50 }, to: { x: 100, y: 70 } },
-      { kind: 'shelf', left: 100, right: 150, y: 70 },
-      { kind: 'button', id: 'power', x: 140, base: 70 },
-      { kind: 'ball', id: 'starter', x: 50, y: 40, radius: 9, isHeld: true },
-      { kind: 'ball', id: 'marble', x: 300 + distance, y: 329, radius: 9, isHeld: false },
-    ],
-    links: [{ button: 'power', to: 'gap-0', wire: '' }],
-  };
-  const { positionsAt, seconds } = run(level, ['boot']);
-  return positionsAt(seconds)['marble']?.x ?? 0;
-};
+const beforeTheMagnet = (thing: Piece): Run =>
+  run(
+    {
+      ...sampleLevel,
+      menu: ['magnet'],
+      gaps: [sampleGap({ x: 420, base: 220, starts: 'power', passed: { mover: 'none', beyond: 900 }, alive: [] })],
+      pieces: [
+        ...sampleLevel.pieces,
+        { kind: 'ramp', from: { x: 40, y: 50 }, to: { x: 100, y: 62 } },
+        { kind: 'shelf', left: 100, right: 160, y: 62 },
+        { kind: 'button', id: 'power', x: 150, base: 62 },
+        { kind: 'ball', id: 'starter', x: 50, y: 38, radius: 9, isHeld: true },
+        { kind: 'shelf', left: 270, right: 330, y: 220 },
+        { kind: 'shelf', left: 406, right: 460, y: 220 },
+        thing,
+      ],
+      links: [{ button: 'power', to: 'gap-0', wire: '' }],
+    },
+    ['magnet']
+  );
 
-describe('a boot with power', () => {
-  test('kicks the thing that stands before its toe', () => {
-    expect(farthest(60)).toBeGreaterThan(420);
+const smallBall = (isSteel: boolean): Piece => ({
+  kind: 'ball',
+  id: 'marble',
+  x: 315,
+  y: 208,
+  radius: 12,
+  isHeld: false,
+  isSteel,
+});
+
+describe('a magnet with power', () => {
+  test('pulls a steel ball over a hole, holds it, and lets it fall when the power ends', () => {
+    const { pullAt, positionsAt } = beforeTheMagnet(smallBall(true));
+    const at = pullAt.get('gap-0')!;
+
+    expect(positionsAt(at + 1)['marble']!.x).toBeCloseTo(392, 0);
+    expect(positionsAt(at + 2.3)['marble']!.y).toBeCloseTo(175, 0);
+    expect(positionsAt(at + 3.2)['marble']!.y).toBeGreaterThan(300);
   });
 
-  test('does not reach a thing that stands far away', () => {
-    expect(farthest(90)).toBeCloseTo(390, 0);
+  test('pulls the oil can', () => {
+    const { pullAt, positionsAt } = beforeTheMagnet({ kind: 'wish', id: 'oil-can', x: 300, base: 220 });
+
+    expect(positionsAt(pullAt.get('gap-0')! + 1)['oil-can']!.x).toBeGreaterThan(375);
+  });
+
+  test.each([
+    ['a coloured ball', smallBall(false), 'marble'],
+    ['the teddy bear', { kind: 'wish', id: 'teddy', x: 300, base: 220 } satisfies Piece, 'teddy'],
+  ])('does not move %s', (_, thing, id) => {
+    const { pullAt, positionsAt } = beforeTheMagnet(thing);
+
+    expect(pullAt.size).toBe(1);
+    expect(positionsAt(pullAt.get('gap-0')! + 1.5)[id]!.x).toBeCloseTo(positionsAt(0)[id]!.x, 0);
   });
 });

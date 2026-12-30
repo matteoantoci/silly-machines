@@ -2,6 +2,7 @@ import { beforeAll, describe, expect, test } from 'vitest';
 import { LEVELS_PER_PLACE } from '../level';
 import { startPhysics } from '../run';
 import { checkLevel, checkPlaces } from './index';
+import { checkLaws } from './laws';
 import { sampleGap, sampleLevel, shortEnding } from './sample-level';
 import type { Level, Piece } from '../level';
 
@@ -175,6 +176,41 @@ describe('the check of one level', () => {
     };
 
     expect(rulesOf({ ...sampleLevel, pieces: [drifting, bell] })).toEqual(['runs differ']);
+  });
+});
+
+describe('the laws of the tools', () => {
+  const shelf: Piece = { kind: 'shelf', left: 100, right: 200, y: 100 };
+
+  test.each([
+    ['a fan with no wire', { kind: 'part', id: 'fixed', part: 'fan', x: 500, base: 338, starts: 'touch' }],
+    ['a boot at a wire', { kind: 'part', id: 'fixed', part: 'boot', x: 500, base: 338, starts: 'power' }],
+    [
+      'a magnet that waits for power without a wire',
+      { kind: 'part', id: 'fixed', part: 'magnet', x: 500, base: 338, starts: 'power' },
+    ],
+  ] satisfies readonly (readonly [string, Piece])[])('refuse %s', (_, piece) => {
+    expect(checkLaws(withPieces(shelf, piece)).map(({ rule }) => rule)).toContain('law of the tools');
+  });
+
+  test('accept a boot that something touches', () => {
+    expect(
+      checkLaws(withPieces({ kind: 'part', id: 'fixed', part: 'boot', x: 500, base: 338, starts: 'touch' }))
+    ).toEqual([]);
+  });
+
+  test('refuse a late level whose menu has only one tool for the wire', () => {
+    const wired: Level = {
+      ...sampleLevel,
+      id: 'castle-20',
+      menu: ['cushion', 'fan'],
+      gaps: [sampleGap({ starts: 'power' })],
+      solutions: [['fan']],
+      links: [{ button: 'power', to: 'gap-0', wire: '' }],
+    };
+
+    expect(checkLaws(wired).map(({ detail }) => detail)).toEqual(['the wire gives the answer away']);
+    expect(checkLaws({ ...wired, menu: ['magnet', 'fan'] })).toEqual([]);
   });
 });
 

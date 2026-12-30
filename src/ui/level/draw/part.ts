@@ -1,8 +1,9 @@
 import { ease } from '../../../model/ease';
-import { WIND_SECONDS, type Part } from '../../../model/parts';
+import { PULL_SECONDS, WIND_SECONDS, type Part } from '../../../model/parts';
 import { PART_LOOKS } from '../../look/parts';
 import { clamp, shade, stand, within, type Brush } from './brush';
 import { drawFanAtWork } from './fan';
+import { drawMagnetAtWork } from './magnet';
 import type { Moment } from '../../../model/level-state';
 import type { Positions } from '../../../model/run';
 
@@ -10,6 +11,8 @@ export interface Work {
   readonly spin: number;
   readonly wind: number;
   readonly swing: number;
+  readonly pull: number;
+  readonly pulling: number;
 }
 
 interface PlacedPart {
@@ -18,7 +21,7 @@ interface PlacedPart {
   readonly base: number;
 }
 
-export const REST: Work = { spin: 0, wind: 0, swing: 0 };
+export const REST: Work = { spin: 0, wind: 0, swing: 0, pull: 0, pulling: 0 };
 
 const ANKLE = { x: -20, y: -58 } as const;
 const KICK = { reach: 0.7, out: 0.07, back: 0.35 } as const;
@@ -26,24 +29,33 @@ const KICK = { reach: 0.7, out: 0.07, back: 0.35 } as const;
 export const swingAt = (since: number): number =>
   since < 0 ? 0 : KICK.reach * clamp(since / KICK.out) * (1 - clamp((since - KICK.out) / KICK.back)) ** 2;
 
-export const drawPart = (brush: Brush, part: Part, { spin, wind, swing }: Work = REST): void => {
+export const drawPart = (brush: Brush, part: Part, { spin, wind, swing, pull, pulling }: Work = REST): void => {
   within(brush, { ...ANKLE, angle: -swing }, () => stand(brush, PART_LOOKS[part], { x: -ANKLE.x, y: -ANKLE.y }));
   if (part === 'fan') {
     drawFanAtWork(brush, spin, wind);
   }
+  if (pull > 0) {
+    drawMagnetAtWork(brush, pulling, pull);
+  }
 };
+
+const windOf = (blowing: number): Pick<Work, 'spin' | 'wind'> => ({
+  spin: clamp(blowing / 0.4) * blowing * 22,
+  wind: clamp(blowing * 4) * clamp((WIND_SECONDS - blowing) * 3),
+});
+
+const pullOf = (pulling: number): number => clamp(pulling * 6) * clamp((PULL_SECONDS - pulling) * 6);
 
 const workOf = (id: string, { run, t }: Moment): Work => {
   const blowing = t - (run.windAt.get(id) ?? Infinity);
   const kick = run.kicksAt.get(id)?.findLast((at) => at <= t);
   const swing = kick === undefined ? 0 : swingAt(t - kick);
-  return blowing <= 0
-    ? { ...REST, swing }
-    : {
-        swing,
-        spin: clamp(blowing / 0.4) * blowing * 22,
-        wind: clamp(blowing * 4) * clamp((WIND_SECONDS - blowing) * 3),
-      };
+  const pulling = t - (run.pullAt.get(id) ?? Infinity);
+  return {
+    swing,
+    ...(blowing <= 0 ? { spin: 0, wind: 0 } : windOf(blowing)),
+    ...(pulling <= 0 ? { pull: 0, pulling: 0 } : { pull: pullOf(pulling), pulling }),
+  };
 };
 
 const wobble = (id: string, { run, t }: Moment): number => {

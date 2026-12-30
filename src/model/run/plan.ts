@@ -1,52 +1,15 @@
 import { gapId, type Level, type Piece, type Placement, type Point } from '../level';
-import { PARTS, type Part, type Start } from '../parts';
+import { PARTS } from '../parts';
 import { BUTTON, CART_BODY, DOMINO, MAT, PLANK, POST, RAMP, TUB } from '../piece-sizes';
 import { STAGE } from '../stage';
-import { WISH_SHAPES } from '../wishes';
-import { MATERIALS, type Material } from './material';
+import { METAL_WISHES, WISH_SHAPES } from '../wishes';
+import { base, block, fixture, type BodyPlan } from './body-plan';
+import { MATERIALS } from './material';
 import type { Shape } from './shape';
-
-type Motion = 'fixed' | 'free' | 'held' | 'carried';
-type Layer = 'any' | 'ground' | 'tower';
-
-export interface BodyPlan {
-  readonly id: string;
-  readonly material: Material;
-  readonly motion: Motion;
-  readonly layer: Layer;
-  readonly x: number;
-  readonly y: number;
-  readonly shapes: readonly Shape[];
-  readonly tone: number;
-  readonly isOnWheels: boolean;
-  readonly hinge: number | null;
-  readonly part: { readonly name: Part; readonly starts: Start } | null;
-}
 
 type PlanOf<Kind extends Piece['kind']> = (piece: Extract<Piece, { kind: Kind }>) => readonly BodyPlan[];
 
 const FOOT_STOP = { width: 2, height: 3, distance: 1.2 } as const;
-
-const block = (x: number, y: number, size: { width: number; height: number; round?: number }): Shape => ({
-  form: 'block',
-  round: 0,
-  ...size,
-  x,
-  y,
-});
-
-const base = { motion: 'free', layer: 'any', tone: 0, isOnWheels: false, hinge: null, part: null } as const;
-
-const fixture = (id: string, shapes: readonly Shape[], more: Partial<BodyPlan> = {}): BodyPlan => ({
-  ...base,
-  id,
-  material: MATERIALS.wood,
-  motion: 'fixed',
-  x: 0,
-  y: 0,
-  shapes,
-  ...more,
-});
 
 const planPart: PlanOf<'part'> = ({ id, part, x, base: y, starts }) => {
   const { shapes, movesOn } = PARTS[part];
@@ -141,11 +104,12 @@ const PLANS: { readonly [Kind in Piece['kind']]: PlanOf<Kind> } = {
       { material: MATERIALS.button }
     ),
   ],
-  ball: ({ id, x, y, radius, isHeld }) => [
+  ball: ({ id, x, y, radius, isHeld, isSteel = false }) => [
     {
       ...base,
       id,
-      material: MATERIALS.ball,
+      material: isSteel ? MATERIALS.steel : MATERIALS.ball,
+      isMetal: isSteel,
       motion: isHeld ? 'held' : 'free',
       x,
       y,
@@ -169,7 +133,9 @@ const PLANS: { readonly [Kind in Piece['kind']]: PlanOf<Kind> } = {
     },
   ],
   tower: planTower,
-  wish: ({ id, x, base: y }) => [{ ...base, id, material: MATERIALS.wish, x, y, shapes: WISH_SHAPES[id] }],
+  wish: ({ id, x, base: y }) => [
+    { ...base, id, material: MATERIALS.wish, isMetal: METAL_WISHES.has(id), x, y, shapes: WISH_SHAPES[id] },
+  ],
   tub: planTub,
   mat: ({ id, x, base: y, width }) => [
     fixture(id, [block(x, y - MAT / 2, { width, height: MAT })], { material: MATERIALS.target }),

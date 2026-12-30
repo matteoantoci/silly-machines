@@ -28,6 +28,7 @@ const sail = { push: 1, lift: 0 } as const;
 
 export const MATERIALS = {
   ball: { ...plain, friction: 0.12, bounce: 0.2, density: 2.5, grip: 'min', drag: 0.12, spinDrag: 0.8, sail },
+  steel: { ...plain, friction: 0.12, bounce: 0.2, density: 5, grip: 'min', drag: 0.12, spinDrag: 0.8 },
   domino: { ...plain, friction: 0.3, bounce: 0, density: 0.6, sound: 'clack' },
   cushion: {
     ...plain,
@@ -41,6 +42,7 @@ export const MATERIALS = {
   wood: { ...plain, friction: 0.5, bounce: 0.1, density: 1 },
   cheese: { ...plain, friction: 0.5, bounce: 0, density: 4 },
   fan: { ...plain, friction: 0.9, bounce: 0.1, density: 5 },
+  magnet: { ...plain, friction: 0.5, bounce: 0, density: 5 },
   boot: { ...plain, friction: 0.5, bounce: 0, density: 4 },
   cart: {
     ...plain,

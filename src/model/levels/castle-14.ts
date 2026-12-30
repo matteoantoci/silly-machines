@@ -29,6 +29,7 @@ export const castle14: Level = {
     { kind: 'shelf', left: 334, right: 362, y: 100 },
     { kind: 'shelf', left: 328, right: 413, y: 232 },
     { kind: 'tub', id: 'tub', left: 368, right: 462, base: 338 },
+    { kind: 'wall', left: 452, right: 462, top: 130, base: 212 },
     { kind: 'shelf', left: 640, right: 672, y: 262 },
     { kind: 'tower', id: 'tower', x: 296, base: 338, top: 80, left: -50, right: 26, tilt: 0.15 },
     { kind: 'ball', id: 'ball', ...onRamp(RAMP, 15, BALL), radius: BALL, isHeld: true },
@@ -48,9 +49,6 @@ export const castle14: Level = {
   links: [],
   watch: ['oil-can', 'marble', 'tower', 'ball'],
   goal: { mover: 'oil-can', target: 'mat' },
-  solutions: [
-    ['cushion', 'cheese', 'cushion'],
-    ['cushion', 'fan', 'cushion'],
-  ],
+  solutions: [['cushion', 'cheese', 'cushion']],
   way: ['ball', 'marble', 'oil-can'],
 };

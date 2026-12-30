@@ -10,8 +10,9 @@ import {
   World,
   type RigidBody,
 } from '@dimforge/rapier2d-deterministic-compat';
-import { planBodies, type BodyPlan } from './plan';
+import { planBodies } from './plan';
 import type { Level, Placement } from '../level';
+import type { BodyPlan } from './body-plan';
 import type { Material } from './material';
 import type { Shape } from './shape';
 

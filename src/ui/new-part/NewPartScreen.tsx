@@ -9,9 +9,11 @@ import { Professor } from '../professor/Professor';
 import { createTakes } from '../professor/takes';
 import { startScene } from '../scene';
 import { Points } from '../stage/Points';
-import { drawProfessor, drawShow, PART_SCALE } from './draw';
+import { drawProfessor, drawShow } from './draw';
 import { createPictures } from './pictures';
+import { createPowerLine } from './power';
 import { showCues, showSeconds } from './show';
+import { PART_SCALE } from './spot';
 import type { Cue } from '../../model/cue';
 import type { Part } from '../../model/parts';
 import type { StageHandle } from '../stage/Stage';
@@ -30,6 +32,7 @@ const playShow = (canvas: HTMLCanvasElement, { stage, part, onCue, onDone }: New
   const pixelsPerPoint = (): number => stage.view().scale * sharpness() * PART_SCALE;
   const takes = createTakes([{ clip: 'pocket', at: 0, until: Infinity }]);
   const pictures = createPictures(part, pixelsPerPoint);
+  const wire = createPowerLine(part);
   const pauses = [...takes.pauses, { at: 0, isOver: () => !pictures.isLoading() }];
   const [isActing, setIsActing] = createSignal(false);
   createEffect(stage.view, (view) => {
@@ -48,7 +51,7 @@ const playShow = (canvas: HTMLCanvasElement, { stage, part, onCue, onDone }: New
       drawProfessor(context, picture);
     }
     if (sprites) {
-      drawShow({ c: context, sprites }, part, { t, isActing: picture !== null });
+      drawShow({ c: context, sprites }, part, { t, isActing: picture !== null, wire });
     }
   };
   onSettled(() => startScene({ seconds: showSeconds(part), pauses, cues: showCues(part), onCue, onDone }, draw));

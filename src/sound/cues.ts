@@ -10,6 +10,7 @@ const LOUDNESS: Readonly<Record<RecordedSound, number>> = {
   boing: 0.6,
   click: 0.7,
   fan: 0.22,
+  hum: 0.3,
   cart: 0.4,
   clack: 0.8,
   squeak: 0.4,

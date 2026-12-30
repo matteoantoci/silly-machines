@@ -14,7 +14,8 @@ export type Rule =
   | 'touch distance'
   | 'no-touch zone'
   | 'runs differ'
-  | 'sensitive';
+  | 'sensitive'
+  | 'law of the tools';
 
 export interface Finding {
   readonly rule: Rule;

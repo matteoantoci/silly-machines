@@ -3,17 +3,18 @@ import { shade, within, type Brush } from '../level/draw/brush';
 import { drawJob, drawStanding, STANDS } from '../level/draw/job';
 import { gripPicture, HELD, toyPicture, type Grip } from '../look/held';
 import { PART_LOOKS } from '../look/parts';
+import { drawPowerLine } from './power';
 import { showAt } from './show';
+import { middleOf, PART_SCALE, SPOT } from './spot';
 import type { Part } from '../../model/parts';
+import type { Wire } from '../level/draw/wire';
 import type { Picture } from '../professor/clips';
 
 const FOOT = { x: 232, y: 374 } as const;
-const SPOT = { x: 580, y: 330 } as const;
 const PROFESSOR_SCALE = 2.2;
 const PEEK = 15;
 const PEEK_DEPTH = 0.24;
 const FLIGHT = 70;
-export const PART_SCALE = 2.6;
 
 type Context = Brush['c'];
 
@@ -72,11 +73,11 @@ const startOfTheFlight = (part: Part, isActing: boolean): Omit<Flight, 'landed'>
 
 const flightOf = (part: Part, landed: number, isActing: boolean): Flight => {
   const from = startOfTheFlight(part, isActing);
-  const { x, size } = STANDS[part];
+  const { size } = STANDS[part];
   const { width, height } = PART_LOOKS[part];
   return {
     landed,
-    x: mix(from.x, SPOT.x + x * PART_SCALE, landed),
+    x: mix(from.x, middleOf(part), landed),
     y: mix(from.y, SPOT.y, landed ** 2) - FLIGHT * 4 * landed * (1 - landed),
     width: mix(from.width, width * size * PART_SCALE, landed),
     height: mix(from.height, height * size * PART_SCALE, landed),
@@ -106,9 +107,9 @@ export const drawProfessor = (c: Context, { image, left, top, width, height }: P
 export const drawShow = (
   brush: Brush,
   part: Part,
-  { t, isActing }: { readonly t: number; readonly isActing: boolean }
+  { t, isActing, wire }: { readonly t: number; readonly isActing: boolean; readonly wire: Wire | null }
 ): void => {
-  const { peeks, grip, landed, squash, job } = showAt(part, t);
+  const { peeks, grip, landed, squash, job, untilPower } = showAt(part, t);
   if (isActing) {
     nearTheProfessor(brush.c, () => {
       if (peeks) {
@@ -121,6 +122,9 @@ export const drawShow = (
   }
   if (landed === null) {
     return;
+  }
+  if (wire) {
+    drawPowerLine(brush, wire, untilPower);
   }
   const flight = flightOf(part, landed, isActing);
   drawShadow(brush, flight);

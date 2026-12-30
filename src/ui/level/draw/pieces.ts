@@ -3,13 +3,21 @@ import { CART } from '../../look';
 import { WISHES } from '../../look/wishes';
 import { drawBall } from './ball';
 import { fillBox, shade, stand, style, within, type Brush } from './brush';
-import { BLUE, BUTTON_RED, DARK_WOOD, DOMINOES, METAL, PINK, WOOD } from './colours';
+import { drawButtonCap } from './button';
+import { BLUE, DARK_WOOD, DOMINOES, METAL, PINK, STEEL, WOOD } from './colours';
 import { ballHop, drawWishGlow, wishHop } from './guide';
 import { drawPlacedPart } from './part';
 import { drawPlank } from './plank';
 import { drawTub } from './tub';
 import type { Piece } from '../../../model/level';
 import type { Scene } from './scene';
+
+const colourOf = (isHeld: boolean, isSteel: boolean): typeof PINK | typeof BLUE | typeof STEEL => {
+  if (isSteel) {
+    return STEEL;
+  }
+  return isHeld ? PINK : BLUE;
+};
 
 type Kind = 'button' | 'tower' | 'cart' | 'part' | 'dominoes' | 'ball' | 'wish' | 'tub';
 export type MovingPiece = Extract<Piece, { kind: Kind }>;
@@ -46,7 +54,7 @@ const drawDominoes: DrawOf<'dominoes'> = (brush, { id, count }, { positions }) =
 const DRAW: { readonly [Name in Kind]: DrawOf<Name> } = {
   button: (brush, { id, x, base }, { moment }) => {
     const isPressed = moment !== null && moment.t >= (moment.run.pressedAt.get(id) ?? Infinity);
-    fillBox(brush, { x: x - (isPressed ? 3 : 7), y: base - 21, width: 9, height: 16, round: 4 }, BUTTON_RED);
+    drawButtonCap(brush, { x, y: base }, isPressed);
   },
   tower: drawTower,
   cart: (brush, { id, base }, { positions }) => {
@@ -57,10 +65,10 @@ const DRAW: { readonly [Name in Kind]: DrawOf<Name> } = {
   part: drawPlacedPart,
   tub: (brush, tub, { moment }) => drawTub(brush, tub, moment),
   dominoes: drawDominoes,
-  ball: (brush, { id, radius, isHeld }, { positions, state, now }) => {
+  ball: (brush, { id, radius, isHeld, isSteel = false }, { positions, state, now }) => {
     const pose = positions[id] ?? REST;
     const up = isHeld ? ballHop(state, now) : 0;
-    drawBall(brush, { ...pose, y: pose.y - up, radius }, isHeld ? PINK : BLUE);
+    drawBall(brush, { ...pose, y: pose.y - up, radius }, colourOf(isHeld, isSteel));
   },
   wish: (brush, { id }, { positions, ending, state, now }) => {
     if (!ending.isWishHidden) {

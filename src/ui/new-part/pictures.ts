@@ -1,15 +1,22 @@
 import { onSettled } from 'solid-js';
 import { inBackground } from '../../background';
+import { isElectrical, type Part } from '../../model/parts';
 import { loadSprites } from '../art';
 import { gripPicture, LIT_PICTURES, toyPicture } from '../look/held';
 import { PART_LOOKS } from '../look/parts';
-import type { Part } from '../../model/parts';
 import type { Sprites } from '../art/sprites';
 
 interface Pictures {
   readonly sprites: () => Sprites | null;
   readonly isLoading: () => boolean;
 }
+
+const picturesOf = (part: Part): readonly string[] => [
+  PART_LOOKS[part].picture,
+  gripPicture(part),
+  toyPicture(part),
+  ...(isElectrical(part) ? ['shelf'] : []),
+];
 
 export const createPictures = (part: Part, pixelsPerPoint: () => number): Pictures => {
   let sprites: Sprites | null = null;
@@ -23,7 +30,7 @@ export const createPictures = (part: Part, pixelsPerPoint: () => number): Pictur
   };
   const load = async (): Promise<void> => {
     try {
-      keep(await loadSprites([PART_LOOKS[part].picture, gripPicture(part), toyPicture(part)], LIT_PICTURES));
+      keep(await loadSprites(picturesOf(part), LIT_PICTURES));
     } finally {
       isLoading = false;
     }

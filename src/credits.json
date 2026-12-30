@@ -57,6 +57,15 @@
     },
     {
       "kind": "sound",
+      "title": "Magnet hum",
+      "author": "Silly Machines",
+      "licence": "CC0-1.0",
+      "url": "https://github.com/matteoantoci/silly-machines",
+      "files": ["sounds/hum.m4a"],
+      "change": "Made for this game with ffmpeg."
+    },
+    {
+      "kind": "sound",
       "title": "Toy car passing by.wav",
       "author": "domestophonics",
       "licence": "CC0-1.0",

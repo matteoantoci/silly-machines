@@ -11,11 +11,11 @@ export const castle22: Level = {
   character: 'knight',
   wish: 'oil-can',
   ending: knightPropeller,
-  menu: ['fan', 'cushion', 'boot', 'cheese'],
+  menu: ['magnet', 'cushion', 'fan', 'boot'],
   gaps: [
     {
       x: 212,
-      base: 247,
+      base: 241,
       starts: 'touch',
       passed: { mover: 'ball', touches: 'button' },
       alive: ['ball', 'gap-1', ...AFTER_THE_KICK],
@@ -26,9 +26,9 @@ export const castle22: Level = {
   pieces: [
     { kind: 'ramp', ...RAMP },
     { kind: 'ramp', ...SECOND_RAMP },
-    { kind: 'shelf', left: 166, right: 262, y: 247 },
-    { kind: 'shelf', left: 295, right: 349, y: 284 },
-    { kind: 'button', id: 'button', x: 335, base: 284 },
+    { kind: 'shelf', left: 166, right: 262, y: 241 },
+    { kind: 'shelf', left: 295, right: 349, y: 270 },
+    { kind: 'button', id: 'button', x: 335, base: 270 },
     { kind: 'shelf', left: 408, right: 500, y: 172 },
     { kind: 'shelf', left: 558, right: 604, y: 137 },
     { kind: 'shelf', left: 514, right: 661, y: 274 },
@@ -49,12 +49,9 @@ export const castle22: Level = {
       ],
     },
   ],
-  links: [{ button: 'button', to: 'gap-2', wire: 'M344 287 C392 268 460 262 514 279' }],
+  links: [{ button: 'button', to: 'gap-2', wire: 'M344 273 C392 268 460 262 514 279' }],
   watch: ['oil-can', 'marble', 'ball'],
   goal: { mover: 'oil-can', target: 'mat' },
-  solutions: [
-    ['cushion', 'boot', 'fan'],
-    ['cheese', 'boot', 'fan'],
-  ],
+  solutions: [['cushion', 'boot', 'fan']],
   way: ['ball', 'marble', 'oil-can'],
 };

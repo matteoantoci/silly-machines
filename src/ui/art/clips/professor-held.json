@@ -127,6 +127,21 @@
         "height": 22.08
       },
       "peekAngle": -10
+    },
+    "magnet": {
+      "grip": {
+        "left": -2.22,
+        "top": -26.58,
+        "width": 30.47,
+        "height": 37.59
+      },
+      "part": {
+        "left": 55.0,
+        "top": -80.43,
+        "width": 23.33,
+        "height": 32.09
+      },
+      "peekAngle": 8
     }
   }
 }

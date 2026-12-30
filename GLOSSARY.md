@@ -69,6 +69,13 @@ _Avoid_: Slot, hole, empty place in code
 A thing that the child can put in a gap. It has the same body, picture and job in every level.
 _Avoid_: Tool, item, piece
 
+**Electrical part**:
+A part that works only with power from a wire: the fan and the magnet. The other parts work when a thing touches them.
+_Avoid_: Machine, device
+
+**Steel ball**:
+A grey ball of metal. The magnet pulls it, and the fan does not move it.
+
 **Menu**:
 The 2 to 4 parts that open at a gap. They are the same at every gap of a level.
 
@@ -80,7 +87,7 @@ _Avoid_: Answer, setup
 A placement that wins.
 
 **Link**:
-The wire from a button to a gap or a piece. A touch of the button gives power to the other end.
+The wire from a button to an electrical part, or to a gap that needs one. A touch of the button gives power to the other end.
 
 ## The run
 

@@ -1,8 +1,9 @@
+import { isElectrical, type Part } from '../../model/parts';
 import { JOBS } from '../level/draw/job';
 import { HELD, type Grip } from '../look/held';
 import { frameAt, startOf } from '../professor/frames';
+import { SPARK_SECONDS } from './power';
 import type { Cue } from '../../model/cue';
-import type { Part } from '../../model/parts';
 
 const PEEKS_AT = startOf('pocket', HELD.peek.frame);
 const RELEASED_AT = startOf('pocket', HELD.releasedAtFrame);
@@ -17,6 +18,7 @@ interface Show {
   readonly landed: number | null;
   readonly squash: number;
   readonly job: number | null;
+  readonly untilPower: number;
 }
 
 const squashAt = (since: number): number => (since < 0 ? 0 : 0.2 * Math.exp(-since * 12) * Math.cos(since * 26));
@@ -31,6 +33,11 @@ export const showSeconds = (part: Part): number => {
   return JOB_AT + (until - from) / speed + LAST_LOOK;
 };
 
+const startsAt = (part: Part): number => {
+  const { from, speed, touchedAt } = JOBS[part].show;
+  return JOB_AT + (touchedAt - from) / speed;
+};
+
 export const showAt = (part: Part, t: number): Show => {
   const now = frameAt('pocket', t);
   return {
@@ -39,6 +46,7 @@ export const showAt = (part: Part, t: number): Show => {
     landed: t >= RELEASED_AT ? Math.min(1, (t - RELEASED_AT) / FLIGHT_SECONDS) : null,
     squash: squashAt(t - LANDED_AT),
     job: jobAt(part, t),
+    untilPower: startsAt(part) - t,
   };
 };
 
@@ -49,7 +57,8 @@ const moveCue = (cue: Cue, at: number, end: number): Cue => ({
 });
 
 export const showCues = (part: Part): readonly Cue[] => {
-  const { from, speed, touchedAt, cues } = JOBS[part].show;
-  const at = JOB_AT + (touchedAt - from) / speed;
-  return [{ at: PEEKS_AT, sound: 'pop' }, ...cues.map((cue) => moveCue(cue, at, showSeconds(part)))];
+  const { cues } = JOBS[part].show;
+  const at = startsAt(part);
+  const press: readonly Cue[] = isElectrical(part) ? [{ at: at - SPARK_SECONDS, sound: 'click' }] : [];
+  return [{ at: PEEKS_AT, sound: 'pop' }, ...press, ...cues.map((cue) => moveCue(cue, at, showSeconds(part)))];
 };

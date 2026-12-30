@@ -1,7 +1,7 @@
 import { knightCube } from '../endings/knight-cube';
 import { onRamp, type Level } from '../level';
 
-const RAMP = { from: { x: 58, y: 66 }, to: { x: 150, y: 84 } } as const;
+const RAMP = { from: { x: 58, y: 66 }, to: { x: 141, y: 81 } } as const;
 const BALL = 11;
 const AFTER_WALL = ['sandwich', 'gap-2'] as const;
 
@@ -10,26 +10,26 @@ export const castle12: Level = {
   character: 'clean-knight',
   wish: 'sandwich',
   ending: knightCube,
-  menu: ['cushion', 'boot', 'fan'],
+  menu: ['boot', 'cheese', 'fan'],
   gaps: [
-    { x: 196, base: 162, starts: 'touch', passed: { mover: 'marble', below: 162 }, alive: ['marble', ...AFTER_WALL] },
-    { x: 402, base: 290, starts: 'touch', passed: { mover: 'marble', touches: 'button' }, alive: AFTER_WALL },
+    { x: 174, base: 162, starts: 'touch', passed: { mover: 'marble', below: 172 }, alive: ['marble', ...AFTER_WALL] },
+    { x: 387, base: 295, starts: 'touch', passed: { mover: 'marble', touches: 'button' }, alive: AFTER_WALL },
     { x: 545, base: 130, starts: 'power', passed: { mover: 'sandwich', touches: 'mat' }, alive: [] },
   ],
   pieces: [
     { kind: 'ramp', ...RAMP },
-    { kind: 'wall', left: 274, right: 286, top: 44, base: 98 },
-    { kind: 'wall', left: 274, right: 286, top: 136, base: 162 },
-    { kind: 'shelf', left: 146, right: 342, y: 162 },
-    { kind: 'ball', id: 'marble', x: 306, y: 145, radius: 17, isHeld: false },
-    { kind: 'shelf', left: 352, right: 448, y: 290 },
-    { kind: 'shelf', left: 449, right: 524, y: 226 },
-    { kind: 'button', id: 'button', x: 506, base: 226 },
+    { kind: 'wall', left: 225, right: 237, top: 50, base: 124 },
+    { kind: 'shelf', left: 124, right: 226, y: 162 },
+    { kind: 'shelf', left: 265, right: 336, y: 172 },
+    { kind: 'ball', id: 'marble', x: 315, y: 160, radius: 12, isHeld: false },
+    { kind: 'shelf', left: 336, right: 433, y: 295 },
+    { kind: 'shelf', left: 467, right: 545, y: 238 },
+    { kind: 'button', id: 'button', x: 527, base: 238 },
     { kind: 'shelf', left: 500, right: 655, y: 130 },
     { kind: 'ball', id: 'ball', ...onRamp(RAMP, 15, BALL), radius: BALL, isHeld: true },
     { kind: 'wish', id: 'sandwich', x: 626, base: 130 },
-    { kind: 'tub', id: 'tub', left: 250, right: 349, base: 338 },
-    { kind: 'tub', id: 'second-tub', left: 450, right: 566, base: 338 },
+    { kind: 'tub', id: 'tub', left: 216, right: 330, base: 338 },
+    { kind: 'tub', id: 'second-tub', left: 437, right: 552, base: 338 },
     { kind: 'mat', id: 'mat', x: 684, base: 338, width: 66 },
     {
       kind: 'character',
@@ -41,12 +41,9 @@ export const castle12: Level = {
       ],
     },
   ],
-  links: [{ button: 'button', to: 'gap-2', wire: 'M515 229 C540 200 500 160 545 134' }],
+  links: [{ button: 'button', to: 'gap-2', wire: 'M536 241 C566 210 512 174 545 134' }],
   watch: ['sandwich', 'marble', 'ball'],
   goal: { mover: 'sandwich', target: 'mat' },
-  solutions: [
-    ['fan', 'cushion', 'fan'],
-    ['fan', 'boot', 'fan'],
-  ],
+  solutions: [['cheese', 'boot', 'fan']],
   way: ['ball', 'marble', 'sandwich'],
 };

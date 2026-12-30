@@ -41,9 +41,6 @@ export const castle10: Level = {
   links: [],
   watch: ['teddy', 'ball'],
   goal: { mover: 'teddy', target: 'mat' },
-  solutions: [
-    ['cushion', 'fan'],
-    ['cushion', 'cheese'],
-  ],
+  solutions: [['cushion', 'cheese']],
   way: ['ball', 'teddy'],
 };

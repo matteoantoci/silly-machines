@@ -46,7 +46,7 @@ export type Piece =
       readonly base: number;
     }
   | { readonly kind: 'button'; readonly id: string; readonly x: number; readonly base: number }
-  | ({ readonly kind: 'ball'; readonly id: string; readonly isHeld: boolean } & Disc)
+  | ({ readonly kind: 'ball'; readonly id: string; readonly isHeld: boolean; readonly isSteel?: boolean } & Disc)
   | {
       readonly kind: 'dominoes';
       readonly id: string;
