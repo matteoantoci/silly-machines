@@ -1,13 +1,12 @@
-import { PARTS, PULL_SECONDS, SPARK, WIND_SECONDS, WIRE_SECONDS, type Reaction, type Start } from '../parts';
+import { PARTS, SPARK, WIRE_SECONDS, type Reaction, type Start } from '../parts';
+import { createForces } from './forces';
 import { createKicks, kickAway } from './kicks';
 import { UNIT, type Contact, type Machine, type Thing } from './machine';
-import { pull } from './pull';
 import { createSplashes, type Splash } from './splashes';
-import { blow } from './wind';
 import type { Cue } from '../cue';
 import type { Level, Link } from '../level';
 
-const POWER_SECONDS = 1.6;
+const PRESS_SECONDS = WIRE_SECONDS + 1.6;
 const SOFT_TOUCH = 60;
 const FULL_SQUASH = 480;
 
@@ -19,8 +18,7 @@ interface Squash {
 export interface Happenings {
   readonly pressedAt: ReadonlyMap<string, number>;
   readonly poweredAt: ReadonlyMap<string, number>;
-  readonly windAt: ReadonlyMap<string, number>;
-  readonly pullAt: ReadonlyMap<string, number>;
+  readonly workingSince: ReadonlyMap<string, number>;
   readonly squashes: ReadonlyMap<string, readonly Squash[]>;
   readonly kicksAt: ReadonlyMap<string, readonly number[]>;
   readonly splashes: ReadonlyMap<string, readonly Splash[]>;
@@ -65,11 +63,12 @@ const move = (thing: Thing, { hop: jump, kick }: Reaction, toucher: Thing | null
 };
 
 const createParts = (machine: Machine, play: Play) => {
-  const windAt = new Map<string, number>();
-  const pullAt = new Map<string, number>();
-  const fields = { wind: windAt, pull: pullAt } as const;
+  const forces = createForces(machine);
   const { kicksAt, hasKicked, kick } = createKicks();
   const act = (thing: Thing, reaction: Reaction, { at, toucher }: Trigger): void => {
+    if (reaction.force) {
+      forces.start({ source: thing, force: reaction.force, at });
+    }
     if (reaction.kick) {
       kick(thing, toucher, at);
     }
@@ -79,28 +78,17 @@ const createParts = (machine: Machine, play: Play) => {
     const { start, at, toucher } = trigger;
     const thing = machine.find(id);
     const reaction = reactionOf(thing, start);
-    if (!reaction || windAt.has(id) || pullAt.has(id) || (thing && hasKicked(thing, toucher))) {
+    if (!reaction || forces.workingSince.has(id) || (thing && hasKicked(thing, toucher))) {
       return;
     }
     for (const cue of reaction.cues) {
       play({ ...cue, at: at + cue.at });
     }
-    if (reaction.field) {
-      fields[reaction.field].set(id, at);
-    }
     if (thing) {
       act(thing, reaction, trigger);
     }
   };
-  const workAll = (time: number): void => {
-    for (const [id, since] of windAt) {
-      blow(machine.find(id), machine, time - since);
-    }
-    for (const [id, since] of pullAt) {
-      pull(machine.find(id), machine, time - since);
-    }
-  };
-  return { windAt, pullAt, kicksAt, react, workAll };
+  return { forces, kicksAt, react };
 };
 
 const createWires = (links: readonly Link[], react: React, play: Play) => {
@@ -123,13 +111,10 @@ const createWires = (links: readonly Link[], react: React, play: Play) => {
   return { pressedAt, poweredAt, press, deliver };
 };
 
-const isRunning = (starts: ReadonlyMap<string, number>, seconds: number, time: number): boolean =>
-  [...starts.values()].some((at) => time < at + seconds);
-
 const isLoose = ({ isMover, plan }: Thing): boolean => isMover && plan.part === null;
 
 export const createReactions = ({ links }: Level, machine: Machine, play: Play): Reactions => {
-  const { windAt, pullAt, kicksAt, react, workAll } = createParts(machine, play);
+  const { forces, kicksAt, react } = createParts(machine, play);
   const { pressedAt, poweredAt, press, deliver } = createWires(links, react, play);
   const squashes = new Map<string, readonly Squash[]>();
 
@@ -143,7 +128,7 @@ export const createReactions = ({ links }: Level, machine: Machine, play: Play):
   const { splashes, splash } = createSplashes(play);
 
   return {
-    happenings: { pressedAt, poweredAt, windAt, pullAt, squashes, kicksAt, splashes },
+    happenings: { pressedAt, poweredAt, workingSince: forces.workingSince, squashes, kicksAt, splashes },
     touch: (contact) => {
       const [a, b] = contact.sides;
       const touches = [
@@ -159,11 +144,8 @@ export const createReactions = ({ links }: Level, machine: Machine, play: Play):
     },
     work: (time) => {
       deliver(time);
-      workAll(time);
+      forces.act(time);
     },
-    isBusy: (time) =>
-      isRunning(pressedAt, WIRE_SECONDS + POWER_SECONDS, time) ||
-      isRunning(windAt, WIND_SECONDS, time) ||
-      isRunning(pullAt, PULL_SECONDS, time),
+    isBusy: (time) => [...pressedAt.values()].some((at) => time < at + PRESS_SECONDS) || forces.isBusy(time),
   };
 };

@@ -1,8 +1,8 @@
 import { placeOf, type Level, type Piece } from '../../model/level';
+import { PART_DRAWINGS } from '../parts';
 import { CHARACTERS } from './characters';
 import { CLIPS } from './clips';
 import { lookOf } from './look';
-import { PART_LOOKS } from './parts';
 import { PLACE_LOOKS } from './places';
 import { WISHES } from './wishes';
 
@@ -14,7 +14,7 @@ const pictureOf = (piece: Piece): readonly string[] => {
     return [WISHES[piece.id].picture];
   }
   if (piece.kind === 'part') {
-    return [PART_LOOKS[piece.part].picture];
+    return [PART_DRAWINGS[piece.part].look.picture];
   }
   return piece.kind === 'cart' ? [CART.picture] : [];
 };
@@ -33,7 +33,7 @@ export const picturesOf = (level: Level): readonly string[] => [
     SHELF.picture,
     CHARACTERS[level.character].picture,
     WISHES[level.wish].picture,
-    ...level.menu.map((part) => PART_LOOKS[part].picture),
+    ...level.menu.map((part) => PART_DRAWINGS[part].look.picture),
     ...level.pieces.flatMap(pictureOf),
   ]),
 ];

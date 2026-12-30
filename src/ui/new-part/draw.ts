@@ -1,10 +1,10 @@
 import { ease } from '../../model/ease';
 import { shade, within, type Brush } from '../level/draw/brush';
-import { drawJob, drawStanding, STANDS } from '../level/draw/job';
 import { gripPicture, HELD, toyPicture, type Grip } from '../look/held';
-import { PART_LOOKS } from '../look/parts';
+import { PART_DRAWINGS } from '../parts';
+import { onStand } from '../parts/drawing';
 import { drawPowerLine } from './power';
-import { showAt } from './show';
+import { showAt, type Show } from './show';
 import { middleOf, PART_SCALE, SPOT } from './spot';
 import type { Part } from '../../model/parts';
 import type { Wire } from '../level/draw/wire';
@@ -73,8 +73,10 @@ const startOfTheFlight = (part: Part, isActing: boolean): Omit<Flight, 'landed'>
 
 const flightOf = (part: Part, landed: number, isActing: boolean): Flight => {
   const from = startOfTheFlight(part, isActing);
-  const { size } = STANDS[part];
-  const { width, height } = PART_LOOKS[part];
+  const {
+    stand: { size },
+    look: { width, height },
+  } = PART_DRAWINGS[part];
   return {
     landed,
     x: mix(from.x, middleOf(part), landed),
@@ -89,8 +91,17 @@ const drawShadow = (brush: Brush, { x, width, landed }: Flight): void => {
   shade(brush, { x, y: SPOT.y - 1, width: width * 0.9 }, 0.2 * ease(landed, 0.8, 1));
 };
 
+const drawOnTheFloor = (brush: Brush, part: Part, { job, squash }: Show): void => {
+  const { stand, draw, job: ownJob } = PART_DRAWINGS[part];
+  if (job === null) {
+    onStand(brush, { ...stand, squash }, () => draw(brush, null));
+  } else {
+    ownJob.draw(brush, job);
+  }
+};
+
 const drawFlight = (brush: Brush, part: Part, { x, y, width, height, landed }: Flight): void => {
-  const { picture, height: standing } = PART_LOOKS[part];
+  const { picture, height: standing } = PART_DRAWINGS[part].look;
   within(brush, { x, y }, () => {
     within(brush, { alpha: 1 - ease(landed, 0.55, 0.95) }, () =>
       brush.c.drawImage(brush.sprites.picture(toyPicture(part)), -width / 2, -height, width, height)
@@ -109,7 +120,8 @@ export const drawShow = (
   part: Part,
   { t, isActing, wire }: { readonly t: number; readonly isActing: boolean; readonly wire: Wire | null }
 ): void => {
-  const { peeks, grip, landed, squash, job, untilPower } = showAt(part, t);
+  const show = showAt(part, t);
+  const { peeks, grip, landed, untilPower } = show;
   if (isActing) {
     nearTheProfessor(brush.c, () => {
       if (peeks) {
@@ -132,7 +144,5 @@ export const drawShow = (
     drawFlight(brush, part, flight);
     return;
   }
-  within(brush, { ...SPOT, scale: [PART_SCALE, PART_SCALE] }, () =>
-    job === null ? drawStanding(brush, part, { squash }) : drawJob(brush, part, job)
-  );
+  within(brush, { ...SPOT, scale: [PART_SCALE, PART_SCALE] }, () => drawOnTheFloor(brush, part, show));
 };

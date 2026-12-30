@@ -41,8 +41,8 @@ describe('the recording of the correct run of Castle 3', () => {
   test('gives the times of the castle test for the button, the wire, the fan and the win', () => {
     expect(won.pressedAt.get('button')).toBeCloseTo(4.642, 2);
     expect(won.poweredAt.get('gap-2')).toBeCloseTo(5.142, 2);
-    expect([...won.windAt.keys()]).toEqual(['gap-2']);
-    expect(won.windAt.get('gap-2')).toBeCloseTo(5.142, 2);
+    expect([...won.workingSince.keys()]).toEqual(['gap-2']);
+    expect(won.workingSince.get('gap-2')).toBeCloseTo(5.142, 2);
     expect(won.wonAt).toBeCloseTo(7.867, 2);
     expect(won.endingAt).toBeCloseTo(8.767, 2);
     expect(won.seconds).toBeCloseTo(13.767, 2);
@@ -119,18 +119,18 @@ describe('a part with power', () => {
       links: [{ button: 'button', to: 'fan', wire: 'M424 140 L500 338' }],
       goal: { mover: 'cart', target: 'bell' },
     };
-    const { windAt, pressedAt, wonAt } = run(level, [null]);
+    const { workingSince, pressedAt, wonAt } = run(level, [null]);
 
-    expect(windAt.get('fan')).toBeCloseTo(pressedAt.get('button')! + 0.5, 2);
+    expect(workingSince.get('fan')).toBeCloseTo(pressedAt.get('button')! + 0.5, 2);
     expect(wonAt).not.toBeNull();
   });
 });
 
 describe('a part that something touches', () => {
   test('does nothing when it is electrical', () => {
-    const { windAt, pullAt, positionsAt, seconds } = run(castle11, ['fan', null, null]);
+    const { workingSince, positionsAt, seconds } = run(castle11, ['fan', null, null]);
 
-    expect([...windAt.keys(), ...pullAt.keys()]).toEqual([]);
+    expect([...workingSince.keys()]).toEqual([]);
     expect(positionsAt(seconds)['gap-0']).toEqual(positionsAt(0)['gap-0']);
   });
 });
@@ -354,8 +354,8 @@ const smallBall = (isSteel: boolean): Piece => ({
 
 describe('a magnet with power', () => {
   test('pulls a steel ball over a hole, holds it, and lets it fall when the power ends', () => {
-    const { pullAt, positionsAt } = beforeTheMagnet(smallBall(true));
-    const at = pullAt.get('gap-0')!;
+    const { workingSince, positionsAt } = beforeTheMagnet(smallBall(true));
+    const at = workingSince.get('gap-0')!;
 
     expect(positionsAt(at + 1)['marble']!.x).toBeCloseTo(392, 0);
     expect(positionsAt(at + 2.3)['marble']!.y).toBeCloseTo(175, 0);
@@ -363,18 +363,18 @@ describe('a magnet with power', () => {
   });
 
   test('pulls the oil can', () => {
-    const { pullAt, positionsAt } = beforeTheMagnet({ kind: 'wish', id: 'oil-can', x: 300, base: 220 });
+    const { workingSince, positionsAt } = beforeTheMagnet({ kind: 'wish', id: 'oil-can', x: 300, base: 220 });
 
-    expect(positionsAt(pullAt.get('gap-0')! + 1)['oil-can']!.x).toBeGreaterThan(375);
+    expect(positionsAt(workingSince.get('gap-0')! + 1)['oil-can']!.x).toBeGreaterThan(375);
   });
 
   test.each([
     ['a coloured ball', smallBall(false), 'marble'],
     ['the teddy bear', { kind: 'wish', id: 'teddy', x: 300, base: 220 } satisfies Piece, 'teddy'],
   ])('does not move %s', (_, thing, id) => {
-    const { pullAt, positionsAt } = beforeTheMagnet(thing);
+    const { workingSince, positionsAt } = beforeTheMagnet(thing);
 
-    expect(pullAt.size).toBe(1);
-    expect(positionsAt(pullAt.get('gap-0')! + 1.5)[id]!.x).toBeCloseTo(positionsAt(0)[id]!.x, 0);
+    expect(workingSince.size).toBe(1);
+    expect(positionsAt(workingSince.get('gap-0')! + 1.5)[id]!.x).toBeCloseTo(positionsAt(0)[id]!.x, 0);
   });
 });

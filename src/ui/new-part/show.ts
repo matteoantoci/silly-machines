@@ -1,6 +1,6 @@
 import { isElectrical, type Part } from '../../model/parts';
-import { JOBS } from '../level/draw/job';
 import { HELD, type Grip } from '../look/held';
+import { PART_DRAWINGS } from '../parts';
 import { frameAt, startOf } from '../professor/frames';
 import { SPARK_SECONDS } from './power';
 import type { Cue } from '../../model/cue';
@@ -12,7 +12,7 @@ const LANDED_AT = RELEASED_AT + FLIGHT_SECONDS;
 const JOB_AT = LANDED_AT + 0.1;
 const LAST_LOOK = 0.15;
 
-interface Show {
+export interface Show {
   readonly peeks: boolean;
   readonly grip: Grip | null;
   readonly landed: number | null;
@@ -24,17 +24,17 @@ interface Show {
 const squashAt = (since: number): number => (since < 0 ? 0 : 0.2 * Math.exp(-since * 12) * Math.cos(since * 26));
 
 const jobAt = (part: Part, t: number): number | null => {
-  const { from, until, speed } = JOBS[part].show;
+  const { from, until, speed } = PART_DRAWINGS[part].job.show;
   return t < JOB_AT ? null : Math.min(until, from + (t - JOB_AT) * speed);
 };
 
 export const showSeconds = (part: Part): number => {
-  const { from, until, speed } = JOBS[part].show;
+  const { from, until, speed } = PART_DRAWINGS[part].job.show;
   return JOB_AT + (until - from) / speed + LAST_LOOK;
 };
 
 const startsAt = (part: Part): number => {
-  const { from, speed, touchedAt } = JOBS[part].show;
+  const { from, speed, touchedAt } = PART_DRAWINGS[part].job.show;
   return JOB_AT + (touchedAt - from) / speed;
 };
 
@@ -57,7 +57,7 @@ const moveCue = (cue: Cue, at: number, end: number): Cue => ({
 });
 
 export const showCues = (part: Part): readonly Cue[] => {
-  const { cues } = JOBS[part].show;
+  const { cues } = PART_DRAWINGS[part].job.show;
   const at = startsAt(part);
   const press: readonly Cue[] = isElectrical(part) ? [{ at: at - SPARK_SECONDS, sound: 'click' }] : [];
   return [{ at: PEEKS_AT, sound: 'pop' }, ...press, ...cues.map((cue) => moveCue(cue, at, showSeconds(part)))];

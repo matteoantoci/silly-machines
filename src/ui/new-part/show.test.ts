@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { PARTS, type Part } from '../../model/parts';
-import { JOBS } from '../level/draw/job';
+import { PART_DRAWINGS } from '../parts';
 import { showAt, showCues, showSeconds } from './show';
 
 const LONGEST_SHOW = 5;
@@ -35,7 +35,7 @@ describe.each(ALL_PARTS)('the new-part scene of the %s', (part) => {
     const times = framesOf(part)
       .map(({ job }) => job)
       .filter((job) => job !== null);
-    const { from, until } = JOBS[part].show;
+    const { from, until } = PART_DRAWINGS[part].job.show;
 
     expect(times[0]).toBeCloseTo(from, 1);
     expect(times.at(-1)).toBeCloseTo(until, 1);

@@ -24,8 +24,8 @@ const pushFrom = (fan: Thing, thing: Thing, strength: number): void => {
   thing.body.applyImpulse({ x: (push * cos) / STEPS_PER_SECOND, y: (push * sin) / STEPS_PER_SECOND }, true);
 };
 
-export const blow = (fan: Thing | undefined, { movers }: Machine, seconds: number): void => {
-  if (!fan || seconds > WIND.seconds) {
+export const blow = (fan: Thing, { movers }: Machine, seconds: number): void => {
+  if (seconds > WIND.seconds) {
     return;
   }
   const strength = Math.min(1, seconds * WIND.growth);

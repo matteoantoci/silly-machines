@@ -4,9 +4,14 @@ import type { Shape } from './run/shape';
 export type Part = 'cushion' | 'cheese' | 'fan' | 'boot' | 'magnet';
 export type Start = 'touch' | 'power';
 
+export interface Force {
+  readonly kind: 'wind' | 'pull';
+  readonly seconds: number;
+}
+
 export interface Reaction {
   readonly cues: readonly Cue[];
-  readonly field: 'wind' | 'pull' | null;
+  readonly force: Force | null;
   readonly hop: { readonly speed: number; readonly spin: number } | null;
   readonly kick: { readonly speed: number; readonly up: number; readonly heel: number } | null;
 }
@@ -26,19 +31,19 @@ export const WIRE_SECONDS = 0.5;
 const POP: Cue = { at: 0, sound: 'pop' };
 const BLOW: Reaction = {
   cues: [{ at: 0, sound: 'fan', seconds: WIND_SECONDS }],
-  field: 'wind',
+  force: { kind: 'wind', seconds: WIND_SECONDS },
   hop: null,
   kick: null,
 };
 const PULL: Reaction = {
   cues: [{ at: 0, sound: 'hum', seconds: PULL_SECONDS }],
-  field: 'pull',
+  force: { kind: 'pull', seconds: PULL_SECONDS },
   hop: null,
   kick: null,
 };
 const KICK = { speed: 380, up: 240, heel: -34 } as const;
 
-export const SPARK: Reaction = { cues: [POP], field: null, hop: null, kick: null };
+export const SPARK: Reaction = { cues: [POP], force: null, hop: null, kick: null };
 
 export const PARTS: Readonly<Record<Part, PartPlan>> = {
   cushion: {
@@ -113,4 +118,4 @@ export const PARTS: Readonly<Record<Part, PartPlan>> = {
 };
 
 export const isElectrical = (part: Part): boolean =>
-  Object.values(PARTS[part].reactions).some(({ field }) => field !== null);
+  Object.values(PARTS[part].reactions).some(({ force }) => force !== null);

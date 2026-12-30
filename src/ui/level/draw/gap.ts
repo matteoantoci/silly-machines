@@ -1,6 +1,6 @@
 import { GAP_BOX } from '../../../model/stage';
 import { gapCentre } from '../../../model/touch';
-import { PART_LOOKS } from '../../look/parts';
+import { PART_DRAWINGS } from '../../parts';
 import { box, line, style, type Box, type Brush } from './brush';
 import { GAP_EDGE, HINT } from './colours';
 import { drawRing, gapPulse, swell } from './pulse';
@@ -11,8 +11,8 @@ import type { Part } from '../../../model/parts';
 const ROUND = 14;
 
 const boxOf = ({ x, base }: Gap, part: Part | null): Box => {
-  const width = Math.max(GAP_BOX.width, part ? PART_LOOKS[part].width : 0);
-  const height = Math.max(GAP_BOX.height, part ? PART_LOOKS[part].height : 0);
+  const width = Math.max(GAP_BOX.width, part ? PART_DRAWINGS[part].look.width : 0);
+  const height = Math.max(GAP_BOX.height, part ? PART_DRAWINGS[part].look.height : 0);
   return { x: x - width / 2, y: base - GAP_BOX.foot - height, width, height, round: ROUND };
 };
 

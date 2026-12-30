@@ -3,10 +3,10 @@ import { WISH_SECONDS } from '../../model/level-state';
 import { LEVELS } from '../../model/levels';
 import { BUTTON, DOMINO, MAT, PLANK, RAMP, TUB } from '../../model/piece-sizes';
 import { GAP_BOX, STAGE } from '../../model/stage';
+import { PART_DRAWINGS } from '../parts';
 import { bubbleAt, PUFFS } from './bubble';
 import { CART } from './index';
 import { OPENINGS, openingId } from './openings';
-import { PART_LOOKS } from './parts';
 import { WISHES } from './wishes';
 import type { Level, Piece } from '../../model/level';
 
@@ -46,7 +46,7 @@ const AREAS: { readonly [Kind in Piece['kind']]: (piece: Extract<Piece, { kind: 
   wish: ({ id, x, base }) => [standing(x, base, WISHES[id])],
   tub: ({ left, right, base }) => [{ left, right, top: base - TUB.height, bottom: base }],
   mat: ({ x, base, width }) => [standing(x, base, { width, height: MAT })],
-  part: ({ part, x, base }) => [standing(x, base, PART_LOOKS[part])],
+  part: ({ part, x, base }) => [standing(x, base, PART_DRAWINGS[part].look)],
   character: () => [],
   target: () => [],
 };

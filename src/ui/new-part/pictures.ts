@@ -3,7 +3,7 @@ import { inBackground } from '../../background';
 import { isElectrical, type Part } from '../../model/parts';
 import { loadSprites } from '../art';
 import { gripPicture, LIT_PICTURES, toyPicture } from '../look/held';
-import { PART_LOOKS } from '../look/parts';
+import { PART_DRAWINGS } from '../parts';
 import type { Sprites } from '../art/sprites';
 
 interface Pictures {
@@ -12,7 +12,7 @@ interface Pictures {
 }
 
 const picturesOf = (part: Part): readonly string[] => [
-  PART_LOOKS[part].picture,
+  PART_DRAWINGS[part].look.picture,
   gripPicture(part),
   toyPicture(part),
   ...(isElectrical(part) ? ['shelf'] : []),

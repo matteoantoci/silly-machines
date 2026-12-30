@@ -1,10 +1,9 @@
 import { PLATE, STAGE } from '../../../model/stage';
 import { menuAt } from '../../../model/touch';
+import { PART_DRAWINGS } from '../../parts';
 import { box, clamp, fillBox, style, within, type Brush } from './brush';
 import { HINT } from './colours';
 import { drawGap } from './gap';
-import { drawJob } from './job';
-import { drawPart } from './part';
 import { gapPulse, swell } from './pulse';
 import type { Hint, LevelState } from '../../../model/level-state';
 
@@ -38,7 +37,7 @@ const drawOpenGap = (brush: Brush, { state, hint, now }: OpenMenu): void => {
   drawGap(brush, index, { state, hint, now });
   if (gap && part) {
     swell(brush, { x: gap.x, y: gap.base, pulse: gapPulse(hint, index, now) }, () =>
-      within(brush, { x: gap.x, y: gap.base }, () => drawPart(brush, part))
+      within(brush, { x: gap.x, y: gap.base }, () => PART_DRAWINGS[part].draw(brush, null))
     );
   }
 };
@@ -75,7 +74,7 @@ export const drawMenu = (brush: Brush, open: OpenMenu): void => {
     for (const plate of plates) {
       drawPlate(brush, { left: plate.left, top }, plate.part === current);
       within(brush, { x: plate.left + PLATE.size / 2, y: top + PLATE.size - 13 }, () =>
-        drawJob(brush, plate.part, now)
+        PART_DRAWINGS[plate.part].job.draw(brush, now)
       );
     }
   });

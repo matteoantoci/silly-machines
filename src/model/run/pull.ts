@@ -1,4 +1,4 @@
-import { POLE, PULL_SECONDS } from '../parts';
+import { POLE } from '../parts';
 import { STEPS_PER_SECOND, UNIT, type Machine, type Thing } from './machine';
 
 const PULL = {
@@ -31,10 +31,7 @@ const pullTo = (magnet: Thing, { body, plan }: Thing): void => {
   body.applyImpulse({ x: missing.x * share, y: missing.y * share }, true);
 };
 
-export const pull = (magnet: Thing | undefined, { movers }: Machine, seconds: number): void => {
-  if (!magnet || seconds > PULL_SECONDS) {
-    return;
-  }
+export const pull = (magnet: Thing, { movers }: Machine): void => {
   for (const thing of movers) {
     pullTo(magnet, thing);
   }

@@ -7,10 +7,10 @@ import { CLIPS } from '../look/clips';
 import { CROWN } from '../look/doors';
 import { gripPicture, LIT_PICTURES, toyPicture } from '../look/held';
 import { lookOf } from '../look/look';
-import { PART_LOOKS } from '../look/parts';
 import { PLACE_LOOKS } from '../look/places';
 import { PROFESSOR, PROFESSOR_CLIPS } from '../look/professor';
 import { BED, BLANKET, LAMP_LIGHTS, ROOM, WINDOW_VIEW } from '../look/workshop';
+import { PART_DRAWINGS } from '../parts';
 import { CLIP_FILES, PICTURE_FILES } from './files';
 
 test.each(placesOf(LEVELS))('the art of the %s has a file for its door and its outside', (place) => {
@@ -47,7 +47,7 @@ test.each(['hello', 'idle', 'pocket'] as const)('the clip %s starts and ends wit
 });
 
 test.each(Object.keys(PARTS) as Part[])('the %s has a file in his hand, in the air and on the floor', (part) => {
-  const names = [gripPicture(part), toyPicture(part), PART_LOOKS[part].picture, ...Object.values(LIT_PICTURES)];
+  const names = [gripPicture(part), toyPicture(part), PART_DRAWINGS[part].look.picture, ...Object.values(LIT_PICTURES)];
 
   expect(names.filter((name) => PICTURE_FILES[name] === undefined)).toEqual([]);
 });

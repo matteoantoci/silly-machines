@@ -73,6 +73,10 @@ _Avoid_: Tool, item, piece
 A part that works only with power from a wire: the fan and the magnet. The other parts work when a thing touches them.
 _Avoid_: Machine, device
 
+**Force**:
+What an electrical part does to the things near it while it works: the wind of the fan or the pull of the magnet. It lasts for a fixed time.
+_Avoid_: Field, effect (an effect belongs to an ending)
+
 **Steel ball**:
 A grey ball of metal. The magnet pulls it, and the fan does not move it.
 
