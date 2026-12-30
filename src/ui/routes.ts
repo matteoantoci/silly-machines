@@ -2,6 +2,7 @@ import { createSignal } from 'solid-js';
 import { finishLevel, placeParts, seePart } from '../model/progress';
 import { createScenes, type Scenes } from './session/scenes';
 import type { Level, LevelId, Place, Placement } from '../model/level';
+import type { LastPlay } from '../model/level-buttons';
 import type { LevelState } from '../model/level-state';
 import type { Part } from '../model/parts';
 import type { SessionState } from '../model/session';
@@ -14,7 +15,11 @@ const SECOND_TAP = 400;
 
 export type Screen =
   | { readonly name: 'workshop' }
-  | { readonly name: 'place'; readonly place: Place; readonly newFace: LevelId | null; readonly sun: SunView }
+  | ({
+      readonly name: 'place';
+      readonly place: Place;
+      readonly sun: SunView;
+    } & LastVisit)
   | {
       readonly name: 'level';
       readonly place: Place;
@@ -66,22 +71,33 @@ const tellSession = ({ send }: SessionController): LevelEvents => ({
   },
 });
 
-type Keeping = Pick<Routes, 'keepParts' | 'finish'> & { readonly takeNewFace: () => LevelId | null };
+interface LastVisit extends LastPlay {
+  readonly newFinished: LevelId | null;
+}
+
+interface Keeping extends Pick<Routes, 'keepParts' | 'finish'> {
+  readonly startLevel: (level: Level) => void;
+  readonly takeLastVisit: () => LastVisit;
+}
 
 const createKeeping = ({ now, change }: ProgressStore): Keeping => {
-  let newFace: LevelId | null = null;
+  let last: LastVisit = { won: null, newFinished: null, lastPlayed: null };
   return {
     keepParts: ({ id }, placement) => change(placeParts(now(), id, placement)),
+    startLevel: ({ id }) => {
+      last = { ...last, lastPlayed: id };
+    },
     finish: ({ id }) => {
+      last = { ...last, won: id };
       if (!now().finished.includes(id)) {
-        newFace = id;
+        last = { ...last, newFinished: id };
         change(finishLevel(now(), id));
       }
     },
-    takeNewFace: () => {
-      const face = newFace;
-      newFace = null;
-      return face;
+    takeLastVisit: () => {
+      const taken = last;
+      last = { ...last, won: null, newFinished: null };
+      return taken;
     },
   };
 };
@@ -89,7 +105,7 @@ const createKeeping = ({ now, change }: ProgressStore): Keeping => {
 export const createRoutes = (progress: ProgressStore, session: SessionController, clock: () => number): Routes => {
   const [screen, showScreen] = createSignal<Screen>(WORKSHOP);
   const { sayGoodbye, leaveParentArea, ...scenes } = createScenes(session);
-  const { takeNewFace, ...keeping } = createKeeping(progress);
+  const { startLevel, takeLastVisit, ...keeping } = createKeeping(progress);
   let isLastLevel = false;
   let changedAt = Number.NEGATIVE_INFINITY;
   const setScreen = (next: Screen): void => {
@@ -100,7 +116,7 @@ export const createRoutes = (progress: ProgressStore, session: SessionController
   const openPlace = (place: Place): void => {
     const { state, step } = session.send('list-open');
     if (state.kind === 'open') {
-      setScreen({ name: 'place', place, newFace: takeNewFace(), sun: { stage: state.shownStage, step } });
+      setScreen({ name: 'place', place, ...takeLastVisit(), sun: { stage: state.shownStage, step } });
     }
   };
   const endLevel = (): void => {
@@ -122,6 +138,7 @@ export const createRoutes = (progress: ProgressStore, session: SessionController
       progress.change(seePart(progress.now(), part));
     },
     openLevel: (place, level) => {
+      startLevel(level);
       isLastLevel = session.send('level-start').isLast;
       setScreen({ name: 'level', place, level, openedBy: 'child', isLast: isLastLevel });
     },

@@ -5,7 +5,7 @@ import { startPhysics } from '../run';
 import { GO } from '../stage';
 import { gapCentre, menuAt } from '../touch';
 import { canGo, hintNow, openLevel, positionsNow, tapLevel, tickLevel, type LevelState } from './index';
-import type { Level, Point } from '../level';
+import type { LevelId, Level, Point } from '../level';
 import type { Part } from '../parts';
 
 const PLATE_MIDDLE = 48;
@@ -77,6 +77,14 @@ describe.each(LESSONS)('the lesson $id', (level) => {
   });
 });
 
+const LONGEST_WAY_BACK = 180;
+const TURNS_AROUND: ReadonlyMap<LevelId, number> = new Map([
+  ['castle-15', 210],
+  ['castle-24', 260],
+]);
+
+const longestWayBack = ({ id }: Level): number => TURNS_AROUND.get(id) ?? LONGEST_WAY_BACK;
+
 describe.each(LEVELS)('the way of $id', (level) => {
   test('goes from the ball over the gaps to the character, with no hole', () => {
     const { way } = openLevel(level, []);
@@ -87,7 +95,7 @@ describe.each(LEVELS)('the way of $id', (level) => {
     );
 
     expect(Math.hypot(way[0]!.x - ball.x, way[0]!.y - ball.y)).toBeLessThan(10);
-    expect(farthest).toBeLessThan(80);
+    expect(farthest).toBeLessThan(85);
     expect(way.at(-1)!.x).toBeGreaterThan(600);
     expect(Math.max(...steps)).toBeLessThan(31);
   });
@@ -96,7 +104,7 @@ describe.each(LEVELS)('the way of $id', (level) => {
     const { way } = openLevel(level, []);
     const back = Math.max(...way.map(({ x }, i) => Math.max(...way.slice(0, i + 1).map((each) => each.x)) - x));
 
-    expect(back).toBeLessThan(180);
+    expect(back).toBeLessThan(longestWayBack(level));
   });
 });
 

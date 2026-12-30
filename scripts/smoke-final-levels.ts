@@ -1,7 +1,7 @@
 import { setTimeout as wait } from 'node:timers/promises';
 import { nameOf } from '../src/model/level.ts';
 import { GO } from '../src/model/stage.ts';
-import { check, LONGEST_POP, reaches, read, shoot, shows, tap, tapOn } from './smoke-page.ts';
+import { check, finishedLook, LONGEST_POP, reaches, read, shoot, shows, tap, tapOn } from './smoke-page.ts';
 import { ARROW, castleLevel, EMPTY_WALL, gapAt, solutionOf, tapsFor } from './smoke-points.ts';
 import { finishLevels, openCastle } from './smoke-progress.ts';
 import type { Point } from '../src/model/level.ts';
@@ -51,7 +51,7 @@ const winLevel = async (page: Page, { number, name }: LastLevel): Promise<void> 
   await shows(page, '.arrow.onward');
   await shoot(page, `castle-${number}-ended`);
   await tap(page, [ARROW]);
-  check(`Castle ${number}: its face shows`, await shows(page, `.number.finished[data-number="${number}"] .face`));
+  check(`Castle ${number}: its window shows`, await shows(page, finishedLook(number)));
 };
 
 const winAll = async (page: Page, [level, ...others]: readonly LastLevel[]): Promise<void> => {
@@ -67,5 +67,5 @@ export const finalLevelChecks = async (page: Page, url: string): Promise<void> =
   await openCastle(page);
   await winAll(page, LAST_LEVELS);
   await wait(LONGEST_POP);
-  await shoot(page, 'second-faces');
+  await shoot(page, 'second-windows');
 };

@@ -18,11 +18,13 @@ export const endingNow = ({ clip, frames }: Ending, moment: Moment | null): Endi
   const { wish, after } = CLIPS[clip];
   const seconds = secondsOf(moment);
   const hasStarted = seconds !== null && seconds > 0;
-  const isOver = seconds !== null && seconds >= (frames.at(-1) ?? 0);
+  const staysInClip = wish === 'kept in the clip';
+  const isOver = !staysInClip && seconds !== null && seconds >= (frames.at(-1) ?? 0);
   return {
     seconds,
     isOver,
-    isWishHidden: hasStarted && (wish === 'hidden from then on' || (wish === 'hidden during' && !isOver)),
+    isWishHidden:
+      hasStarted && (staysInClip || wish === 'hidden from then on' || (wish === 'hidden during' && !isOver)),
     stillAfter: isOver ? after : null,
   };
 };

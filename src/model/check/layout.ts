@@ -15,7 +15,8 @@ const LESSONS: Difficulty = { upTo: 4, gaps: [1], parts: [2] };
 const LATER: readonly Difficulty[] = [
   { upTo: 8, gaps: [2], parts: [2] },
   { upTo: 10, gaps: [2], parts: [3] },
-  { upTo: LEVELS_PER_PLACE, gaps: [3], parts: [3] },
+  { upTo: 16, gaps: [3], parts: [3] },
+  { upTo: LEVELS_PER_PLACE, gaps: [3], parts: [4] },
 ];
 
 const difficultyOf = ({ id }: Level): Difficulty | undefined => {

@@ -1,6 +1,15 @@
 import { describe, expect, test } from 'vitest';
 import { sampleLevel } from './check/sample-level';
-import { levelButtons, placeProgress, placesOf } from './level-buttons';
+import {
+  hasNext,
+  levelButtons,
+  openingPage,
+  pagesOf,
+  placeProgress,
+  placesOf,
+  type LastPlay,
+  type LevelPage,
+} from './level-buttons';
 import type { Level, LevelId } from './level';
 
 const levelsOf = (...ids: readonly LevelId[]): readonly Level[] =>
@@ -15,10 +24,10 @@ const look = (levels: readonly Level[], finished: readonly LevelId[]): string =>
     .join(', ');
 
 describe('the level buttons of a place', () => {
-  test('are 12, and a level that does not exist is locked', () => {
+  test('are 24, and a level that does not exist is locked', () => {
     const buttons = levelButtons(levelsOf('castle-3'), 'castle', []);
 
-    expect(buttons.map(({ number }) => number)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
+    expect(buttons.map(({ number }) => number)).toEqual(Array.from({ length: 24 }, (_, i) => i + 1));
     expect(buttons.filter(({ level }) => level !== null).map(({ number }) => number)).toEqual([3]);
   });
 
@@ -49,6 +58,69 @@ describe('the level buttons of a place', () => {
   test('ignore the levels of another place', () => {
     expect(look(levelsOf('farm-1', 'castle-2'), ['farm-1'])).toBe('2 open next');
   });
+});
+
+const castleIds = (count: number): readonly LevelId[] =>
+  Array.from({ length: count }, (_, i): LevelId => `castle-${i + 1}`);
+
+const pagesAfter = (made: number, ...finished: readonly LevelId[]): readonly LevelPage[] =>
+  pagesOf(levelButtons(levelsOf(...castleIds(made)), 'castle', finished));
+
+const spans = (pages: readonly LevelPage[]): readonly string[] =>
+  pages.map((page) => `${page.at(0)?.number}-${page.at(-1)?.number}`);
+
+const opensOn = (finished: number, lastPlay: Partial<LastPlay> = {}): number =>
+  openingPage(pagesAfter(24, ...castleIds(finished)), { won: null, lastPlayed: null, ...lastPlay }) + 1;
+
+const isCastleFinished = (made: number, finished: number): boolean | undefined =>
+  placeProgress(levelsOf(...castleIds(made)), castleIds(finished)).at(0)?.isFinished;
+
+describe('the pages of a place', () => {
+  test('are one page until a level of the second page is open or finished', () => {
+    expect(spans(pagesAfter(24))).toEqual(['1-12']);
+    expect(spans(pagesAfter(24, ...castleIds(11)))).toEqual(['1-12']);
+    expect(spans(pagesAfter(24, ...castleIds(12)))).toEqual(['1-12', '13-24']);
+    expect(spans(pagesAfter(24, 'castle-20'))).toEqual(['1-12', '13-24']);
+  });
+
+  test('are one page when the place has no level of the second page', () => {
+    expect(spans(pagesAfter(12, ...castleIds(12)))).toEqual(['1-12']);
+  });
+
+  test('know which of them has the next level', () => {
+    expect(pagesAfter(24, ...castleIds(12)).map(hasNext)).toEqual([false, true]);
+    expect(pagesAfter(24, 'castle-20').map(hasNext)).toEqual([true, false]);
+    expect(pagesAfter(24, ...castleIds(24)).map(hasNext)).toEqual([false, false]);
+  });
+});
+
+describe('the place opens on the page', () => {
+  test('of the next open level', () => {
+    expect(opensOn(0)).toBe(1);
+    expect(opensOn(12)).toBe(2);
+    expect(opensOn(15, { lastPlayed: 'castle-3' })).toBe(2);
+  });
+
+  test('of the level that she just won', () => {
+    expect(opensOn(12, { won: 'castle-12', lastPlayed: 'castle-12' })).toBe(1);
+    expect(opensOn(13, { won: 'castle-13', lastPlayed: 'castle-13' })).toBe(2);
+  });
+
+  test('of the last played level when all are finished, or the first page', () => {
+    expect(opensOn(24, { lastPlayed: 'castle-14' })).toBe(2);
+    expect(opensOn(24, { lastPlayed: 'castle-4' })).toBe(1);
+    expect(opensOn(24)).toBe(1);
+  });
+
+  test('of the next open level when she won a level of another place', () => {
+    expect(opensOn(12, { won: 'farm-1', lastPlayed: 'farm-1' })).toBe(2);
+  });
+});
+
+test('a place stays finished when its second page has open levels', () => {
+  expect(isCastleFinished(24, 11)).toBe(false);
+  expect(isCastleFinished(24, 12)).toBe(true);
+  expect(isCastleFinished(24, 13)).toBe(true);
 });
 
 test('a place is finished when each of its own levels is finished', () => {

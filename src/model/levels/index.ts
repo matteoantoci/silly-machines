@@ -10,6 +10,18 @@ import { castle9 } from './castle-9';
 import { castle10 } from './castle-10';
 import { castle11 } from './castle-11';
 import { castle12 } from './castle-12';
+import { castle13 } from './castle-13';
+import { castle14 } from './castle-14';
+import { castle15 } from './castle-15';
+import { castle16 } from './castle-16';
+import { castle17 } from './castle-17';
+import { castle18 } from './castle-18';
+import { castle19 } from './castle-19';
+import { castle20 } from './castle-20';
+import { castle21 } from './castle-21';
+import { castle22 } from './castle-22';
+import { castle23 } from './castle-23';
+import { castle24 } from './castle-24';
 import type { Level, Place } from '../level';
 
 const LEVELS_OF = {
@@ -26,6 +38,18 @@ const LEVELS_OF = {
     castle10,
     castle11,
     castle12,
+    castle13,
+    castle14,
+    castle15,
+    castle16,
+    castle17,
+    castle18,
+    castle19,
+    castle20,
+    castle21,
+    castle22,
+    castle23,
+    castle24,
   ],
 } satisfies Partial<Record<Place, readonly Level[]>>;
 

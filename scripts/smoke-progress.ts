@@ -1,9 +1,10 @@
 import { setTimeout as wait } from 'node:timers/promises';
+import { LEVELS_PER_PAGE } from '../src/model/level.ts';
 import { LEVELS } from '../src/model/levels/index.ts';
 import { storedProgress } from '../src/model/progress.ts';
 import { GO } from '../src/model/stage.ts';
 import { PROGRESS_KEY } from '../src/shell/progress.ts';
-import { check, comes, count, LONGEST_POP, reaches, read, shoot, shows, tap } from './smoke-page.ts';
+import { check, comes, count, finishedLook, LONGEST_POP, reaches, read, shoot, shows, tap } from './smoke-page.ts';
 import {
   ARROW,
   BACK,
@@ -20,7 +21,8 @@ import {
 import type { Point, Placement } from '../src/model/level.ts';
 import type { Page } from 'puppeteer-core';
 
-const BLINKING_FACE = '.number.finished .lid:not([style*="scaleY(0)"])';
+const FINISHED_FACE = '.number.finished .face';
+const BLINKING_FACE = `${FINISHED_FACE} .lid:not([style*="scaleY(0)"])`;
 const DOOR_OVER_LEVEL_3: Point = { x: 380, y: 180 };
 
 const playLevel = async (page: Page, number: number, placement: Placement): Promise<void> => {
@@ -39,7 +41,7 @@ const winCastle1 = async (page: Page): Promise<void> => {
   await shows(page, '.arrow.onward');
   await shoot(page, 'castle-1');
   await tap(page, [ARROW]);
-  check('the first ending gives the first face', await shows(page, '.number.new.finished[data-number="1"] .face'));
+  check('the first ending gives the first window', await shows(page, finishedLook(1, '.new')));
   check('the next level opens and pulses', await shows(page, '.number.open.next[data-number="2"]'));
 };
 
@@ -51,7 +53,7 @@ const winCastle2 = async (page: Page): Promise<void> => {
   await tap(page, [ARROW]);
   check('Castle 3 opens after Castle 2', await shows(page, '.number.open.next[data-number="3"]'));
   await wait(LONGEST_POP);
-  await shoot(page, 'two-faces');
+  await shoot(page, 'two-windows');
 };
 
 const tapTheDoorTwice = async (page: Page): Promise<void> => {
@@ -98,9 +100,10 @@ const workshopChecks = async (page: Page): Promise<void> => {
   await shoot(page, 'workshop');
   await tap(page, [CASTLE_DOOR]);
   check('the door opens the Castle', await shows(page, '.place[data-place="castle"]'));
-  check('the place has 12 levels', (await count(page, '.number')) === 12);
+  check('the place shows 12 levels', (await count(page, '.number')) === LEVELS_PER_PAGE);
+  check('a new player sees no second page', (await count(page, '.page-arrow')) === 0);
   check('the first level pulses', await shows(page, '.number.open.next[data-number="1"]'));
-  check('the other levels are locked', (await count(page, '.number.locked')) === 11);
+  check('the other levels are locked', (await count(page, '.number.locked')) === LEVELS_PER_PAGE - 1);
   await shoot(page, 'place');
   await tap(page, [numberAt(4)]);
   check('a locked level does nothing', (await count(page, '.place')) === 1 && (await count(page, '.level')) === 0);
@@ -119,14 +122,14 @@ export const firstLevelChecks = async (page: Page, url: string): Promise<void> =
 };
 
 export const almostFinishedChecks = async (page: Page, url: string): Promise<void> => {
-  await finishLevels(page, LEVELS.length - 1);
+  await finishLevels(page, LEVELS_PER_PAGE - 1);
   await page.goto(url, { waitUntil: 'networkidle2' });
   await shows(page, '.workshop');
   check('a door with an open level has no crown', (await count(page, '.crown')) === 0);
 };
 
 export const finishedChecks = async (page: Page, url: string): Promise<void> => {
-  await finishLevels(page, LEVELS.length);
+  await finishLevels(page, LEVELS_PER_PAGE);
   await page.goto(url, { waitUntil: 'networkidle2' });
   check('a door with 12 finished levels has a crown', await shows(page, '.door[data-place="castle"] .crown'));
   await wait(2 * LONGEST_POP);
@@ -150,7 +153,7 @@ const playAgain = async (page: Page): Promise<void> => {
   await shoot(page, 'arrow');
   await tap(page, [ARROW]);
   check('the arrow goes to the place', await shows(page, '.number.finished[data-number="11"]'));
-  check('an old face does not appear again', (await count(page, '.number.new')) === 0);
+  check('an old window does not appear again', (await count(page, '.number.new')) === 0);
 };
 
 const reloadInALevel = async (page: Page): Promise<void> => {
@@ -177,10 +180,13 @@ export const progressChecks = async (page: Page): Promise<void> => {
   check('the machine runs', (await read(page, 'phase')) === 'run');
   await tap(page, [BACK]);
   check('the way back works during a run', await shows(page, '.place'));
-  check('the new face appears', (await count(page, '.number.new.finished[data-number="11"] .face')) === 1);
+  check('the new window appears', (await count(page, finishedLook(11, '.new'))) === 1);
   await wait(LONGEST_POP);
-  await shoot(page, 'new-face');
-  check('a finished face blinks', await comes(page, BLINKING_FACE));
+  await shoot(page, 'new-window');
+  check(
+    'each finished face that has no window yet can blink',
+    (await count(page, FINISHED_FACE)) === 0 || (await comes(page, BLINKING_FACE))
+  );
   await playAgain(page);
   await reloadInALevel(page);
 };

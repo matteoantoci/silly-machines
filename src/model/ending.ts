@@ -8,6 +8,7 @@ export type ClipName =
   | 'ghost-teddy'
   | 'dragon-sneeze'
   | 'dragon-marshmallow'
+  | 'dragon-cake'
   | 'knight-oil'
   | 'knight-sandwich';
 

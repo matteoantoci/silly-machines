@@ -7,6 +7,7 @@ import { castle7 } from '../../model/levels/castle-7';
 import { castle9 } from '../../model/levels/castle-9';
 import { castle10 } from '../../model/levels/castle-10';
 import { castle12 } from '../../model/levels/castle-12';
+import { castle24 } from '../../model/levels/castle-24';
 import { run, startPhysics } from '../../model/run';
 import { endingNow } from './ending-now';
 import type { Level } from '../../model/level';
@@ -79,6 +80,15 @@ describe('the wish and the still picture before, in and after the ending', () =>
       [true, null],
       [true, null],
     ]);
+  });
+
+  test('the friends stay in the cake', () => {
+    const won = run(castle24, castle24.solutions[0]!);
+
+    expect(endingNow(castle24.ending, { run: won, t: won.endingAt! + 20 })).toMatchObject({
+      isWishHidden: true,
+      isOver: false,
+    });
   });
 
   test('nothing is hidden before a run', () => {

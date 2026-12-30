@@ -10,7 +10,8 @@ export type LevelId = `${Place}-${number}`;
 
 export type Character = 'king' | 'ghost' | 'dragon' | 'knight' | 'clean-knight';
 
-export const LEVELS_PER_PLACE = 12;
+export const LEVELS_PER_PLACE = 24;
+export const LEVELS_PER_PAGE = 12;
 
 export interface Point {
   readonly x: number;

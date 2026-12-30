@@ -1,5 +1,5 @@
 import { PARTS, SPARK, WIND_SECONDS, WIRE_SECONDS, type Reaction, type Start } from '../parts';
-import { createKicks, kickAway } from './kicks';
+import { createKicks, kickAway, standingBefore } from './kicks';
 import { UNIT, type Contact, type Machine, type Thing } from './machine';
 import { createSplashes, type Splash } from './splashes';
 import { blow } from './wind';
@@ -65,7 +65,14 @@ const move = (thing: Thing, { hop: jump, kick }: Reaction, toucher: Thing | null
 const createParts = (machine: Machine, play: Play) => {
   const windAt = new Map<string, number>();
   const { kicksAt, hasKicked, kick } = createKicks();
-  const react: React = (id, { start, at, toucher }) => {
+  const act = (thing: Thing, reaction: Reaction, { at, toucher }: Trigger): void => {
+    if (reaction.kick) {
+      kick(thing, toucher, at);
+    }
+    move(thing, reaction, toucher ?? standingBefore(thing, machine.movers));
+  };
+  const react: React = (id, trigger) => {
+    const { start, at, toucher } = trigger;
     const thing = machine.find(id);
     const reaction = reactionOf(thing, start);
     if (!reaction || windAt.has(id) || (thing && hasKicked(thing, toucher))) {
@@ -77,11 +84,8 @@ const createParts = (machine: Machine, play: Play) => {
     if (reaction.isBlowing) {
       windAt.set(id, at);
     }
-    if (thing && reaction.kick) {
-      kick(thing, toucher, at);
-    }
     if (thing) {
-      move(thing, reaction, toucher);
+      act(thing, reaction, trigger);
     }
   };
   const blowAll = (time: number): void => {

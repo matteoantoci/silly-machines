@@ -97,6 +97,9 @@ export const shows = async (page: Page, selector: string): Promise<boolean> => {
   return isShown;
 };
 
+export const finishedLook = (number: number, state = ''): string =>
+  `.number${state}.finished[data-number="${number}"] :is(.castle-window, .face)`;
+
 export const missingPictures = async (page: Page, screen: string, open: () => Promise<void>): Promise<number> => {
   await page.evaluate((selector) => {
     const look = (): void => {

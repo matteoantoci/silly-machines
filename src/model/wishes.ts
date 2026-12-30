@@ -1,6 +1,6 @@
 import type { Shape } from './run/shape';
 
-export type Wish = 'tissues' | 'trousers' | 'lamp' | 'oil-can' | 'bath' | 'teddy' | 'marshmallow' | 'sandwich';
+export type Wish = 'tissues' | 'trousers' | 'lamp' | 'oil-can' | 'bath' | 'teddy' | 'marshmallow' | 'sandwich' | 'cake';
 
 const block = (y: number, width: number, height: number): Shape => ({
   form: 'block',
@@ -20,4 +20,5 @@ export const WISH_SHAPES: Readonly<Record<Wish, readonly Shape[]>> = {
   teddy: [block(-27, 36, 54)],
   marshmallow: [block(-14, 6, 28), block(-46, 32, 36)],
   sandwich: [block(-21, 50, 42)],
+  cake: [block(-27, 66, 54), block(-60, 44, 12)],
 };

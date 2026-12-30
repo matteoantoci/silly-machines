@@ -34,7 +34,7 @@ export interface ClipLook {
   readonly lift: (Period & { readonly height: number }) | null;
   readonly glow: Period | null;
   readonly away: Period | null;
-  readonly wish: 'seen' | 'hidden during' | 'hidden from then on';
+  readonly wish: 'seen' | 'hidden during' | 'hidden from then on' | 'kept in the clip';
   readonly after: string | null;
   readonly effects: readonly Effect[];
 }
@@ -151,6 +151,21 @@ export const CLIPS: Readonly<Record<ClipName, ClipLook>> = {
     away: null,
     wish: 'hidden from then on',
     after: 'ghost-hug',
+    effects: [],
+  },
+  'dragon-cake': {
+    columns: 7,
+    count: 43,
+    cell: { width: 608, height: 382 },
+    left: -150.08,
+    top: -136.36,
+    width: 219.56,
+    height: 138.09,
+    lift: null,
+    glow: null,
+    away: null,
+    wish: 'kept in the clip',
+    after: null,
     effects: [],
   },
   'dragon-marshmallow': {

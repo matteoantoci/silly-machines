@@ -22,7 +22,7 @@ The inventor who lives in the workshop, shows new parts, and goes to bed when th
 ## Places and levels
 
 **Place**:
-One of the 5 worlds: Castle, Farm, Kitchen, Sea and Space. Each place has 12 levels.
+One of the 5 worlds: Castle, Farm, Kitchen, Sea and Space. Each place has 24 levels, on two pages of 12.
 _Avoid_: Theme, world, chapter
 
 **Level**:

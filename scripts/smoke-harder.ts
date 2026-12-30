@@ -1,11 +1,9 @@
 import { nameOf } from '../src/model/level.ts';
 import { GO } from '../src/model/stage.ts';
-import { check, reaches, shoot, shows, tap } from './smoke-page.ts';
+import { check, finishedLook, reaches, shoot, shows, tap } from './smoke-page.ts';
 import { ARROW, castleLevel, EMPTY_WALL, numberAt, solutionOf, tapsFor } from './smoke-points.ts';
 import { finishLevels, openCastle } from './smoke-progress.ts';
 import type { Page } from 'puppeteer-core';
-
-const HARDER_LEVELS = [5, 6, 7, 8] as const;
 
 const winLevels = async (page: Page, [number, ...others]: readonly number[]): Promise<void> => {
   if (number === undefined) {
@@ -27,13 +25,18 @@ const winLevels = async (page: Page, [number, ...others]: readonly number[]): Pr
   await shows(page, '.arrow.onward');
   await shoot(page, `castle-${number}-ended`);
   await tap(page, [ARROW]);
-  check(`Castle ${number} gives a face`, await shows(page, `.number.new.finished[data-number="${number}"] .face`));
+  check(`Castle ${number} gives a window`, await shows(page, finishedLook(number, '.new')));
   await winLevels(page, others);
 };
 
-export const harderLevelChecks = async (page: Page, url: string): Promise<void> => {
-  await finishLevels(page, 4);
-  await page.goto(url, { waitUntil: 'networkidle2' });
-  await openCastle(page);
-  await winLevels(page, HARDER_LEVELS);
-};
+export const levelsAfter =
+  (finished: number, count: number) =>
+  async (page: Page, url: string): Promise<void> => {
+    await finishLevels(page, finished);
+    await page.goto(url, { waitUntil: 'networkidle2' });
+    await openCastle(page);
+    await winLevels(
+      page,
+      Array.from({ length: count }, (_, i) => finished + 1 + i)
+    );
+  };

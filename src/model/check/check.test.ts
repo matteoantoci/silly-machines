@@ -1,4 +1,5 @@
 import { beforeAll, describe, expect, test } from 'vitest';
+import { LEVELS_PER_PLACE } from '../level';
 import { startPhysics } from '../run';
 import { checkLevel, checkPlaces } from './index';
 import { sampleGap, sampleLevel, shortEnding } from './sample-level';
@@ -178,22 +179,22 @@ describe('the check of one level', () => {
 });
 
 describe('the check of the places', () => {
-  test('reports a place with all 12 levels and no level with two solutions', () => {
-    expect(checkPlaces(castleOf(12, [['cheese']]))).toEqual([
+  test('reports a place with all its levels and no level with two solutions', () => {
+    expect(checkPlaces(castleOf(LEVELS_PER_PLACE, [['cheese']]))).toEqual([
       { level: 'castle', rule: 'no level with two solutions', detail: '' },
     ]);
   });
 
-  test('accepts a place with all 12 levels and one level with two solutions', () => {
+  test('accepts a place with all its levels and one level with two solutions', () => {
     expect(
       checkPlaces([
-        ...castleOf(11, [['cheese']]),
-        { ...sampleLevel, id: 'castle-12', solutions: [['cheese'], ['cushion']] },
+        ...castleOf(LEVELS_PER_PLACE - 1, [['cheese']]),
+        { ...sampleLevel, id: 'castle-24', solutions: [['cheese'], ['cushion']] },
       ])
     ).toEqual([]);
   });
 
   test('accepts a place that is not complete', () => {
-    expect(checkPlaces(castleOf(11, [['cheese']]))).toEqual([]);
+    expect(checkPlaces(castleOf(LEVELS_PER_PLACE - 1, [['cheese']]))).toEqual([]);
   });
 });

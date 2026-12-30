@@ -78,6 +78,42 @@ test('the end of a new-part scene keeps the part and ignores a second tap', () =
   expect(routes.takesTouch()).toBe(true);
 });
 
+describe('the place after a level', () => {
+  test('knows the level that she won for the first time, once', () => {
+    const { routes } = openGame();
+    routes.openPlace('castle');
+    expect(routes.screen()).toMatchObject({ won: null, newFinished: null, lastPlayed: null });
+    routes.openLevel('castle', castle3);
+    routes.finish(castle3);
+    routes.finish(castle3);
+    routes.leaveLevel('castle');
+    expect(routes.screen()).toMatchObject({ won: 'castle-3', newFinished: 'castle-3', lastPlayed: 'castle-3' });
+    routes.openWorkshop();
+    routes.openPlace('castle');
+    expect(routes.screen()).toMatchObject({ won: null, newFinished: null, lastPlayed: 'castle-3' });
+  });
+
+  test('knows a level that she won again, and it is not new', () => {
+    const { routes, progress } = openGame();
+    progress.change({ ...FRESH_PROGRESS, finished: ['castle-3'] });
+    routes.openPlace('castle');
+    routes.openLevel('castle', castle3);
+    routes.finish(castle3);
+    routes.leaveLevel('castle');
+
+    expect(routes.screen()).toMatchObject({ won: 'castle-3', newFinished: null });
+  });
+
+  test('knows no win after a level that she left', () => {
+    const { routes } = openGame();
+    routes.openPlace('castle');
+    routes.openLevel('castle', castle3);
+    routes.leaveLevel('castle');
+
+    expect(routes.screen()).toMatchObject({ won: null, newFinished: null, lastPlayed: 'castle-3' });
+  });
+});
+
 describe('the play time', () => {
   test('counts on the place screen and in a level, and not in the workshop or the parent area', () => {
     const { routes, session, page } = openGame();

@@ -3,7 +3,7 @@ import { withServer } from './server.ts';
 import { castle11Checks } from './smoke-castle-11.ts';
 import { finalLevelChecks } from './smoke-final-levels.ts';
 import { runGroups, type Group } from './smoke-groups.ts';
-import { harderLevelChecks } from './smoke-harder.ts';
+import { levelsAfter } from './smoke-harder.ts';
 import { lastLevelChecks, noEndChecks } from './smoke-last-level.ts';
 import { musicChecks, switchChecks } from './smoke-music.ts';
 import { newPartChecks, newPartUprightChecks } from './smoke-new-parts.ts';
@@ -16,6 +16,7 @@ import { missingClipChecks, professorChecks } from './smoke-professor.ts';
 import { almostFinishedChecks, finishedChecks, firstLevelChecks } from './smoke-progress.ts';
 import { saveCodeChecks } from './smoke-save-code.ts';
 import { sceneChecks, sceneUprightChecks } from './smoke-scenes.ts';
+import { allFinishedChecks, secondPageChecks } from './smoke-second-page.ts';
 import { nightChecks, nightUpdateChecks, sessionChecks } from './smoke-sessions.ts';
 import { uprightChecks } from './smoke-upright.ts';
 import type { Page } from 'puppeteer-core';
@@ -40,11 +41,15 @@ const GROUPS: Readonly<Record<string, Group>> = {
   'final-levels': onPage(finalLevelChecks),
   parent: onPage(parentChecks),
   'night-music': onPage(nightMusicChecks),
-  'harder-levels': onPage(harderLevelChecks),
+  'castle-5-to-8': onPage(levelsAfter(4, 4)),
+  'castle-13-to-16': onPage(levelsAfter(12, 4)),
+  'castle-17-to-20': onPage(levelsAfter(16, 4)),
+  'castle-21-to-24': onPage(levelsAfter(20, 4)),
   'last-level': onPage(lastLevelChecks),
   'no-end': onPage(noEndChecks),
   'first-levels': onPage(firstLevelChecks),
   'save-code': onPage(saveCodeChecks),
+  'second-page': onPage(secondPageChecks),
   reset: onPage(resetChecks),
   'missing-clips': missingClipChecks,
   update: updateChecks,
@@ -61,6 +66,7 @@ const GROUPS: Readonly<Record<string, Group>> = {
   'parent-upright': onPage(parentUprightChecks),
   'scenes-upright': onPage(sceneUprightChecks),
   professor: onPage(professorChecks),
+  'all-finished': onPage(allFinishedChecks),
   'new-part-upright': onPage(newPartUprightChecks),
   'night-update': nightUpdateChecks,
   finished: onPage(finishedChecks),

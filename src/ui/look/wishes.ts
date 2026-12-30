@@ -18,5 +18,6 @@ export const WISHES: Readonly<Record<Wish, WishLook>> = {
   bath: { picture: 'bath', width: 95.2, height: 60, inBubble: { width: 62, height: 39 } },
   teddy: { picture: 'teddy', width: 40.5, height: 55, inBubble: { width: 38, height: 52 } },
   marshmallow: { picture: 'marshmallow', width: 34.2, height: 66, inBubble: { width: 28, height: 54 } },
+  cake: { picture: 'cake', width: 69.7, height: 67, inBubble: { width: 52, height: 50 } },
   sandwich: { picture: 'sandwich', width: 55.3, height: 46, inBubble: { width: 53, height: 44 } },
 };

@@ -1,5 +1,5 @@
 import { createSignal, Match, Show, Switch } from 'solid-js';
-import { levelButtons } from '../model/level-buttons';
+import { levelButtons, openingPage, pagesOf } from '../model/level-buttons';
 import { LEVELS } from '../model/levels';
 import { newParts } from '../model/progress';
 import { LevelRoute } from './level/LevelRoute';
@@ -47,15 +47,18 @@ interface ScreenProps<Name extends Screen['name']> extends AppProps {
 
 const PlaceRoute = (props: ScreenProps<'place'>): JSX.Element => {
   const { routes, progress, screen, openWithTap } = props;
-  const { place, newFace, sun } = screen;
+  const { place, newFinished, sun } = screen;
+  const pages = pagesOf(levelButtons(LEVELS, place, progress.now().finished));
   return (
     <PlaceScreen
       place={place}
-      buttons={levelButtons(LEVELS, place, progress.now().finished)}
-      newFace={newFace}
+      pages={pages}
+      firstPage={openingPage(pages, screen)}
+      newFinished={newFinished}
       sun={sun}
       stage={props.stage}
       onOpen={(level) => openWithTap(() => routes.openLevel(place, level))}
+      onTurn={openWithTap}
       onBack={() => openWithTap(routes.openWorkshop)}
     />
   );

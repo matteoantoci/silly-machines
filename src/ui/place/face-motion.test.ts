@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { LEVELS_PER_PLACE } from '../../model/level';
+import { LEVELS_PER_PAGE } from '../../model/level';
 import { faceTurnAt } from './face-motion';
 
 const FRAMES_PER_SECOND = 60;
@@ -20,7 +20,7 @@ const eyesAtTheChanges = (frames: readonly Frame[]): readonly Frame['eyes'][] =>
 
 const byNumber = (one: number | null, other: number | null): number => Number(one) - Number(other);
 
-describe.each([1, 2, 5, LEVELS_PER_PLACE])('with %i finished faces', (count) => {
+describe.each([1, 2, 5, LEVELS_PER_PAGE])('with %i finished faces', (count) => {
   const frames = framesOf(count);
 
   test('each face gets its turn, and no other face', () => {

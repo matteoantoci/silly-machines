@@ -49,3 +49,58 @@
   stroke: #fff;
   animation: pulse 1.2s ease-in-out 0.4s infinite;
 }
+
+.page-arrow {
+  position: absolute;
+  top: 5px;
+  width: 112px;
+  height: 112px;
+}
+
+.page-arrow.left {
+  left: 220px;
+}
+
+.page-arrow.right {
+  left: 556px;
+}
+
+.page-arrow svg {
+  display: block;
+  width: 112px;
+  height: 112px;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.page-arrow.left svg {
+  transform: scaleX(-1);
+}
+
+.page-arrow.pulses {
+  transform-origin: 50% 92%;
+  animation: pulse 1.2s ease-in-out infinite;
+}
+
+.page-arrow .post {
+  stroke: #b97a4a;
+  stroke-width: 9;
+}
+
+.page-arrow .edge {
+  fill: #c98a16;
+  stroke: #c98a16;
+  stroke-width: 10;
+}
+
+.page-arrow .board {
+  fill: #ffc83a;
+  stroke: #ffc83a;
+  stroke-width: 10;
+}
+
+.page-arrow .shine {
+  stroke: rgba(255, 255, 255, 0.65);
+  stroke-width: 5;
+}

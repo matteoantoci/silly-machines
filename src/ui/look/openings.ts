@@ -161,6 +161,19 @@ export const OPENINGS: Readonly<Partial<Record<OpeningId, OpeningLook>>> = {
       ],
     },
   },
+  'dragon cake': {
+    poses: [
+      { at: 0 },
+      { at: 0.2, stretch: 0.94 },
+      { at: 0.4, up: 7, stretch: 1.04 },
+      { at: 0.6, stretch: 0.92 },
+      { at: 0.75, angle: 0.09 },
+      { at: 1.1, angle: 0.12, stretch: 1.04 },
+      { at: 1.25, angle: -0.06, stretch: 0.95 },
+      { at: 1.5 },
+    ],
+    tickle: null,
+  },
   'clean-knight sandwich': {
     poses: [
       { at: 0 },

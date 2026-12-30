@@ -319,3 +319,34 @@ describe('a failed run', () => {
     expect(secondsWith(['ball', 'marble'])).toBeGreaterThan(secondsWith(['ball']) + 2);
   });
 });
+
+const farthest = (distance: number): number => {
+  const level: Level = {
+    ...sampleLevel,
+    menu: ['boot'],
+    gaps: [
+      sampleGap({ x: 300, base: 338, starts: 'power', passed: { mover: 'marble', beyond: 800 }, alive: ['marble'] }),
+    ],
+    pieces: [
+      ...sampleLevel.pieces,
+      { kind: 'ramp', from: { x: 40, y: 50 }, to: { x: 100, y: 70 } },
+      { kind: 'shelf', left: 100, right: 150, y: 70 },
+      { kind: 'button', id: 'power', x: 140, base: 70 },
+      { kind: 'ball', id: 'starter', x: 50, y: 40, radius: 9, isHeld: true },
+      { kind: 'ball', id: 'marble', x: 300 + distance, y: 329, radius: 9, isHeld: false },
+    ],
+    links: [{ button: 'power', to: 'gap-0', wire: '' }],
+  };
+  const { positionsAt, seconds } = run(level, ['boot']);
+  return positionsAt(seconds)['marble']?.x ?? 0;
+};
+
+describe('a boot with power', () => {
+  test('kicks the thing that stands before its toe', () => {
+    expect(farthest(60)).toBeGreaterThan(420);
+  });
+
+  test('does not reach a thing that stands far away', () => {
+    expect(farthest(90)).toBeCloseTo(390, 0);
+  });
+});
