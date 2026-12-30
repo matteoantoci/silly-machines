@@ -1,8 +1,7 @@
 import { setTimeout as wait } from 'node:timers/promises';
-import { publish, showsVersion, withSite } from './smoke-offline.ts';
-import { check, shoot, shows, tapOn } from './smoke-page.ts';
-import { openParentArea } from './smoke-parent.ts';
-import type { Site } from './smoke-site.ts';
+import { check, shoot, shows } from './smoke-page.ts';
+import { closeParentArea, openParentArea } from './smoke-player.ts';
+import { publish, showsVersion, withSite, type Site } from './smoke-site.ts';
 import type { Page } from 'puppeteer-core';
 
 const LATE_FILE = 'sounds/roll.m4a';
@@ -15,7 +14,7 @@ const lineOf = async (page: Page): Promise<string> =>
   });
 
 const openAgain = async (page: Page): Promise<void> => {
-  await tapOn(page, '.parent-done');
+  await closeParentArea(page);
   await openParentArea(page);
   await wait(300);
 };

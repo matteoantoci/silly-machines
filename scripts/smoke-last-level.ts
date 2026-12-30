@@ -1,22 +1,10 @@
 import { setTimeout as wait } from 'node:timers/promises';
 import { GO } from '../src/model/stage.ts';
-import { PROGRESS_KEY } from '../src/shell/progress.ts';
 import { setPageClock } from './page-clock.ts';
-import { winCastle11 } from './smoke-level.ts';
 import { check, reaches, read, shoot, shows, tap } from './smoke-page.ts';
-import {
-  ARROW,
-  BACK,
-  CASTLE_11,
-  CASTLE_DOOR,
-  EMPTY_WALL,
-  gapAt,
-  numberAt,
-  plateAt,
-  PROFESSOR_IN_BED,
-} from './smoke-points.ts';
-import { finishLevels } from './smoke-progress.ts';
-import { NEARLY_USED, startWith } from './smoke-session-store.ts';
+import { goBack, isNight, openLastLevel, startLastLevel, takeArrow, winLevel } from './smoke-player.ts';
+import { CASTLE_11, CASTLE_DOOR, EMPTY_WALL, gapAt, plateAt, PROFESSOR_IN_BED } from './smoke-points.ts';
+import { finishLevels, recordOf } from './smoke-storage.ts';
 import type { Page } from 'puppeteer-core';
 
 const IN_THE_GOODBYE = 3000;
@@ -25,23 +13,12 @@ const PRESS_EVERY = 1000;
 const PRESSES_PAST_THE_ALLOWANCE = 16;
 const IN_THE_ALLOWANCE = 8000;
 
-export const isNight = async (page: Page): Promise<boolean> =>
-  (await shows(page, '.night-title')) && (await page.$('.door')) === null;
-
-const openLastLevel = async (page: Page): Promise<void> => {
-  await shows(page, '.workshop');
-  await tap(page, [CASTLE_DOOR]);
-  await shows(page, '.place [data-sun="sunset"]');
-  await tap(page, [numberAt(11)]);
-};
-
 const playLastLevel = async (page: Page, url: string): Promise<void> => {
-  await startWith(page, url, NEARLY_USED);
-  await openLastLevel(page);
+  await startLastLevel(page, url);
   check('sessions: a sunset shows before the last level', await shows(page, '.last-level-cue'));
   await shoot(page, 'last-level-cue');
   check('sessions: the last level opens after it', await shows(page, '.level[data-last="true"]'));
-  check('sessions: the last level can be won', await winCastle11(page));
+  check('sessions: the last level can be won', await winLevel(page, 11));
   check('sessions: the arrow shows after the last ending', await shows(page, '.arrow.onward'));
   await shoot(page, 'last-level-ended');
   await tap(page, [GO, gapAt(CASTLE_11, 0)]);
@@ -50,7 +27,7 @@ const playLastLevel = async (page: Page, url: string): Promise<void> => {
 };
 
 const sayGoodbye = async (page: Page): Promise<void> => {
-  await tap(page, [ARROW]);
+  await takeArrow(page);
   check('sessions: the arrow starts the goodbye', await shows(page, '.workshop-goodbye'));
   await wait(IN_THE_GOODBYE);
   await shoot(page, 'goodbye');
@@ -64,14 +41,10 @@ const sayGoodbye = async (page: Page): Promise<void> => {
 };
 
 const leaveLastLevel = async (page: Page, url: string): Promise<void> => {
-  await startWith(page, url, NEARLY_USED);
-  await openLastLevel(page);
-  await shows(page, '.level[data-last="true"]');
-  await tap(page, [BACK]);
+  await openLastLevel(page, url);
+  await goBack(page);
   check('sessions: the way back starts the goodbye', await shows(page, '.workshop-goodbye'));
-  await startWith(page, url, NEARLY_USED);
-  await openLastLevel(page);
-  await shows(page, '.level[data-last="true"]');
+  await openLastLevel(page, url);
   await page.reload({ waitUntil: 'networkidle2' });
   check('sessions: a new start in the last level gives the night', await isNight(page));
 };
@@ -85,9 +58,7 @@ const keepPressing = async (page: Page, times: number): Promise<void> => {
 };
 
 const failAfterTheAllowance = async (page: Page, url: string): Promise<void> => {
-  await startWith(page, url, NEARLY_USED);
-  await openLastLevel(page);
-  await shows(page, '.level[data-last="true"]');
+  await openLastLevel(page, url);
   await reaches(page, 'build');
   await tap(page, [gapAt(CASTLE_11, 0), plateAt(CASTLE_11, 0, 'fan')]);
   await keepPressing(page, PRESSES_PAST_THE_ALLOWANCE);
@@ -95,14 +66,12 @@ const failAfterTheAllowance = async (page: Page, url: string): Promise<void> => 
   await tap(page, [GO]);
   check('no end: the goodbye does not cut the run', await reaches(page, 'reset'));
   check('no end: the goodbye starts after the failed run', await shows(page, '.workshop-goodbye'));
-  const progress = await page.evaluate((key) => localStorage.getItem(key) ?? '', PROGRESS_KEY);
+  const progress = await recordOf(page, 'progress');
   check('no end: her parts stay', progress.includes('"castle-11":["fan",null,null]'), progress);
 };
 
 const pressNothing = async (page: Page, url: string): Promise<void> => {
-  await startWith(page, url, NEARLY_USED);
-  await openLastLevel(page);
-  await shows(page, '.level[data-last="true"]');
+  await openLastLevel(page, url);
   await wait(IN_THE_ALLOWANCE);
   check('no end: the level stays open in the level allowance', (await page.$('.level')) !== null);
   check('no end: the goodbye starts when she presses nothing', await shows(page, '.workshop-goodbye'));

@@ -1,32 +1,21 @@
 import { setTimeout as wait } from 'node:timers/promises';
-import { withPage } from './chrome.ts';
 import { recordAudio } from './smoke-audio.ts';
-import { winCastle11 } from './smoke-level.ts';
-import { check, comes, reaches, read, shoot, shows, tap } from './smoke-page.ts';
-import { BACK, CASTLE_11, EMPTY_WALL, gapAt } from './smoke-points.ts';
-import { finishLevels, openCastle11 } from './smoke-progress.ts';
-import { openSite, type Site } from './smoke-site.ts';
+import { check, read, shoot, shows, tap } from './smoke-page.ts';
+import { goHome, openLevel, skipOpening, winLevel } from './smoke-player.ts';
+import { CASTLE_11, EMPTY_WALL, gapAt } from './smoke-points.ts';
+import { publish, showsVersion, waitForTheWorker, withSite, type Site } from './smoke-site.ts';
+import { finishLevels } from './smoke-storage.ts';
 import type { CDPSession, Page } from 'puppeteer-core';
 
-const SHARPNESS = 1;
 const LONGEST_WAIT = 30_000;
-const RETURN_EVERY = 500;
 const LONG_ENOUGH_TO_RELOAD = 1500;
 const RELEASE = 'send-the-request';
 
 const openUntilStored = async (page: Page, url: string): Promise<void> => {
   await finishLevels(page, 10);
   await page.goto(url);
-  await page.waitForFunction(
-    async () => (await navigator.serviceWorker.getRegistration())?.active?.state === 'activated',
-    {
-      timeout: LONGEST_WAIT,
-    }
-  );
+  await waitForTheWorker(page);
 };
-
-export const showsVersion = async (page: Page, version: number, screen = '.workshop'): Promise<boolean> =>
-  comes(page, `html[data-version="${version}"] ${screen}`, LONGEST_WAIT);
 
 const playOffline = async (page: Page, site: Site): Promise<void> => {
   const session = await page.createCDPSession();
@@ -36,25 +25,11 @@ const playOffline = async (page: Page, site: Site): Promise<void> => {
   await session.send('Network.clearBrowserCache');
   await page.reload();
   check('offline: the game starts after one open with a network', await shows(page, '.workshop'));
-  await openCastle11(page);
+  await openLevel(page, 11);
   audio.reset();
-  check('offline: Castle 11 wins', await winCastle11(page));
+  check('offline: Castle 11 wins', await winLevel(page, 11));
   check('offline: the run plays its sounds', audio.sources() > 3, `${audio.sources()} sources`);
   await shoot(page, 'offline');
-};
-
-export const publish = async (page: Page, site: Site, version: number): Promise<void> => {
-  site.publish(version);
-  await page.waitForFunction(
-    async (next) => {
-      document.dispatchEvent(new Event('visibilitychange'));
-      const registration = await navigator.serviceWorker.getRegistration();
-      const isFound = registration?.installing !== null || registration.waiting !== null;
-      return isFound || document.documentElement.dataset['version'] === next;
-    },
-    { timeout: LONGEST_WAIT, polling: RETURN_EVERY },
-    String(version)
-  );
 };
 
 const isUndisturbed = async (page: Page): Promise<boolean> => {
@@ -67,8 +42,8 @@ const finishOldWorker = async (session: CDPSession): Promise<void> => {
 };
 
 const openMenu = async (page: Page): Promise<void> => {
-  await openCastle11(page);
-  await reaches(page, 'build');
+  await openLevel(page, 11);
+  await skipOpening(page);
   await tap(page, [gapAt(CASTLE_11, 0)]);
 };
 
@@ -113,10 +88,8 @@ const updateDuringALevel = async (page: Page, site: Site, session: CDPSession): 
 const updateOnTheWayBack = async (page: Page, site: Site, session: CDPSession): Promise<void> => {
   await openMenu(page);
   await publishAndStore(page, site, 3);
-  await tap(page, [EMPTY_WALL, BACK]);
-  await shows(page, '.place');
-  await tap(page, [BACK]);
-  await shows(page, '.workshop');
+  await tap(page, [EMPTY_WALL]);
+  await goHome(page);
   await finishOldWorker(session);
   check('update: the way back to the workshop applies it', await showsVersion(page, 3));
 };
@@ -143,15 +116,6 @@ const updateTheGame = async (page: Page, site: Site): Promise<void> => {
   await updateDuringALevel(page, site, session);
   await updateOnTheWayBack(page, site, session);
   await updateBeforeTheFirstTouch(page, site, session);
-};
-
-export const withSite = async (play: (page: Page, site: Site) => Promise<void>): Promise<void> => {
-  const site = await openSite();
-  try {
-    await withPage(SHARPNESS, async (page) => play(page, site));
-  } finally {
-    await site.close();
-  }
 };
 
 export const offlineChecks = async (): Promise<void> => {

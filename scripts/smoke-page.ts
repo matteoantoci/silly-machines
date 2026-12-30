@@ -58,16 +58,27 @@ export const tap = async (page: Page, points: readonly Point[]): Promise<void> =
   await tap(page, others);
 };
 
-export const tapOn = async (page: Page, selector: string): Promise<void> => {
-  const { x, y } = await page.$eval(selector, (element) => {
+const centreOf = async (page: Page, selector: string): Promise<Point> => {
+  const { isFree, ...centre } = await page.$eval(selector, (element) => {
     element.scrollIntoView({ block: 'center' });
     const box = element.getBoundingClientRect();
-    return { x: box.left + box.width / 2, y: box.top + box.height / 2 };
+    const x = box.left + box.width / 2;
+    const y = box.top + box.height / 2;
+    return { x, y, isFree: element.contains(document.elementFromPoint(x, y)) };
   });
+  if (!isFree) {
+    throw new Error(`Another element covers "${selector}".`);
+  }
+  return centre;
+};
+
+export const tapOn = async (page: Page, selector: string): Promise<void> => {
+  const { x, y } = await centreOf(page, selector);
   await page.touchscreen.tap(x, y);
 };
 
-export const press = async (page: Page, { x, y }: Point, time: number): Promise<void> => {
+export const holdOn = async (page: Page, selector: string, time: number): Promise<void> => {
+  const { x, y } = await centreOf(page, selector);
   const finger = await page.touchscreen.touchStart(x, y);
   await wait(time);
   await finger.end();
@@ -75,6 +86,9 @@ export const press = async (page: Page, { x, y }: Point, time: number): Promise<
 
 export const read = async (page: Page, name: string): Promise<string> =>
   page.$eval('.level', (canvas, key) => canvas.getAttribute(`data-${key}`) ?? 'missing', name);
+
+export const textOf = async (page: Page, selector: string): Promise<string> =>
+  page.evaluate((path) => document.querySelector(path)?.textContent ?? '', selector);
 
 export const count = async (page: Page, selector: string): Promise<number> =>
   page.$$eval(selector, (elements) => elements.length);
@@ -96,6 +110,17 @@ export const shows = async (page: Page, selector: string): Promise<boolean> => {
   await wait(isShown ? SECOND_TAP : 0);
   return isShown;
 };
+
+export const leaves = async (page: Page, selector: string): Promise<void> => {
+  await page.waitForSelector(selector, { hidden: true, timeout: LONGEST_CHANGE });
+  await wait(SECOND_TAP);
+};
+
+export const changeVisibility = async (page: Page, state: DocumentVisibilityState): Promise<void> =>
+  page.evaluate((next) => {
+    Object.defineProperty(document, 'visibilityState', { configurable: true, value: next });
+    document.dispatchEvent(new Event('visibilitychange'));
+  }, state);
 
 export const finishedLook = (number: number, state = ''): string =>
   `.number${state}.finished[data-number="${number}"] :is(.castle-window, .face)`;

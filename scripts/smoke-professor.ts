@@ -1,10 +1,8 @@
 import { withPage } from './chrome.ts';
-import { isNight } from './smoke-last-level.ts';
 import { check, comes, count, missingPictures, shoot, shows, tap } from './smoke-page.ts';
-import { BACK, CASTLE_DOOR, EMPTY_WALL, numberAt, PROFESSOR_IN_BED } from './smoke-points.ts';
-import { finishLevels } from './smoke-progress.ts';
-import { openTheLastLevel } from './smoke-scenes.ts';
-import { READY_TO_WAKE, startWith } from './smoke-session-store.ts';
+import { goBack, isNight, openCastle, openLastLevel, tapNumber } from './smoke-player.ts';
+import { CASTLE_DOOR, EMPTY_WALL, PROFESSOR_IN_BED } from './smoke-points.ts';
+import { finishLevels, READY_TO_WAKE, startWith } from './smoke-storage.ts';
 import type { Page } from 'puppeteer-core';
 
 const AT_ONCE = 1500;
@@ -42,7 +40,7 @@ export const professorChecks = async (page: Page, url: string): Promise<void> =>
   const inThePlace = await missingPictures(page, '.place', async () => tap(page, [CASTLE_DOOR]));
   check('professor: the place opens with all its pictures', inThePlace === 0, `${inThePlace} missing`);
   await shows(page, '.place');
-  const inTheRoom = await missingPictures(page, '.workshop', async () => tap(page, [BACK]));
+  const inTheRoom = await missingPictures(page, '.workshop', async () => goBack(page));
   check('professor: the workshop comes back with all its pictures', inTheRoom === 0, `${inTheRoom} missing`);
   check('professor: he says hello again after a place', await comes(page, HELLO));
 };
@@ -67,21 +65,19 @@ const openWithoutClips = async (page: Page): Promise<void> => {
       (await count(page, '.professor-clip[data-clip=""]')) === 1
   );
   await shoot(page, 'professor-still');
-  await tap(page, [CASTLE_DOOR]);
-  check('missing clips: the door opens the Castle', await shows(page, '.place'));
+  check('missing clips: the door opens the Castle', await openCastle(page));
 };
 
 const showPartsWithoutClips = async (page: Page): Promise<void> => {
-  await tap(page, [numberAt(1)]);
+  await tapNumber(page, 1);
   check('missing clips: the new-part scene starts', await comes(page, '.new-part[data-part="cushion"][data-clip=""]'));
   check('missing clips: the new-part scenes end', await comes(page, '.level[data-phase="opening"]'));
 };
 
 const sleepWithoutClips = async (page: Page, url: string): Promise<void> => {
   await finishLevels(page, 10);
-  await openTheLastLevel(page, url);
-  await shows(page, '.level[data-last="true"]');
-  await tap(page, [BACK]);
+  await openLastLevel(page, url);
+  await goBack(page);
   check('missing clips: the goodbye starts', await comes(page, '.workshop-goodbye'));
   check('missing clips: the night follows the goodbye', await isNight(page));
   await startWith(page, url, READY_TO_WAKE);

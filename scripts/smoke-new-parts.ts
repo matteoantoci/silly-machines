@@ -1,8 +1,20 @@
 import { setTimeout as wait } from 'node:timers/promises';
-import { PROGRESS_KEY } from '../src/shell/progress.ts';
-import { check, comes, count, reaches, shoot, shows, tap, tapOn, UPRIGHT } from './smoke-page.ts';
-import { closeParentArea, openParentArea } from './smoke-parent.ts';
-import { ARROW, BACK, CASTLE_DOOR, castleLevel, IN_THE_SIDE_ZONE, numberAt, tapsFor } from './smoke-points.ts';
+import { check, comes, count, shoot, shows, tap, UPRIGHT } from './smoke-page.ts';
+import {
+  closeParentArea,
+  goBack,
+  goHome,
+  openAnyLevel,
+  openCastle,
+  openGame,
+  openLevel,
+  openParentArea,
+  takeArrow,
+  tapNumber,
+  winLevel,
+} from './smoke-player.ts';
+import { IN_THE_SIDE_ZONE } from './smoke-points.ts';
+import { seenParts } from './smoke-storage.ts';
 import type { Page } from 'puppeteer-core';
 
 const MIDDLE = { x: 420, y: 200 } as const;
@@ -11,14 +23,10 @@ const LONGEST_SCENE = 5000;
 const SLOW_START = 700;
 const SLOW_COMPUTER = 2000;
 
-const seenParts = async (page: Page): Promise<string> =>
-  page.evaluate((key) => /"seenParts":\[(.*?)\]/u.exec(localStorage.getItem(key) ?? '')?.[1] ?? '', PROGRESS_KEY);
-
-const openLevel1 = async (page: Page): Promise<void> => {
-  await shows(page, '.workshop');
-  await tap(page, [CASTLE_DOOR]);
-  await shows(page, '.place');
-  await tap(page, [numberAt(1)]);
+const startTheFirstLesson = async (page: Page, url: string): Promise<void> => {
+  await openGame(page, url);
+  await openCastle(page);
+  await tapNumber(page, 1);
 };
 
 const endsByItself = async (page: Page): Promise<void> => {
@@ -32,14 +40,10 @@ const endsByItself = async (page: Page): Promise<void> => {
 };
 
 const winTheFirstLesson = async (page: Page): Promise<void> => {
-  await tap(page, [MIDDLE]);
-  await reaches(page, 'build');
-  await tap(page, tapsFor(castleLevel(1), ['cushion']));
-  await reaches(page, 'ended');
-  await shows(page, '.arrow.onward');
-  await tap(page, [ARROW]);
+  await winLevel(page, 1);
+  await takeArrow(page);
   await shows(page, '.number.open.next[data-number="2"]');
-  await tap(page, [numberAt(2)]);
+  await tapNumber(page, 2);
 };
 
 const skipTheSecond = async (page: Page): Promise<void> => {
@@ -55,27 +59,24 @@ const skipTheSecond = async (page: Page): Promise<void> => {
 
 const stayAway = async (page: Page): Promise<void> => {
   await page.reload({ waitUntil: 'networkidle2' });
-  await openLevel1(page);
+  await openLevel(page, 1);
   check('new part: no scene comes back after a reload', await shows(page, OPENING));
   check('new part: both parts stay seen', (await seenParts(page)) === '"cushion","boot"');
-  await tap(page, [BACK]);
-  await shows(page, '.place');
-  await tap(page, [BACK]);
+  await goHome(page);
 };
 
 const openByTheParent = async (page: Page): Promise<void> => {
   await openParentArea(page);
-  await tapOn(page, '[data-level="castle-11"]');
+  await openAnyLevel(page, 11);
   check('new part: "Open any level" shows no scene', await shows(page, OPENING));
-  await tap(page, [BACK]);
+  await goBack(page);
   await shows(page, '.parent-area');
   await closeParentArea(page);
   check('new part: "Open any level" marks no part as seen', (await seenParts(page)) === '"cushion","boot"');
 };
 
 export const newPartChecks = async (page: Page, url: string): Promise<void> => {
-  await page.goto(url, { waitUntil: 'networkidle2' });
-  await openLevel1(page);
+  await startTheFirstLesson(page, url);
   await endsByItself(page);
   await winTheFirstLesson(page);
   await skipTheSecond(page);
@@ -85,8 +86,7 @@ export const newPartChecks = async (page: Page, url: string): Promise<void> => {
 
 export const newPartUprightChecks = async (page: Page, url: string): Promise<void> => {
   await page.setViewport(UPRIGHT);
-  await page.goto(url, { waitUntil: 'networkidle2' });
-  await openLevel1(page);
+  await startTheFirstLesson(page, url);
   check('new part upright: the scene shows', await shows(page, '.new-part .show'));
   await shoot(page, 'upright-new-part');
   await tap(page, [MIDDLE]);

@@ -1,8 +1,16 @@
-import { winCastle11 } from './smoke-level.ts';
-import { check, reaches, read, shoot, shows, tap, tapOn } from './smoke-page.ts';
-import { closeParentArea, holdReset, HOLD_FOR_THE_RESET, openParentArea, storageOf, textOf } from './smoke-parent.ts';
-import { BACK, WIN } from './smoke-points.ts';
-import { finishLevels, openCastle11 } from './smoke-progress.ts';
+import { check, read, shoot, shows, tapOn, textOf } from './smoke-page.ts';
+import {
+  closeParentArea,
+  goBack,
+  openGame,
+  openLevel,
+  openParentArea,
+  resetProgress,
+  skipOpening,
+  winLevel,
+} from './smoke-player.ts';
+import { WIN } from './smoke-points.ts';
+import { finishLevels, storageOf } from './smoke-storage.ts';
 import type { Page } from 'puppeteer-core';
 
 const MADE = '.make-code textarea';
@@ -118,18 +126,18 @@ const restore = async (page: Page, code: string, finished: string): Promise<void
 };
 
 const findProgress = async (page: Page): Promise<void> => {
-  await openCastle11(page);
-  await reaches(page, 'build');
+  await openLevel(page, 11);
+  await skipOpening(page);
   check('save code: the parts are back', (await read(page, 'placement')) === WIN);
-  await tap(page, [BACK]);
+  await goBack(page);
   check('save code: the finished level is back', await shows(page, '.number.finished[data-number="11"]'));
 };
 
 export const saveCodeChecks = async (page: Page, url: string): Promise<void> => {
   await finishLevels(page, 10);
-  await page.goto(url, { waitUntil: 'networkidle2' });
-  await openCastle11(page);
-  await winCastle11(page);
+  await openGame(page, url);
+  await openLevel(page, 11);
+  await winLevel(page, 11);
   await page.reload({ waitUntil: 'networkidle2' });
   await openParentArea(page);
   await tapOn(page, '[aria-label="Minutes per session"] [data-value="25"]');
@@ -139,7 +147,7 @@ export const saveCodeChecks = async (page: Page, url: string): Promise<void> => 
   await copyWithNoClipboard(page, code);
   await refuse(page, 'a damaged code', code.slice(0, -12));
   await refuse(page, 'the code of another game', CODE_OF_ANOTHER_GAME);
-  await holdReset(page, HOLD_FOR_THE_RESET);
+  await resetProgress(page);
   await restore(page, code, finished);
   await closeParentArea(page);
   await findProgress(page);

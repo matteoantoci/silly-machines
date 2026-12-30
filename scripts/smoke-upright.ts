@@ -1,8 +1,8 @@
 import { GO } from '../src/model/stage.ts';
-import { winCastle11 } from './smoke-level.ts';
-import { check, reaches, read, shoot, shows, tap, toScreen, UPRIGHT } from './smoke-page.ts';
-import { CASTLE_DOOR, IN_THE_SIDE_ZONE, numberAt } from './smoke-points.ts';
-import { finishLevels } from './smoke-progress.ts';
+import { check, reaches, read, shoot, tap, toScreen, UPRIGHT } from './smoke-page.ts';
+import { openCastle, openGame, openLevel, winLevel } from './smoke-player.ts';
+import { IN_THE_SIDE_ZONE } from './smoke-points.ts';
+import { finishLevels } from './smoke-storage.ts';
 import type { Page } from 'puppeteer-core';
 
 const UPRIGHT_INSETS = { top: 47, bottom: 34, left: 0, right: 0 } as const;
@@ -21,14 +21,12 @@ const drawnAt = async (page: Page, { x, y }: typeof GO): Promise<string> =>
     y
   );
 
-const openLevelUpright = async (page: Page): Promise<void> => {
-  await shows(page, '.workshop');
+const openLevelUpright = async (page: Page, url: string): Promise<void> => {
+  await openGame(page, url);
   await shoot(page, 'upright-workshop');
-  await tap(page, [CASTLE_DOOR]);
-  check('upright: the door opens the Castle', await shows(page, '.place'));
+  check('upright: the door opens the Castle', await openCastle(page));
   await shoot(page, 'upright-place');
-  await tap(page, [numberAt(11)]);
-  await shows(page, '.level[data-phase]');
+  await openLevel(page, 11);
   await reaches(page, 'build');
   await shoot(page, 'upright');
 };
@@ -49,12 +47,11 @@ export const uprightChecks = async (page: Page, url: string): Promise<void> => {
   const session = await page.createCDPSession();
   await session.send('Emulation.setSafeAreaInsetsOverride', { insets: UPRIGHT_INSETS });
   await finishLevels(page, 10);
-  await page.goto(url, { waitUntil: 'networkidle2' });
-  await openLevelUpright(page);
+  await openLevelUpright(page, url);
   await checkPicture(page);
   await tap(page, [IN_THE_SIDE_ZONE]);
   check('upright: a touch under the notch does nothing', (await read(page, 'phase')) === 'build');
-  check('upright: Castle 11 wins', await winCastle11(page));
+  check('upright: Castle 11 wins', await winLevel(page, 11));
   await shoot(page, 'upright-ended');
   await tap(page, [GO]);
   await reaches(page, 'run');

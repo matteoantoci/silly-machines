@@ -2,26 +2,19 @@ import { setTimeout as wait } from 'node:timers/promises';
 import { BREATH_SECONDS } from '../src/ui/night/breath.ts';
 import { SNORES } from '../src/ui/night/snores.ts';
 import { heardIn, hears, recordLoops } from './smoke-loops.ts';
-import { changeVisibility } from './smoke-music.ts';
-import { check, shows, tap, tapOn } from './smoke-page.ts';
-import { openParentArea } from './smoke-parent.ts';
-import { BACK, CASTLE_DOOR, numberAt, PROFESSOR_IN_BED } from './smoke-points.ts';
-import { finishLevels } from './smoke-progress.ts';
-import { NEARLY_USED, READY_TO_WAKE, startWith } from './smoke-session-store.ts';
+import { changeVisibility, check, shows, tap } from './smoke-page.ts';
+import { closeParentArea, goBack, openLastLevel, openParentArea } from './smoke-player.ts';
+import { PROFESSOR_IN_BED } from './smoke-points.ts';
+import { finishLevels, READY_TO_WAKE, startWith } from './smoke-storage.ts';
 import type { Page } from 'puppeteer-core';
 
 const FAR_FROM_THE_BED = { x: 825, y: 200 } as const;
 const BREATH = BREATH_SECONDS * 1000;
 
 const sayGoodbye = async (page: Page, url: string): Promise<number> => {
-  await startWith(page, url, NEARLY_USED);
-  await shows(page, '.workshop');
-  await tap(page, [CASTLE_DOOR]);
-  await shows(page, '.place');
+  await openLastLevel(page, url);
   check('night music: the last level has the loop of its place', await hears(page, ({ loops }) => loops !== ''));
-  await tap(page, [numberAt(11)]);
-  await shows(page, '.level[data-last="true"]');
-  await tap(page, [BACK]);
+  await goBack(page);
   check('night music: the goodbye starts', await shows(page, '.workshop-goodbye'));
   check('night music: the loop fades out in the goodbye', await hears(page, ({ loops }) => loops === ''));
   const { starts } = await heardIn(page);
@@ -68,8 +61,7 @@ const stopTheSnore = async (page: Page): Promise<void> => {
   check('night music: he snores before the parent area', await snoreOnce(page));
   await openParentArea(page);
   check('night music: the snore stops in the parent area', await staysSilent(page));
-  await tapOn(page, '.parent-done');
-  await shows(page, '.night-title');
+  await closeParentArea(page);
   check('night music: he snores before the background', await snoreOnce(page));
   await changeVisibility(page, 'hidden');
   await changeVisibility(page, 'visible');

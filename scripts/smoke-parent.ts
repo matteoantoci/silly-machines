@@ -1,68 +1,45 @@
 import { setTimeout as wait } from 'node:timers/promises';
-import { winCastle11 } from './smoke-level.ts';
-import { check, count, press, reaches, shoot, shows, tap, tapOn, toScreen, UPRIGHT } from './smoke-page.ts';
-import { ARROW, BACK, CASTLE_DOOR, SIGN } from './smoke-points.ts';
-import { finishLevels, openCastle11 } from './smoke-progress.ts';
+import { check, count, holdOn, reaches, shoot, shows, tapOn, textOf, toScreen, UPRIGHT } from './smoke-page.ts';
+import {
+  answerParentCheck,
+  closeParentArea,
+  goBack,
+  goHome,
+  openAnyLevel,
+  openCastle,
+  openGame,
+  openLevel,
+  openParentArea,
+  openParentCheck,
+  resetProgress,
+  takeArrow,
+  winLevel,
+} from './smoke-player.ts';
+import { finishLevels, storageOf } from './smoke-storage.ts';
 import type { Page, TouchHandle } from 'puppeteer-core';
 
 const SHORT_OF_THE_CHECK = 2500;
-const HOLD_FOR_THE_CHECK = 3300;
+const PAST_THE_CHECK = 3300;
 const SHORT_OF_THE_RESET = 7000;
-export const HOLD_FOR_THE_RESET = 8400;
 const TWO_REPORTS = 2500;
 const A_SETTING = 'silly-machines:smoke-setting';
 const SPEED = /^\d+ fps · \d+ slow of [1-9]\d* · longest \d+ ms\nrun [1-9]\d* ms · longest [1-9]\d* ms$/u;
 
-export const textOf = async (page: Page, selector: string): Promise<string> =>
-  page.evaluate((path) => document.querySelector(path)?.textContent ?? '', selector);
-
-export const storageOf = async (page: Page): Promise<string> =>
-  page.evaluate(() =>
-    JSON.stringify(Object.entries(localStorage).toSorted(([one], [other]) => one.localeCompare(other)))
-  );
-
-const holdSign = async (page: Page, time: number): Promise<void> => press(page, toScreen(page, SIGN), time);
-
-const answerWith = async (page: Page, change: number): Promise<void> => {
-  const [left = 0, right = 0] = ((await textOf(page, '.parent-problem')).match(/\d+/gu) ?? []).map(Number);
-  const [first = '', second = ''] = String(left * right + change);
-  await tapOn(page, `[data-key="${first}"]`);
-  if (second !== '') {
-    await tapOn(page, `[data-key="${second}"]`);
-  }
-  await tapOn(page, '[data-key="ok"]');
-};
-
-export const openParentArea = async (page: Page): Promise<boolean> => {
-  await shows(page, '.workshop, .night-title');
-  await holdSign(page, HOLD_FOR_THE_CHECK);
-  await shows(page, '.parent-check');
-  await answerWith(page, 0);
-  return shows(page, '.parent-area');
-};
-
-export const closeParentArea = async (page: Page): Promise<void> => {
-  await tapOn(page, '.parent-done');
-  await shows(page, '.workshop');
-};
-
 const passTheCheck = async (page: Page): Promise<void> => {
-  await shows(page, '.workshop');
   check('parent: the only text of the workshop is the sign', (await textOf(page, '.workshop')) === 'Silly Machines');
-  await holdSign(page, SHORT_OF_THE_CHECK);
-  await wait(HOLD_FOR_THE_CHECK);
+  await holdOn(page, '.hold-pad', SHORT_OF_THE_CHECK);
+  await wait(PAST_THE_CHECK);
   check('parent: a short press on the sign does nothing', (await count(page, '.parent-check')) === 0);
-  await holdSign(page, HOLD_FOR_THE_CHECK);
-  check('parent: a hold of 3 s on the sign asks the question', await shows(page, '.parent-check'));
+  check('parent: a hold of 3 s on the sign asks the question', await openParentCheck(page));
   check('parent: the release of the hold types nothing', (await textOf(page, '.parent-problem output')) === '?');
   await shoot(page, 'parent-check');
   const problem = await textOf(page, '.parent-problem');
-  await answerWith(page, 1);
+  await answerParentCheck(page, 1);
   await wait(300);
   check('parent: a wrong answer closes the check', (await count(page, '.parent-check, .parent-area')) === 0);
-  await holdSign(page, HOLD_FOR_THE_CHECK);
+  await openParentCheck(page);
   check('parent: the next check has another question', (await textOf(page, '.parent-problem')) !== problem);
-  await answerWith(page, 0);
+  await answerParentCheck(page);
   check('parent: the correct answer opens the parent area', await shows(page, '.parent-area'));
 };
 
@@ -82,19 +59,16 @@ const shootArea = async (page: Page, top: number): Promise<void> => {
   }
 };
 
-const openAnyLevel = async (page: Page): Promise<void> => {
+const playAnyLevel = async (page: Page): Promise<void> => {
   const before = await storageOf(page);
-  await tapOn(page, '[data-level="castle-11"]');
-  check('parent: "Open any level" opens the level', await shows(page, '.level[data-level="castle-11"]'));
-  check('parent: the level can be won', await winCastle11(page));
-  await shows(page, '.arrow.onward');
-  await tap(page, [ARROW]);
+  check('parent: "Open any level" opens the level', await openAnyLevel(page, 11));
+  check('parent: the level can be won', await winLevel(page, 11));
+  await takeArrow(page);
   check('parent: the arrow goes back to the parent area', await shows(page, '.parent-area'));
   const top = await page.$eval('.any-level', (section) => section.getBoundingClientRect().top);
   check('parent: the list of levels shows again', top >= 0 && top < 200, `${top} pt`);
-  await tapOn(page, '[data-level="castle-11"]');
-  await shows(page, '.arrow.back');
-  await tap(page, [BACK]);
+  await openAnyLevel(page, 11);
+  await goBack(page);
   check('parent: the way back goes to the parent area', await shows(page, '.parent-area'));
   const after = await storageOf(page);
   check('parent: "Open any level" changes no progress', after === before, after);
@@ -103,7 +77,7 @@ const openAnyLevel = async (page: Page): Promise<void> => {
 const showSpeed = async (page: Page): Promise<void> => {
   await tapOn(page, '.speed-switch');
   await closeParentArea(page);
-  await openCastle11(page);
+  await openLevel(page, 11);
   await reaches(page, 'build');
   await wait(TWO_REPORTS);
   const text = await textOf(page, '.speed-readout');
@@ -122,37 +96,25 @@ const hideSpeed = async (page: Page): Promise<void> => {
   check('parent: the switch hides the speed again', (await count(page, '.speed-readout')) === 0);
 };
 
-export const holdReset = async (page: Page, time: number): Promise<void> => {
-  const place = await page.$eval('.parent-reset', (button) => {
-    button.scrollIntoView({ block: 'center' });
-    const box = button.getBoundingClientRect();
-    return { x: box.left + box.width / 2, y: box.top + box.height / 2 };
-  });
-  await press(page, place, time);
-};
-
 const isFinished = async (page: Page): Promise<boolean> => {
-  await shows(page, '.workshop');
-  await tap(page, [CASTLE_DOOR]);
-  await shows(page, '.place');
+  await openCastle(page);
   const text = await textOf(page, '.place');
   check('parent: the place shows only numbers', /^\d+$/u.test(text), text);
   const finished = await count(page, '.number.finished');
-  await tap(page, [BACK]);
-  await shows(page, '.workshop');
+  await goHome(page);
   return finished > 0;
 };
 
-const resetProgress = async (page: Page): Promise<void> => {
+const deleteProgress = async (page: Page): Promise<void> => {
   check('parent: the child finished a level before the reset', await isFinished(page));
   await page.evaluate((key) => localStorage.setItem(key, 'on'), A_SETTING);
   await openParentArea(page);
-  await holdReset(page, SHORT_OF_THE_RESET);
+  await holdOn(page, '.parent-reset', SHORT_OF_THE_RESET);
   await wait(SHORT_OF_THE_RESET / 4);
   await closeParentArea(page);
   check('parent: a hold of 7 s deletes nothing', await isFinished(page));
   await openParentArea(page);
-  await holdReset(page, HOLD_FOR_THE_RESET);
+  await resetProgress(page);
   await shoot(page, 'parent-reset');
   await closeParentArea(page);
   check('parent: a hold of 8 s deletes the progress', !(await isFinished(page)));
@@ -164,19 +126,19 @@ const resetProgress = async (page: Page): Promise<void> => {
 
 export const parentChecks = async (page: Page, url: string): Promise<void> => {
   await finishLevels(page, 10);
-  await page.goto(url, { waitUntil: 'networkidle2' });
+  await openGame(page, url);
   await passTheCheck(page);
   await shootArea(page, 0);
-  await openAnyLevel(page);
+  await playAnyLevel(page);
   await showSpeed(page);
-  await winCastle11(page);
+  await winLevel(page, 11);
   await hideSpeed(page);
 };
 
 export const resetChecks = async (page: Page, url: string): Promise<void> => {
   await finishLevels(page, 10);
-  await page.goto(url, { waitUntil: 'networkidle2' });
-  await resetProgress(page);
+  await openGame(page, url);
+  await deleteProgress(page);
 };
 
 const moveUp = async (page: Page, finger: TouchHandle, height: number): Promise<void> => {
@@ -199,12 +161,10 @@ const swipeUp = async (page: Page): Promise<void> => {
 
 export const parentUprightChecks = async (page: Page, url: string): Promise<void> => {
   await page.setViewport(UPRIGHT);
-  await page.goto(url, { waitUntil: 'networkidle2' });
-  await shows(page, '.workshop');
-  await holdSign(page, HOLD_FOR_THE_CHECK);
-  await shows(page, '.parent-check');
+  await openGame(page, url);
+  await openParentCheck(page);
   await shoot(page, 'upright-parent-check');
-  await answerWith(page, 0);
+  await answerParentCheck(page);
   check('parent upright: the check opens the parent area', await shows(page, '.parent-area'));
   await swipeUp(page);
   const top = await page.$eval('.parent-area', ({ scrollTop }) => scrollTop);

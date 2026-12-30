@@ -1,9 +1,8 @@
 import { setTimeout as wait } from 'node:timers/promises';
-import { nameOf } from '../src/model/level.ts';
-import { GO } from '../src/model/stage.ts';
-import { check, finishedLook, LONGEST_POP, reaches, read, shoot, shows, tap, tapOn } from './smoke-page.ts';
-import { ARROW, castleLevel, EMPTY_WALL, gapAt, solutionOf, tapsFor } from './smoke-points.ts';
-import { finishLevels, openCastle } from './smoke-progress.ts';
+import { check, finishedLook, LONGEST_POP, shoot, shows, tap } from './smoke-page.ts';
+import { openGame, openLevel, placeParts, runMachine, skipOpening, takeArrow } from './smoke-player.ts';
+import { castleLevel, EMPTY_WALL, gapAt } from './smoke-points.ts';
+import { finishLevels } from './smoke-storage.ts';
 import type { Point } from '../src/model/level.ts';
 import type { Page } from 'puppeteer-core';
 
@@ -31,26 +30,20 @@ const shootMenus = async (page: Page, number: number, [gap, ...others]: readonly
 
 const winLevel = async (page: Page, { number, name }: LastLevel): Promise<void> => {
   const level = castleLevel(number);
-  const parts = solutionOf(level);
-  await tapOn(page, `.number.open[data-number="${number}"]`);
-  await shows(page, '.level[data-phase]');
+  await openLevel(page, number);
   await wait(LONGEST_POP);
   await shoot(page, `castle-${number}-opening`);
-  await tap(page, [EMPTY_WALL]);
-  await reaches(page, 'build');
+  await skipOpening(page);
   await shoot(page, `castle-${number}-level`);
   await shootMenus(
     page,
     number,
     level.gaps.map((_, index) => gapAt(level, index))
   );
-  await tap(page, tapsFor(level, parts));
-  check(`Castle ${number}: taps on the plates place the parts`, (await read(page, 'placement')) === nameOf(parts));
-  await tap(page, [GO]);
-  check(`Castle ${number}: ${name}`, await reaches(page, 'ended'));
-  await shows(page, '.arrow.onward');
+  check(`Castle ${number}: taps on the plates place the parts`, await placeParts(page, number));
+  check(`Castle ${number}: ${name}`, await runMachine(page, number));
   await shoot(page, `castle-${number}-ended`);
-  await tap(page, [ARROW]);
+  await takeArrow(page);
   check(`Castle ${number}: its window shows`, await shows(page, finishedLook(number)));
 };
 
@@ -63,8 +56,7 @@ const winAll = async (page: Page, [level, ...others]: readonly LastLevel[]): Pro
 
 export const finalLevelChecks = async (page: Page, url: string): Promise<void> => {
   await finishLevels(page, 8);
-  await page.goto(url, { waitUntil: 'networkidle2' });
-  await openCastle(page);
+  await openGame(page, url);
   await winAll(page, LAST_LEVELS);
   await wait(LONGEST_POP);
   await shoot(page, 'second-windows');
